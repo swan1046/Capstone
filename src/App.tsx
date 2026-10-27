@@ -8,12 +8,19 @@ import { PartsCatalogView } from './components/PartsCatalogView.tsx';
 import { WorkOrdersView } from './components/WorkOrdersView.tsx';
 import { ServiceGuideView } from './components/ServiceGuideView.tsx';
 import { ChatWorkbench } from './components/ChatWorkbench.tsx';
+import { ExecutivePrdView } from './components/ExecutivePrdView.tsx';
+import { HomeView } from './components/HomeView.tsx';
 import { runTriage } from './services/diagnosticEngine.ts';
 import { DiagnosticCaseInput, TriageReport, WorkOrder } from './types/index.ts';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<string>('diagnostics');
+  const [activeTab, setActiveTab] = useState<string>('home');
   const [presetCase, setPresetCase] = useState<DiagnosticCaseInput | null>(null);
+  const [serviceManualTarget, setServiceManualTarget] = useState<{
+    sectionId?: string;
+    diagramId?: string;
+    page?: number;
+  } | null>(null);
 
   // Default triage state if user clicks Triage Intake tab directly
   const [triageData, setTriageData] = useState<TriageReport>(() =>
@@ -25,6 +32,15 @@ export default function App() {
       assetId: 'LV-1130',
     })
   );
+
+  const handleOpenServiceManual = (target: {
+    sectionId?: string;
+    diagramId?: string;
+    page?: number;
+  }) => {
+    setServiceManualTarget(target);
+    setActiveTab('guide');
+  };
 
   const handleSwitchToTriage = (data: TriageReport) => {
     setTriageData(data);
@@ -54,6 +70,16 @@ export default function App() {
     setActiveTab('diagnostics');
   };
 
+  const handleSelectCasePreset = (preset: DiagnosticCaseInput) => {
+    setPresetCase(preset);
+    setActiveTab('diagnostics');
+  };
+
+  const handleSwitchToTriageWithCase = (preset: DiagnosticCaseInput) => {
+    setTriageData(runTriage(preset));
+    setActiveTab('triage');
+  };
+
   const handleNewCase = () => {
     setPresetCase({
       model: 'LVP-X1',
@@ -80,11 +106,20 @@ export default function App() {
 
       {/* Main Content Viewport */}
       <main className="flex-1">
+        {activeTab === 'home' && (
+          <HomeView
+            onNavigateTab={setActiveTab}
+            onSelectCasePreset={handleSelectCasePreset}
+            onSwitchToTriageWithCase={handleSwitchToTriageWithCase}
+          />
+        )}
+
         {activeTab === 'diagnostics' && (
           <DiagnosticView
             onSwitchToTriage={handleSwitchToTriage}
             presetCase={presetCase}
             onClearPreset={() => setPresetCase(null)}
+            onOpenServiceManual={handleOpenServiceManual}
           />
         )}
 
@@ -109,10 +144,22 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'guide' && <ServiceGuideView />}
+        {activeTab === 'guide' && (
+          <ServiceGuideView
+            initialTarget={serviceManualTarget}
+            onClearTarget={() => setServiceManualTarget(null)}
+          />
+        )}
 
         {activeTab === 'chat' && (
-          <ChatWorkbench onLoadCaseInEngine={handlePromoteToDiagnosis} />
+          <ChatWorkbench
+            onLoadCaseInEngine={handlePromoteToDiagnosis}
+            onOpenServiceManual={handleOpenServiceManual}
+          />
+        )}
+
+        {activeTab === 'prd' && (
+          <ExecutivePrdView onNavigateTab={setActiveTab} />
         )}
       </main>
 

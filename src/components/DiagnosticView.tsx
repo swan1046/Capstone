@@ -3,15 +3,18 @@ import {
   AlertCircle,
   AlertTriangle,
   ArrowRight,
+  BookOpen,
   CheckCircle2,
   ChevronDown,
   Clipboard,
   Cpu,
+  ExternalLink,
   FileText,
   Filter,
   Flame,
   HelpCircle,
   Info,
+  Layers,
   Package,
   RotateCcw,
   Search,
@@ -32,6 +35,10 @@ import {
   runDiagnosis,
 } from '../services/diagnosticEngine.ts';
 import {
+  findDiagramForPart,
+  findSectionForPart,
+} from '../data/oemServiceManual.ts';
+import {
   DeviceModel,
   DiagnosticCaseInput,
   DiagnosticReport,
@@ -43,12 +50,14 @@ interface DiagnosticViewProps {
   onSwitchToTriage: (triageData: TriageReport) => void;
   presetCase?: DiagnosticCaseInput | null;
   onClearPreset?: () => void;
+  onOpenServiceManual?: (target: { sectionId?: string; diagramId?: string; page?: number }) => void;
 }
 
 export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
   onSwitchToTriage,
   presetCase,
   onClearPreset,
+  onOpenServiceManual,
 }) => {
   // Form State - Firmware and facility default to "not provided" unless an Asset ID is selected.
   // Never pre-fill a firmware version.
@@ -60,6 +69,8 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
   const [facility, setFacility] = useState<string>('not provided');
   const [technicianNotes, setTechnicianNotes] = useState<string>('');
   const [copied, setCopied] = useState<boolean>(false);
+  const [reportViewTab, setReportViewTab] = useState<'all' | 'likelihood' | 'repair' | 'manual' | 'pvt'>('all');
+  const [showPresets, setShowPresets] = useState<boolean>(false);
 
   // Asset Autocomplete State
   const [assetSearch, setAssetSearch] = useState<string>('');
@@ -383,6 +394,24 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
       out += `\n`;
     }
 
+    if (r.oemManual) {
+      out += `6. OEM TECH SERVICE MANUAL CITATION (${r.oemManual.document_id}):\n`;
+      out += `   Primary Troubleshooting: ${r.oemManual.primary_section.section_number} - ${r.oemManual.primary_section.title} (${r.oemManual.primary_section.page_range})\n`;
+      if (r.oemManual.disassembly_procedure) {
+        out += `   Disassembly & Replacement: ${r.oemManual.disassembly_procedure.section_number} - ${r.oemManual.disassembly_procedure.title} (${r.oemManual.disassembly_procedure.page_range})\n`;
+        if (r.oemManual.disassembly_procedure.torque_specs) {
+          out += `   Fastener Torque Specs: ${r.oemManual.disassembly_procedure.torque_specs}\n`;
+        }
+      }
+      if (r.oemManual.applicable_diagram) {
+        out += `   Exploded Diagram Callout: ${r.oemManual.applicable_diagram.figure} (p. ${r.oemManual.applicable_diagram.page}) - ${r.oemManual.applicable_diagram.callout_label}\n`;
+      }
+      if (r.oemManual.verification_protocol) {
+        out += `   PVT Verification Protocol: ${r.oemManual.verification_protocol.section_number} - ${r.oemManual.verification_protocol.test_name} (${r.oemManual.verification_protocol.page_range}) [Spec: ${r.oemManual.verification_protocol.spec_tolerance}]\n`;
+      }
+      out += `\n`;
+    }
+
     out += `SAFETY RULES:\n`;
     r.safetyRules.forEach((s) => {
       out += ` - ${s}\n`;
@@ -487,41 +516,57 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
         </p>
       </div>
 
-      {/* Preset Scenarios Strip */}
-      <div className="mb-6 p-3 bg-slate-100 rounded-lg border border-slate-200">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-            <Zap className="w-3.5 h-3.5 text-amber-600" />
-            <span>Quick Case Presets (Demonstrating Standard, Adjusted, Escalation & Triage Workflows):</span>
+      {/* Minimal Collapsible Presets Bar */}
+      <div className="mb-5 flex items-center justify-between bg-white px-4 py-2.5 rounded-lg border border-slate-200 shadow-2xs">
+        <div className="flex items-center gap-2">
+          <Zap className="w-3.5 h-3.5 text-amber-600" />
+          <span className="text-xs font-semibold text-slate-800">Quick Case Presets</span>
+          <span className="text-2xs text-slate-500 hidden sm:inline">
+            · Pre-populate test inputs for Occlusion, FW 3.2 Bug, Syringe Plunger, or Escalation
           </span>
-          <span className="text-xs text-slate-500">Click to auto-populate</span>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {presets.map((preset) => (
-            <button
-              key={preset.label}
-              onClick={() => {
-                setModel(preset.model);
-                setErrorCode(preset.errorCode);
-                setReportedProblem(preset.reportedProblem);
-                setAssetId(preset.assetId);
-                const found = getAssetById(preset.assetId);
-                if (found) {
-                  setFirmware(found.firmware_version);
-                  setFacility(found.facility);
-                } else {
-                  setFirmware('not provided');
-                  setFacility('not provided');
-                }
-                setTechnicianNotes(preset.notes);
-              }}
-              className="px-2.5 py-1 text-xs font-medium bg-white text-slate-700 hover:text-slate-900 hover:bg-slate-50 border border-slate-300 rounded shadow-xs transition-colors whitespace-nowrap"
-            >
-              {preset.label}
-            </button>
-          ))}
-        </div>
+        <button
+          type="button"
+          onClick={() => setShowPresets(!showPresets)}
+          className="text-xs font-medium text-slate-600 hover:text-slate-900 flex items-center gap-1 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded transition-colors"
+        >
+          <span>{showPresets ? 'Hide Presets' : 'Show Presets (6)'}</span>
+          <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showPresets ? 'rotate-180' : ''}`} />
+        </button>
       </div>
+
+      {showPresets && (
+        <div className="mb-5 p-3.5 bg-slate-100/90 rounded-lg border border-slate-200 space-y-2">
+          <div className="text-2xs font-semibold text-slate-600 uppercase tracking-wider">
+            Click to auto-populate bench parameters:
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {presets.map((preset) => (
+              <button
+                key={preset.label}
+                onClick={() => {
+                  setModel(preset.model);
+                  setErrorCode(preset.errorCode);
+                  setReportedProblem(preset.reportedProblem);
+                  setAssetId(preset.assetId);
+                  const found = getAssetById(preset.assetId);
+                  if (found) {
+                    setFirmware(found.firmware_version);
+                    setFacility(found.facility);
+                  } else {
+                    setFirmware('not provided');
+                    setFacility('not provided');
+                  }
+                  setTechnicianNotes(preset.notes);
+                }}
+                className="px-2.5 py-1 text-xs font-medium bg-white text-slate-700 hover:text-slate-900 hover:bg-slate-50 border border-slate-300 rounded shadow-xs transition-colors whitespace-nowrap"
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Intake Input Form (4 cols on lg) */}
@@ -915,6 +960,202 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
                 </div>
               </div>
 
+              {/* Segmented Report Navigation Tabs */}
+              <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-lg border border-slate-200 overflow-x-auto text-xs">
+                {[
+                  { id: 'all', label: 'All Sections' },
+                  { id: 'likelihood', label: 'Likelihood & Rankings' },
+                  { id: 'repair', label: 'Repair Plan & Parts' },
+                  { id: 'manual', label: 'OEM Service Manual' },
+                  { id: 'pvt', label: 'Verification & Traps' },
+                ].map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setReportViewTab(t.id as any)}
+                    className={`px-3 py-1.5 font-semibold rounded transition-colors whitespace-nowrap cursor-pointer ${
+                      reportViewTab === t.id
+                        ? 'bg-slate-900 text-white shadow-xs'
+                        : 'bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-200/80'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* OEM TECHNICAL SERVICE MANUAL QUICK REFERENCE */}
+              {(reportViewTab === 'all' || reportViewTab === 'manual') && report.oemManual && (
+                <div className="bg-slate-900 text-white rounded-lg p-4 border border-slate-800 shadow-xs space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-7 h-7 rounded bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                        <BookOpen className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-1.5">
+                          <span>OEM Tech Service Manual Reference</span>
+                          <span className="font-mono text-emerald-400 font-normal">
+                            ({report.oemManual.document_id})
+                          </span>
+                        </h3>
+                        <p className="text-3xs text-slate-400 font-sans">
+                          Synthetic BD Alaris Compatible Standard · Direct manual section, page, disassembly & diagram routing
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onOpenServiceManual?.({
+                          sectionId: report.oemManual?.primary_section.id,
+                          page: report.oemManual?.primary_section.start_page,
+                        })
+                      }
+                      className="px-2.5 py-1 text-2xs font-semibold bg-emerald-700 hover:bg-emerald-600 text-white rounded flex items-center gap-1.5 transition-colors self-start sm:self-auto shrink-0 shadow-xs"
+                    >
+                      <span>Open in Service Manual</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </button>
+                  </div>
+
+                  {/* 4 Reference Pillars */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                    {/* 1. Primary Troubleshooting Section */}
+                    <div className="p-2.5 bg-slate-950/70 rounded border border-slate-800 space-y-1">
+                      <div className="flex items-center justify-between text-2xs text-slate-400 font-mono">
+                        <span className="uppercase font-semibold text-emerald-400">1. Troubleshooting Guide:</span>
+                        <span className="bg-slate-800 px-1.5 py-0.2 rounded text-slate-300">
+                          {report.oemManual.primary_section.page_range}
+                        </span>
+                      </div>
+                      <div className="font-bold text-white text-xs truncate">
+                        {report.oemManual.primary_section.section_number}: {report.oemManual.primary_section.title}
+                      </div>
+                      <div className="flex items-center justify-between pt-1 border-t border-slate-900 text-3xs">
+                        <span className="text-slate-400">Fault tree & decision criteria</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onOpenServiceManual?.({
+                              sectionId: report.oemManual?.primary_section.id,
+                              page: report.oemManual?.primary_section.start_page,
+                            })
+                          }
+                          className="text-emerald-400 hover:underline flex items-center gap-0.5 font-medium"
+                        >
+                          Jump to §{report.oemManual.primary_section.id} →
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* 2. Disassembly & Component Replacement */}
+                    {report.oemManual.disassembly_procedure ? (
+                      <div className="p-2.5 bg-slate-950/70 rounded border border-slate-800 space-y-1">
+                        <div className="flex items-center justify-between text-2xs text-slate-400 font-mono">
+                          <span className="uppercase font-semibold text-sky-400">2. Disassembly Procedure:</span>
+                          <span className="bg-slate-800 px-1.5 py-0.2 rounded text-slate-300">
+                            {report.oemManual.disassembly_procedure.page_range}
+                          </span>
+                        </div>
+                        <div className="font-bold text-white text-xs truncate">
+                          {report.oemManual.disassembly_procedure.section_number}: {report.oemManual.disassembly_procedure.title}
+                        </div>
+                        <div className="flex items-center justify-between pt-1 border-t border-slate-900 text-3xs">
+                          <span className="text-amber-400 truncate max-w-[170px]" title={report.oemManual.disassembly_procedure.torque_specs}>
+                            🔧 {report.oemManual.disassembly_procedure.torque_specs || 'Torque per manual'}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onOpenServiceManual?.({
+                                sectionId: report.oemManual?.disassembly_procedure?.id,
+                                page: report.oemManual?.disassembly_procedure?.start_page,
+                              })
+                            }
+                            className="text-sky-400 hover:underline flex items-center gap-0.5 font-medium shrink-0"
+                          >
+                            View Steps →
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="p-2.5 bg-slate-950/70 rounded border border-slate-800 space-y-1">
+                        <div className="text-2xs text-slate-400 font-mono uppercase font-semibold text-sky-400">
+                          2. Procedural Resolution:
+                        </div>
+                        <div className="text-slate-300 text-xs">No component teardown required for this defect.</div>
+                      </div>
+                    )}
+
+                    {/* 3. Illustrated Parts Breakdown / Diagram Callout */}
+                    {report.oemManual.applicable_diagram && (
+                      <div className="p-2.5 bg-slate-950/70 rounded border border-slate-800 space-y-1">
+                        <div className="flex items-center justify-between text-2xs text-slate-400 font-mono">
+                          <span className="uppercase font-semibold text-amber-400">3. Exploded Diagram:</span>
+                          <span className="bg-slate-800 px-1.5 py-0.2 rounded text-slate-300">
+                            p. {report.oemManual.applicable_diagram.page}
+                          </span>
+                        </div>
+                        <div className="font-bold text-white text-xs truncate">
+                          {report.oemManual.applicable_diagram.figure}: {report.oemManual.applicable_diagram.title}
+                        </div>
+                        <div className="flex items-center justify-between pt-1 border-t border-slate-900 text-3xs">
+                          <span className="text-amber-300 truncate max-w-[170px]" title={report.oemManual.applicable_diagram.callout_label}>
+                            {report.oemManual.applicable_diagram.callout_label}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onOpenServiceManual?.({
+                                diagramId: report.oemManual?.applicable_diagram?.id,
+                                page: report.oemManual?.applicable_diagram?.page,
+                              })
+                            }
+                            className="text-amber-400 hover:underline flex items-center gap-0.5 font-medium shrink-0"
+                          >
+                            Diagram & Callouts →
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* 4. PVT Verification Test Protocol */}
+                    {report.oemManual.verification_protocol && (
+                      <div className="p-2.5 bg-slate-950/70 rounded border border-slate-800 space-y-1">
+                        <div className="flex items-center justify-between text-2xs text-slate-400 font-mono">
+                          <span className="uppercase font-semibold text-purple-400">4. PVT Test Protocol:</span>
+                          <span className="bg-slate-800 px-1.5 py-0.2 rounded text-slate-300">
+                            {report.oemManual.verification_protocol.page_range}
+                          </span>
+                        </div>
+                        <div className="font-bold text-white text-xs truncate">
+                          {report.oemManual.verification_protocol.section_number}: {report.oemManual.verification_protocol.test_name}
+                        </div>
+                        <div className="flex items-center justify-between pt-1 border-t border-slate-900 text-3xs">
+                          <span className="text-slate-300 truncate max-w-[170px]">
+                            Tolerance: {report.oemManual.verification_protocol.spec_tolerance}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onOpenServiceManual?.({
+                                sectionId: report.oemManual?.verification_protocol?.section_number.replace('Section ', '').trim(),
+                                page: report.oemManual?.verification_protocol?.start_page,
+                              })
+                            }
+                            className="text-purple-400 hover:underline flex items-center gap-0.5 font-medium shrink-0"
+                          >
+                            View Protocol →
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {/* Intake Conflict Warning Banner in Report (Requirement 7) */}
               {report.intakeConflict?.hasConflict && (
                 <div className="p-3 bg-amber-50 border border-amber-400 rounded-lg text-amber-950 font-bold text-xs flex items-center gap-2 shadow-xs">
@@ -994,7 +1235,7 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
               )}
 
               {/* Firmware Bug Advisory (If LVP-X1 v3.2) */}
-              {report.firmwareAdvisories.length > 0 && (
+              {(reportViewTab === 'all' || reportViewTab === 'likelihood' || reportViewTab === 'repair') && report.firmwareAdvisories.length > 0 && (
                 <div className="bg-amber-950/40 border border-amber-600/60 rounded-lg p-3 text-amber-200">
                   <div className="flex items-start gap-2.5">
                     <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
@@ -1011,7 +1252,7 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
               )}
 
               {/* 1. ASSET-ADJUSTED RANKING (When Escalation Triggers, Above Fleet Baseline) */}
-              {report.escalation.triggered && (geminiRankings || report.assetAdjustedRankings) && (
+              {(reportViewTab === 'all' || reportViewTab === 'likelihood') && report.escalation.triggered && (geminiRankings || report.assetAdjustedRankings) && (
                 <div className="bg-red-50/60 p-4 rounded-lg border-2 border-red-300 shadow-xs">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                     <div className="flex items-center gap-2">
@@ -1095,7 +1336,7 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
               )}
 
               {/* FIRMWARE-ADJUSTED RANKING (Requirement 2: when firmware is known & subset has >=10 WOs with different top cause) */}
-              {!report.escalation.triggered && report.firmwareAdjusted && (
+              {(reportViewTab === 'all' || reportViewTab === 'likelihood') && !report.escalation.triggered && report.firmwareAdjusted && (
                 <div className="bg-sky-50/70 p-4 rounded-lg border-2 border-sky-300 shadow-xs space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
@@ -1170,305 +1411,395 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
               )}
 
               {/* 2. FLEET BASELINE RANKING */}
-              <div className="bg-white p-4 rounded-lg border border-slate-200 shadow-xs">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                    <span>
-                      {report.escalation.triggered || report.firmwareAdjusted
-                        ? 'Fleet baseline'
-                        : 'Root Cause Likelihood Ranking (Fleet Baseline)'}
-                    </span>
-                    <span className="text-2xs font-normal text-slate-500 font-sans">
-                      (Fleet frequency distribution: {model} {errorCode !== 'not provided' ? `· ${errorCode}` : ''})
-                    </span>
-                  </h3>
-                </div>
+              {(reportViewTab === 'all' || reportViewTab === 'likelihood') && (
+                <div className="bg-white p-4 rounded-lg border border-slate-200 shadow-xs">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                      <span>
+                        {report.escalation.triggered || report.firmwareAdjusted
+                          ? 'Fleet baseline'
+                          : 'Root Cause Likelihood Ranking (Fleet Baseline)'}
+                      </span>
+                      <span className="text-2xs font-normal text-slate-500 font-sans">
+                        (Fleet frequency distribution: {model} {errorCode !== 'not provided' ? `· ${errorCode}` : ''})
+                      </span>
+                    </h3>
+                  </div>
 
-                <div className="space-y-2.5">
-                  {report.rankings.map((rc) => (
-                    <div key={rc.rank} className="p-2.5 bg-slate-50 rounded border border-slate-200 text-xs">
-                      <div className="flex items-center justify-between gap-2 mb-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="w-5 h-5 rounded-full bg-slate-800 text-white flex items-center justify-center font-mono text-2xs font-bold shrink-0">
-                            {rc.rank}
-                          </span>
-                          <span className="font-semibold text-slate-900">{rc.root_cause}</span>
-                          {!isHistoricalRootCause(rc.root_cause) && (
-                            <span className="px-1.5 py-0.5 text-2xs font-semibold bg-amber-100 text-amber-900 rounded border border-amber-300">
-                              AI hypothesis — not a historical root-cause category
+                  <div className="space-y-2.5">
+                    {report.rankings.map((rc) => (
+                      <div key={rc.rank} className="p-2.5 bg-slate-50 rounded border border-slate-200 text-xs">
+                        <div className="flex items-center justify-between gap-2 mb-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="w-5 h-5 rounded-full bg-slate-800 text-white flex items-center justify-center font-mono text-2xs font-bold shrink-0">
+                              {rc.rank}
                             </span>
-                          )}
-                          {rc.adjusted && (
-                            <span className="px-1.5 py-0.5 text-2xs font-semibold bg-emerald-100 text-emerald-800 rounded">
-                              Adjusted from Notes
-                            </span>
-                          )}
+                            <span className="font-semibold text-slate-900">{rc.root_cause}</span>
+                            {!isHistoricalRootCause(rc.root_cause) && (
+                              <span className="px-1.5 py-0.5 text-2xs font-semibold bg-amber-100 text-amber-900 rounded border border-amber-300">
+                                AI hypothesis — not a historical root-cause category
+                              </span>
+                            )}
+                            {rc.adjusted && (
+                              <span className="px-1.5 py-0.5 text-2xs font-semibold bg-emerald-100 text-emerald-800 rounded">
+                                Adjusted from Notes
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0 font-mono text-slate-700">
+                            <span className="font-bold text-slate-900">{rc.likelihood_percent}%</span>
+                            <span className="text-slate-400">({rc.count} WOs)</span>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-2 shrink-0 font-mono text-slate-700">
-                          <span className="font-bold text-slate-900">{rc.likelihood_percent}%</span>
-                          <span className="text-slate-400">({rc.count} WOs)</span>
+
+                        {/* Percentage Bar */}
+                        <div className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${
+                              rc.rank === 1 ? 'bg-emerald-600' : 'bg-slate-400'
+                            }`}
+                            style={{ width: `${Math.min(100, Math.max(5, rc.likelihood_percent))}%` }}
+                          />
                         </div>
-                      </div>
 
-                      {/* Percentage Bar */}
-                      <div className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
-                        <div
-                          className={`h-full rounded-full ${
-                            rc.rank === 1 ? 'bg-emerald-600' : 'bg-slate-400'
-                          }`}
-                          style={{ width: `${Math.min(100, Math.max(5, rc.likelihood_percent))}%` }}
-                        />
+                        {rc.adjustment_rationale && (
+                          <p className="text-2xs text-emerald-700 font-medium mt-1.5 flex items-center gap-1">
+                            <Info className="w-3 h-3 shrink-0" />
+                            <span>{rc.adjustment_rationale}</span>
+                          </p>
+                        )}
                       </div>
-
-                      {rc.adjustment_rationale && (
-                        <p className="text-2xs text-emerald-700 font-medium mt-1.5 flex items-center gap-1">
-                          <Info className="w-3 h-3 shrink-0" />
-                          <span>{rc.adjustment_rationale}</span>
-                        </p>
-                      )}
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Diagnostic Test Sequence */}
-              <div className="bg-white p-4 rounded-lg border border-slate-200 shadow-xs">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                    <span>
-                      {report.escalation.triggered ? '3. Verification Sequence' : '2. Diagnostic Test Sequence'}
-                    </span>
-                    <span className="text-2xs font-normal text-slate-500 font-sans">
-                      ({report.escalation.triggered ? 'Escalation telemetry & inspection' : 'Ordered from quickest/cheapest to most invasive'})
-                    </span>
-                  </h3>
-                </div>
+              {(reportViewTab === 'all' || reportViewTab === 'pvt') && (
+                <div className="bg-white p-4 rounded-lg border border-slate-200 shadow-xs">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                      <span>
+                        {report.escalation.triggered ? '3. Verification Sequence' : '2. Diagnostic Test Sequence'}
+                      </span>
+                      <span className="text-2xs font-normal text-slate-500 font-sans">
+                        ({report.escalation.triggered ? 'Escalation telemetry & inspection' : 'Ordered from quickest/cheapest to most invasive'})
+                      </span>
+                    </h3>
+                  </div>
 
-                <div className="space-y-2">
-                  {report.diagnosticSteps.map((step) => {
-                    const costColor =
-                      step.cost_tier === 'free'
-                        ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
-                        : step.cost_tier === 'low'
-                        ? 'text-sky-700 bg-sky-50 border-sky-200'
-                        : step.cost_tier === 'calibration'
-                        ? 'text-amber-700 bg-amber-50 border-amber-200'
-                        : 'text-purple-700 bg-purple-50 border-purple-200';
+                  <div className="space-y-2">
+                    {report.diagnosticSteps.map((step) => {
+                      const costColor =
+                        step.cost_tier === 'free'
+                          ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                          : step.cost_tier === 'low'
+                          ? 'text-sky-700 bg-sky-50 border-sky-200'
+                          : step.cost_tier === 'calibration'
+                          ? 'text-amber-700 bg-amber-50 border-amber-200'
+                          : 'text-purple-700 bg-purple-50 border-purple-200';
 
-                    return (
-                      <div
-                        key={step.step_number}
-                        className="p-2.5 rounded border border-slate-200 bg-slate-50 text-xs space-y-1"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            <span className="font-mono text-2xs font-bold text-slate-500">
-                              STEP {step.step_number}
-                            </span>
-                            <span className="font-semibold text-slate-900">{step.title}</span>
+                      return (
+                        <div
+                          key={step.step_number}
+                          className="p-2.5 rounded border border-slate-200 bg-slate-50 text-xs space-y-1"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono text-2xs font-bold text-slate-500">
+                                STEP {step.step_number}
+                              </span>
+                              <span className="font-semibold text-slate-900">{step.title}</span>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <span className={`px-1.5 py-0.5 text-2xs rounded border uppercase font-mono font-medium ${costColor}`}>
+                                {step.cost_tier}
+                              </span>
+                              <span className="text-2xs text-slate-500 capitalize">
+                                {step.invasive_tier}
+                              </span>
+                            </div>
                           </div>
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <span className={`px-1.5 py-0.5 text-2xs rounded border uppercase font-mono font-medium ${costColor}`}>
-                              {step.cost_tier}
-                            </span>
-                            <span className="text-2xs text-slate-500 capitalize">
-                              {step.invasive_tier}
-                            </span>
-                          </div>
+                          <p className="text-slate-700 text-xs leading-normal">
+                            {step.instruction}
+                          </p>
+                          {step.threshold_spec && (
+                            <div className="text-2xs font-mono text-slate-600 bg-white p-1 rounded border border-slate-200">
+                              {step.threshold_spec}
+                            </div>
+                          )}
+                          {step.manual_ref && (
+                            <div className="flex items-center justify-between pt-1 border-t border-slate-200/60 text-2xs">
+                              <span className="text-slate-500 font-sans">OEM Tech Manual Citation:</span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  onOpenServiceManual?.({
+                                    sectionId: report.oemManual?.primary_section.id,
+                                    page: report.oemManual?.primary_section.start_page,
+                                  });
+                                }}
+                                className="font-mono text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-2 py-0.5 rounded border border-emerald-200 flex items-center gap-1 transition-colors"
+                                title="Open this protocol in OEM Technical Service Manual"
+                              >
+                                <BookOpen className="w-2.5 h-2.5 text-emerald-700" />
+                                <span>{step.manual_ref}</span>
+                              </button>
+                            </div>
+                          )}
                         </div>
-                        <p className="text-slate-700 text-xs leading-normal">
-                          {step.instruction}
-                        </p>
-                        {step.threshold_spec && (
-                          <div className="text-2xs font-mono text-slate-600 bg-white p-1 rounded border border-slate-200">
-                            {step.threshold_spec}
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Action Plan & Parts */}
+              {(reportViewTab === 'all' || reportViewTab === 'repair') && (
+                <div className="bg-white p-4 rounded-lg border border-slate-200 shadow-xs">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                      {report.topCauseActionPlan.isEscalationPlan
+                        ? '4. Escalation Protocol: Verify & Document'
+                        : '3. Routine Action Plan for Top Cause'}
+                    </h3>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-semibold text-slate-700 font-mono">
+                        {report.topCauseActionPlan.root_cause}
+                      </span>
+                      {!isHistoricalRootCause(report.topCauseActionPlan.root_cause) && (
+                        <span className="px-1.5 py-0.5 text-2xs font-semibold bg-amber-100 text-amber-900 rounded border border-amber-300 font-sans">
+                          AI hypothesis — not a historical root-cause category
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Repair Steps / Verify and document for escalation */}
+                  <div className="space-y-1.5 mb-4">
+                    <span className="text-2xs font-bold uppercase tracking-wider text-slate-600 block">
+                      {report.topCauseActionPlan.isEscalationPlan
+                        ? 'Verify and document for escalation:'
+                        : 'Repair steps:'}
+                    </span>
+                    {report.topCauseActionPlan.repair_steps.map((st, i) => (
+                      <div key={i} className="flex items-start gap-2 text-xs text-slate-800">
+                        <span className="font-mono text-emerald-600 font-bold shrink-0">{i + 1}.</span>
+                        <span className="leading-normal">{st}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Parts Requirement Table: Show parts only under "If review approves repair" */}
+                  <div className="mb-4">
+                    <span className="text-2xs font-bold uppercase tracking-wider text-slate-600 block mb-1.5">
+                      {report.topCauseActionPlan.isEscalationPlan
+                        ? 'If review approves repair:'
+                        : 'Required Replacement Parts:'}
+                    </span>
+
+                    {report.topCauseActionPlan.isEscalationPlan && (
+                      <div className="p-2 mb-2 bg-amber-50 rounded border border-amber-200 text-2xs text-amber-900 font-medium">
+                        ⚠️ <strong>Biomedical Notice:</strong> Do not order or install replacement parts routinely under escalation. The parts below are cataloged strictly for quotation in the event that Clinical Engineering leadership approves component repair rather than decommissioning.
+                      </div>
+                    )}
+
+                    {report.topCauseActionPlan.parts.length > 0 ? (
+                      <div className="border border-slate-200 rounded overflow-hidden">
+                        <table className="w-full text-xs text-left">
+                          <thead className="bg-slate-100 text-slate-700 border-b border-slate-200 font-medium">
+                            <tr>
+                              <th className="p-2">Part Number</th>
+                              <th className="p-2">Description</th>
+                              <th className="p-2">Manual Diagram</th>
+                              <th className="p-2 text-right">Cost (USD)</th>
+                              <th className="p-2 text-right">Stock</th>
+                              <th className="p-2 text-right">Lead Time</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-200">
+                            {report.topCauseActionPlan.parts.map((part) => {
+                              const diagInfo = findDiagramForPart(part.part_number);
+                              const sectInfo = findSectionForPart(part.part_number);
+
+                              return (
+                                <tr key={part.part_number} className="hover:bg-slate-50 font-mono">
+                                  <td className="p-2 font-bold text-emerald-700">{part.part_number}</td>
+                                  <td className="p-2 font-sans text-slate-900">{part.description}</td>
+                                  <td className="p-2 font-sans">
+                                    {diagInfo ? (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          onOpenServiceManual?.({
+                                            diagramId: diagInfo.diagram.id,
+                                            page: diagInfo.diagram.page,
+                                          })
+                                        }
+                                        className="text-2xs font-mono font-medium text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded px-1.5 py-0.5 flex items-center gap-1 transition-colors"
+                                        title={`Open ${diagInfo.diagram.figure} callout #${diagInfo.callout.callout_id} in OEM Service Manual`}
+                                      >
+                                        <Layers className="w-2.5 h-2.5 text-amber-600" />
+                                        <span>
+                                          {diagInfo.diagram.figure} (#{diagInfo.callout.callout_id})
+                                        </span>
+                                      </button>
+                                    ) : sectInfo ? (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          onOpenServiceManual?.({
+                                            sectionId: sectInfo.id,
+                                            page: sectInfo.start_page,
+                                          })
+                                        }
+                                        className="text-2xs font-mono font-medium text-sky-800 bg-sky-50 hover:bg-sky-100 border border-sky-300 rounded px-1.5 py-0.5 flex items-center gap-1 transition-colors"
+                                        title={`Open ${sectInfo.section_number} in OEM Service Manual`}
+                                      >
+                                        <BookOpen className="w-2.5 h-2.5 text-sky-600" />
+                                        <span>{sectInfo.section_number}</span>
+                                      </button>
+                                    ) : (
+                                      <span className="text-2xs text-slate-400 font-sans italic">Section 6 IPB</span>
+                                    )}
+                                  </td>
+                                  <td className="p-2 text-right tabular-nums">${part.unit_cost_usd.toFixed(2)}</td>
+                                  <td className="p-2 text-right tabular-nums">
+                                    <span
+                                      className={
+                                        part.in_stock_qty === 0
+                                          ? 'text-red-600 font-bold'
+                                          : part.in_stock_qty < 3
+                                          ? 'text-amber-600'
+                                          : 'text-slate-700'
+                                      }
+                                    >
+                                      {part.in_stock_qty} in stock
+                                    </span>
+                                  </td>
+                                  <td className="p-2 text-right tabular-nums">{part.lead_time_days} days</td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    ) : (
+                      <div className="space-y-2.5">
+                        <div className="p-2.5 bg-emerald-50/70 rounded border border-emerald-200 text-xs text-emerald-950 font-medium">
+                          No hardware parts required for {report.topCauseActionPlan.root_cause}. Follow procedural steps below.
+                        </div>
+
+                        {/* Potential Savings Banner (Requirement 6) */}
+                        {report.potentialSavings && (
+                          <div className="p-2.5 bg-emerald-100/90 border border-emerald-300 rounded text-xs text-emerald-950 font-medium flex items-center gap-2">
+                            <Sparkles className="w-4 h-4 text-emerald-700 shrink-0" />
+                            <div>
+                              <strong className="text-emerald-900">Potential savings:</strong>{' '}
+                              {report.potentialSavings.message}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* If this fails, next part: (Requirement 4) */}
+                        {report.topCauseActionPlan.nextPartIfFails && (
+                          <div className="p-3 bg-amber-50/80 rounded border border-amber-300 text-xs">
+                            <div className="flex items-center justify-between mb-1.5">
+                              <div className="flex items-center gap-1.5 font-bold text-amber-900">
+                                <Package className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                                <span>If this fails, next part:</span>
+                              </div>
+                              {(() => {
+                                const dInfo = findDiagramForPart(report.topCauseActionPlan.nextPartIfFails.part_number);
+                                if (!dInfo) return null;
+                                return (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      onOpenServiceManual?.({
+                                        diagramId: dInfo.diagram.id,
+                                        page: dInfo.diagram.page,
+                                      })
+                                    }
+                                    className="text-2xs font-mono text-amber-800 bg-amber-100 hover:bg-amber-200 px-2 py-0.5 rounded border border-amber-300 flex items-center gap-1 transition-colors"
+                                    title="Open in OEM Technical Service Manual Diagram"
+                                  >
+                                    <Layers className="w-3 h-3 text-amber-700" />
+                                    <span>{dInfo.diagram.figure} (#{dInfo.callout.callout_id}) →</span>
+                                  </button>
+                                );
+                              })()}
+                            </div>
+                            <div className="bg-white p-2.5 rounded border border-amber-200 text-xs space-y-1 font-mono">
+                              <div className="flex items-center justify-between">
+                                <span className="font-bold text-slate-900">
+                                  {report.topCauseActionPlan.nextPartIfFails.part_number}
+                                </span>
+                                <span className="font-bold text-emerald-700">
+                                  ${report.topCauseActionPlan.nextPartIfFails.unit_cost_usd.toFixed(2)}
+                                </span>
+                              </div>
+                              <div className="font-sans text-slate-700 text-xs">
+                                {report.topCauseActionPlan.nextPartIfFails.description}
+                              </div>
+                              <div className="flex items-center justify-between text-2xs text-slate-500 pt-1 border-t border-slate-100">
+                                <span className="font-medium text-emerald-800">
+                                  {report.topCauseActionPlan.nextPartIfFails.in_stock_qty} in stock
+                                </span>
+                                <span>
+                                  Lead time: {report.topCauseActionPlan.nextPartIfFails.lead_time_days} days
+                                </span>
+                              </div>
+                            </div>
                           </div>
                         )}
                       </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Action Plan & Parts */}
-              <div className="bg-white p-4 rounded-lg border border-slate-200 shadow-xs">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-                    {report.topCauseActionPlan.isEscalationPlan
-                      ? '4. Escalation Protocol: Verify & Document'
-                      : '3. Routine Action Plan for Top Cause'}
-                  </h3>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-semibold text-slate-700 font-mono">
-                      {report.topCauseActionPlan.root_cause}
-                    </span>
-                    {!isHistoricalRootCause(report.topCauseActionPlan.root_cause) && (
-                      <span className="px-1.5 py-0.5 text-2xs font-semibold bg-amber-100 text-amber-900 rounded border border-amber-300 font-sans">
-                        AI hypothesis — not a historical root-cause category
-                      </span>
                     )}
                   </div>
-                </div>
 
-                {/* Repair Steps / Verify and document for escalation */}
-                <div className="space-y-1.5 mb-4">
-                  <span className="text-2xs font-bold uppercase tracking-wider text-slate-600 block">
-                    {report.topCauseActionPlan.isEscalationPlan
-                      ? 'Verify and document for escalation:'
-                      : 'Repair steps:'}
-                  </span>
-                  {report.topCauseActionPlan.repair_steps.map((st, i) => (
-                    <div key={i} className="flex items-start gap-2 text-xs text-slate-800">
-                      <span className="font-mono text-emerald-600 font-bold shrink-0">{i + 1}.</span>
-                      <span className="leading-normal">{st}</span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Parts Requirement Table: Show parts only under "If review approves repair" */}
-                <div className="mb-4">
-                  <span className="text-2xs font-bold uppercase tracking-wider text-slate-600 block mb-1.5">
-                    {report.topCauseActionPlan.isEscalationPlan
-                      ? 'If review approves repair:'
-                      : 'Required Replacement Parts:'}
-                  </span>
-
-                  {report.topCauseActionPlan.isEscalationPlan && (
-                    <div className="p-2 mb-2 bg-amber-50 rounded border border-amber-200 text-2xs text-amber-900 font-medium">
-                      ⚠️ <strong>Biomedical Notice:</strong> Do not order or install replacement parts routinely under escalation. The parts below are cataloged strictly for quotation in the event that Clinical Engineering leadership approves component repair rather than decommissioning.
-                    </div>
-                  )}
-
-                  {report.topCauseActionPlan.parts.length > 0 ? (
-                    <div className="border border-slate-200 rounded overflow-hidden">
-                      <table className="w-full text-xs text-left">
-                        <thead className="bg-slate-100 text-slate-700 border-b border-slate-200 font-medium">
-                          <tr>
-                            <th className="p-2">Part Number</th>
-                            <th className="p-2">Description</th>
-                            <th className="p-2 text-right">Cost (USD)</th>
-                            <th className="p-2 text-right">Stock</th>
-                            <th className="p-2 text-right">Lead Time</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-200">
-                          {report.topCauseActionPlan.parts.map((part) => (
-                            <tr key={part.part_number} className="hover:bg-slate-50 font-mono">
-                              <td className="p-2 font-bold text-emerald-700">{part.part_number}</td>
-                              <td className="p-2 font-sans text-slate-900">{part.description}</td>
-                              <td className="p-2 text-right tabular-nums">${part.unit_cost_usd.toFixed(2)}</td>
-                              <td className="p-2 text-right tabular-nums">
-                                <span
-                                  className={
-                                    part.in_stock_qty === 0
-                                      ? 'text-red-600 font-bold'
-                                      : part.in_stock_qty < 3
-                                      ? 'text-amber-600'
-                                      : 'text-slate-700'
-                                  }
-                                >
-                                  {part.in_stock_qty} in stock
-                                </span>
-                              </td>
-                              <td className="p-2 text-right tabular-nums">{part.lead_time_days} days</td>
-                            </tr>
+                  {/* Calibrations and Post-Repair Tests */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-slate-200 text-xs">
+                    <div>
+                      <span className="text-2xs font-bold uppercase tracking-wider text-slate-600 block mb-1">
+                        {report.topCauseActionPlan.isEscalationPlan
+                          ? 'If review approves repair — Required Calibrations:'
+                          : 'Required Calibrations:'}
+                      </span>
+                      {report.topCauseActionPlan.required_calibrations.length > 0 ? (
+                        <ul className="space-y-1">
+                          {report.topCauseActionPlan.required_calibrations.map((c, i) => (
+                            <li key={i} className="flex items-center gap-1.5 text-slate-800">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                              <span>{c}</span>
+                            </li>
                           ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  ) : (
-                    <div className="space-y-2.5">
-                      <div className="p-2.5 bg-emerald-50/70 rounded border border-emerald-200 text-xs text-emerald-950 font-medium">
-                        No hardware parts required for {report.topCauseActionPlan.root_cause}. Follow procedural steps below.
-                      </div>
-
-                      {/* Potential Savings Banner (Requirement 6) */}
-                      {report.potentialSavings && (
-                        <div className="p-2.5 bg-emerald-100/90 border border-emerald-300 rounded text-xs text-emerald-950 font-medium flex items-center gap-2">
-                          <Sparkles className="w-4 h-4 text-emerald-700 shrink-0" />
-                          <div>
-                            <strong className="text-emerald-900">Potential savings:</strong>{' '}
-                            {report.potentialSavings.message}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* If this fails, next part: (Requirement 4) */}
-                      {report.topCauseActionPlan.nextPartIfFails && (
-                        <div className="p-3 bg-amber-50/80 rounded border border-amber-300 text-xs">
-                          <div className="flex items-center gap-1.5 font-bold text-amber-900 mb-1.5">
-                            <Package className="w-3.5 h-3.5 text-amber-700 shrink-0" />
-                            <span>If this fails, next part:</span>
-                          </div>
-                          <div className="bg-white p-2.5 rounded border border-amber-200 text-xs space-y-1 font-mono">
-                            <div className="flex items-center justify-between">
-                              <span className="font-bold text-slate-900">
-                                {report.topCauseActionPlan.nextPartIfFails.part_number}
-                              </span>
-                              <span className="font-bold text-emerald-700">
-                                ${report.topCauseActionPlan.nextPartIfFails.unit_cost_usd.toFixed(2)}
-                              </span>
-                            </div>
-                            <div className="font-sans text-slate-700 text-xs">
-                              {report.topCauseActionPlan.nextPartIfFails.description}
-                            </div>
-                            <div className="flex items-center justify-between text-2xs text-slate-500 pt-1 border-t border-slate-100">
-                              <span className="font-medium text-emerald-800">
-                                {report.topCauseActionPlan.nextPartIfFails.in_stock_qty} in stock
-                              </span>
-                              <span>
-                                Lead time: {report.topCauseActionPlan.nextPartIfFails.lead_time_days} days
-                              </span>
-                            </div>
-                          </div>
-                        </div>
+                        </ul>
+                      ) : (
+                        <span className="text-slate-500 italic">None required</span>
                       )}
                     </div>
-                  )}
-                </div>
 
-                {/* Calibrations and Post-Repair Tests */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-slate-200 text-xs">
-                  <div>
-                    <span className="text-2xs font-bold uppercase tracking-wider text-slate-600 block mb-1">
-                      {report.topCauseActionPlan.isEscalationPlan
-                        ? 'If review approves repair — Required Calibrations:'
-                        : 'Required Calibrations:'}
-                    </span>
-                    {report.topCauseActionPlan.required_calibrations.length > 0 ? (
+                    <div>
+                      <span className="text-2xs font-bold uppercase tracking-wider text-slate-600 block mb-1">
+                        {report.topCauseActionPlan.isEscalationPlan
+                          ? 'If review approves repair — Required Post-Repair Tests:'
+                          : 'Required Post-Repair Tests:'}
+                      </span>
                       <ul className="space-y-1">
-                        {report.topCauseActionPlan.required_calibrations.map((c, i) => (
+                        {report.topCauseActionPlan.post_repair_tests.map((t, i) => (
                           <li key={i} className="flex items-center gap-1.5 text-slate-800">
                             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                            <span>{c}</span>
+                            <span>{t}</span>
                           </li>
                         ))}
                       </ul>
-                    ) : (
-                      <span className="text-slate-500 italic">None required</span>
-                    )}
-                  </div>
-
-                  <div>
-                    <span className="text-2xs font-bold uppercase tracking-wider text-slate-600 block mb-1">
-                      {report.topCauseActionPlan.isEscalationPlan
-                        ? 'If review approves repair — Required Post-Repair Tests:'
-                        : 'Required Post-Repair Tests:'}
-                    </span>
-                    <ul className="space-y-1">
-                      {report.topCauseActionPlan.post_repair_tests.map((t, i) => (
-                        <li key={i} className="flex items-center gap-1.5 text-slate-800">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                          <span>{t}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
 
               {/* 4. Known Misdiagnosis Traps */}
-              {report.misdiagnosisTraps.length > 0 && (
+              {(reportViewTab === 'all' || reportViewTab === 'pvt' || reportViewTab === 'repair') && report.misdiagnosisTraps.length > 0 && (
                 <div className="bg-amber-50/60 p-4 rounded-lg border border-amber-300 shadow-xs">
                   <div className="flex items-center gap-2 mb-2">
                     <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />

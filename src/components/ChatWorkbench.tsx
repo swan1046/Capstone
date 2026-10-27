@@ -2,11 +2,14 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   AlertCircle,
   ArrowRight,
+  BookOpen,
   Bot,
   Copy,
   CornerDownLeft,
   Cpu,
+  ExternalLink,
   HelpCircle,
+  Layers,
   RotateCcw,
   Send,
   User,
@@ -22,14 +25,17 @@ interface Message {
   timestamp: string;
   content: string;
   parsedCase?: DiagnosticCaseInput;
+  oemManualTarget?: { sectionId?: string; diagramId?: string; page?: number };
 }
 
 interface ChatWorkbenchProps {
   onLoadCaseInEngine: (caseInput: DiagnosticCaseInput) => void;
+  onOpenServiceManual?: (target: { sectionId?: string; diagramId?: string; page?: number }) => void;
 }
 
 export const ChatWorkbench: React.FC<ChatWorkbenchProps> = ({
   onLoadCaseInEngine,
+  onOpenServiceManual,
 }) => {
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -87,6 +93,7 @@ export const ChatWorkbench: React.FC<ChatWorkbenchProps> = ({
               timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
               content: data.reply,
               parsedCase: localParsed.parsedCase,
+              oemManualTarget: localParsed.oemManualTarget,
             },
           ]);
           setLoading(false);
@@ -106,6 +113,7 @@ export const ChatWorkbench: React.FC<ChatWorkbenchProps> = ({
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         content: response.content,
         parsedCase: response.parsedCase,
+        oemManualTarget: response.oemManualTarget,
       },
     ]);
     setLoading(false);
@@ -113,7 +121,11 @@ export const ChatWorkbench: React.FC<ChatWorkbenchProps> = ({
 
   const generateBmetResponse = (
     text: string
-  ): { content: string; parsedCase?: DiagnosticCaseInput } => {
+  ): {
+    content: string;
+    parsedCase?: DiagnosticCaseInput;
+    oemManualTarget?: { sectionId?: string; diagramId?: string; page?: number };
+  } => {
     const t = text.toLowerCase();
 
     // Check if user is asking about real manufacturers
@@ -131,14 +143,69 @@ export const ChatWorkbench: React.FC<ChatWorkbenchProps> = ({
       };
     }
 
+    // Check if user asks about OEM Technical Service Manual, diagrams, or torque specs
+    if (
+      t.includes('manual') ||
+      t.includes('diagram') ||
+      t.includes('exploded') ||
+      t.includes('torque') ||
+      t.includes('figure 6') ||
+      t.includes('fastener') ||
+      t.includes('schematic')
+    ) {
+      if (t.includes('torque') || t.includes('fastener') || t.includes('in-lb')) {
+        return {
+          content: `OEM SERVICE MANUAL — FASTENER & TORQUE MATRIX (Appendix A, pp. 231–236):\n` +
+            `• Sensor Bracket Screws: Torx T8 to 4.2 in-lbs (0.47 N·m)\n` +
+            `• Door Latch & Hinges: Torx T10 to 4.5 in-lbs (0.51 N·m)\n` +
+            `• Mechanism Platen Fasteners: Torx T10 to 5.5 in-lbs (0.62 N·m) with Loctite 242\n` +
+            `• Chassis Assembly Screws: Torx T10 to 6.5 in-lbs (0.73 N·m)\n` +
+            `• Syringe Drive Anti-Backlash Nut: Torx T8 to 3.8 in-lbs (0.43 N·m)\n` +
+            `• Pole Clamp & Housing: Torx T15 to 8.0 in-lbs (0.90 N·m)\n\n` +
+            `Always use a calibrated torque driver (2–10 in-lbs range). Never overtighten into polycarbonate chassis boss threading.`,
+          oemManualTarget: { sectionId: 'app-a', page: 231 },
+        };
+      }
+
+      if (t.includes('diagram') || t.includes('exploded') || t.includes('callout') || t.includes('figure')) {
+        return {
+          content: `OEM TECHNICAL SERVICE MANUAL — ILLUSTRATED PARTS BREAKDOWN (Section 6, pp. 170–210):\n` +
+            `Available interactive technical diagrams:\n` +
+            `• Figure 6-1 (p. 174): LVP-X1 Pumping Chamber & Fluid Barrier Exploded View\n` +
+            `• Figure 6-2 (p. 182): SYR-X1 Drive Carriage & Lead Screw Assembly Exploded View\n` +
+            `• Figure 6-3 (p. 195): Chassis, Inter-Unit Interface (IUI) & Main Logic\n` +
+            `• Figure 6-4 (p. 204): Wireless RF Communications Module & Dual-Band Antenna\n\n` +
+            `Click below to launch the interactive diagram viewer with callout pins, stock levels, and disassembly links.`,
+          oemManualTarget: { diagramId: 'diagram-6-1', page: 174 },
+        };
+      }
+
+      return {
+        content: `OEM TECHNICAL SERVICE MANUAL (OEM-SM-ALX-REV-D, Rev D, 236 pages):\n` +
+          `Synthetic BD Alaris Compatible Standard:\n` +
+          `• Section 1: General Device Architecture & Physical Interface (pp. 1–13)\n` +
+          `• Section 2: Clinical Safety Mandates & Ground Continuity Rules (pp. 14–26)\n` +
+          `• Section 3: Preventive Maintenance & Comprehensive PVT Protocol (pp. 27–48)\n` +
+          `• Section 4: Subsystem Fault Trees & Diagnostic Decision Matrix (pp. 49–121)\n` +
+          `• Section 5: Field Disassembly, Replacement & Fastener Torque (pp. 122–169)\n` +
+          `• Section 6: Illustrated Parts Breakdown (Interactive Exploded Diagrams, pp. 170–210)\n` +
+          `• Section 7: Calibration Procedures & Reference Equipment (pp. 211–222)\n` +
+          `• Section 8: Board Schematics & Inter-Unit Interface Pinouts (pp. 223–230)\n` +
+          `• Appendix A: Fastener Torque Specification Matrix (pp. 231–236)\n\n` +
+          `Click below to jump directly into the full interactive OEM service manual.`,
+        oemManualTarget: { sectionId: '1.1', page: 1 },
+      };
+    }
+
     // Check if user asks about specs
     if (t.includes('spec') || t.includes('tolerance') || t.includes('threshold')) {
       if (t.includes('flow')) {
         return {
           content: `SPECIFICATIONS — FLOW RATE ACCURACY (GRAVIMETRIC):\n` +
-            `• LVP-X1: ±5% at 25 and 125 mL/hr\n` +
-            `• SYR-X1: ±2% at 5 and 50 mL/hr\n` +
-            `Testing is conducted gravimetrically using an analytical balance and degassed distilled water. Out of spec with no visible wear allows flow calibration; visible finger or platen grooving requires mechanism replacement (SYN-LV-3001).`,
+            `• LVP-X1: ±5% at 25 and 125 mL/hr (OEM Manual §3.2, p. 28)\n` +
+            `• SYR-X1: ±2% at 5 and 50 mL/hr (OEM Manual §3.4, p. 38)\n` +
+            `Testing is conducted gravimetrically using an analytical balance and degassed distilled water. Out of spec with no visible wear allows flow calibration (§7.1); visible finger or platen grooving requires mechanism replacement (SYN-LV-3001).`,
+          oemManualTarget: { sectionId: '3.2', page: 28 },
         };
       }
       if (t.includes('occlusion') || t.includes('pressure')) {
@@ -147,7 +214,8 @@ export const ChatWorkbench: React.FC<ChatWorkbenchProps> = ({
             `• Downstream Occlusion Alarm Threshold: 10 ± 2 psi (both LVP-X1 and SYR-X1)\n` +
             `• Pressure Sensor Zero Offset: ±0.5 psi (force sensor equivalent on SYR-X1)\n` +
             `• Upstream Occlusion Alarm: Alarm within 60 s of closed upstream clamp (LVP-X1 only)\n` +
-            `Rule: Recalibrate if sensor is out of spec but adjustable. Replace if zero offset exceeds ±0.5 psi and fails to hold, alarm does not fire by 18 psi, or fluid residue is present on sensor membrane.`,
+            `Rule: Recalibrate (§7.2) if sensor is out of spec but adjustable. Replace if zero offset exceeds ±0.5 psi and fails to hold, alarm does not fire by 18 psi, or fluid residue is present on sensor membrane.`,
+          oemManualTarget: { sectionId: '3.3', page: 32 },
         };
       }
       if (t.includes('battery')) {
@@ -155,7 +223,8 @@ export const ChatWorkbench: React.FC<ChatWorkbenchProps> = ({
           content: `SPECIFICATIONS — BATTERY RUN TIME (NEW BATTERY):\n` +
             `• LVP-X1: ≥ 240 minutes at 125 mL/hr (Li-ion pack SYN-LV-8001)\n` +
             `• SYR-X1: ≥ 300 minutes at 5 mL/hr (Li-ion pack SYN-SY-8001)\n` +
-            `If discharge test reveals run time below spec (commonly 45–110 min in historical WOs), replace the battery pack. Electrical safety test required following battery compartment opening.`,
+            `If discharge test reveals run time below spec (commonly 45–110 min in historical WOs), replace the battery pack (OEM Manual §4.10, p. 109). Electrical safety test required following battery compartment opening.`,
+          oemManualTarget: { sectionId: '4.10', page: 109 },
         };
       }
     }
@@ -212,6 +281,7 @@ export const ChatWorkbench: React.FC<ChatWorkbenchProps> = ({
           triage.clinicalQuestions.map((q: string, i: number) => `${i + 1}. ${q}`).join('\n') +
           `\n\nRe-run Fault Finder with the error code or specific symptom once intake is complete.`,
         parsedCase: caseInput,
+        oemManualTarget: { sectionId: '2.1', page: 14 },
       };
     }
 
@@ -224,21 +294,37 @@ export const ChatWorkbench: React.FC<ChatWorkbenchProps> = ({
     }
 
     reply += `ROOT CAUSE LIKELIHOOD RANKING:\n`;
-    diag.rankings.forEach(r => {
+    diag.rankings.forEach((r) => {
       reply += `#${r.rank}: ${r.root_cause} — ${r.likelihood_percent}% (${r.count} work orders)`;
       if (r.adjusted) reply += ` [Adjusted: ${r.adjustment_rationale}]`;
       reply += `\n`;
     });
     reply += `\n`;
 
+    // OEM Tech Manual Reference
+    if (diag.oemManual) {
+      reply += `OEM SERVICE MANUAL REFERENCE (${diag.oemManual.document_id}):\n`;
+      reply += `• Troubleshooting: ${diag.oemManual.primary_section.section_number} (${diag.oemManual.primary_section.page_range})\n`;
+      if (diag.oemManual.disassembly_procedure) {
+        reply += `• Disassembly: ${diag.oemManual.disassembly_procedure.section_number} (${diag.oemManual.disassembly_procedure.page_range}) | Torque: ${diag.oemManual.disassembly_procedure.torque_specs}\n`;
+      }
+      if (diag.oemManual.applicable_diagram) {
+        reply += `• Exploded Diagram: ${diag.oemManual.applicable_diagram.figure} (p. ${diag.oemManual.applicable_diagram.page}) — ${diag.oemManual.applicable_diagram.callout_label}\n`;
+      }
+      if (diag.oemManual.verification_protocol) {
+        reply += `• PVT Protocol: ${diag.oemManual.verification_protocol.section_number} (${diag.oemManual.verification_protocol.page_range})\n`;
+      }
+      reply += `\n`;
+    }
+
     reply += `DIAGNOSTIC TEST SEQUENCE (Quickest/Cheapest to Invasive):\n`;
-    diag.diagnosticSteps.forEach(s => {
+    diag.diagnosticSteps.forEach((s) => {
       reply += `${s.step_number}. ${s.title}: ${s.instruction}\n`;
     });
     reply += `\n`;
 
     reply += `ACTION PLAN (${diag.topCauseActionPlan.root_cause}):\n`;
-    diag.topCauseActionPlan.repair_steps.forEach((step, idx) => {
+    diag.topCauseActionPlan.repair_steps.forEach((step) => {
       reply += `• ${step}\n`;
     });
 
@@ -263,6 +349,12 @@ export const ChatWorkbench: React.FC<ChatWorkbenchProps> = ({
     return {
       content: reply,
       parsedCase: caseInput,
+      oemManualTarget: diag.oemManual
+        ? {
+            sectionId: diag.oemManual.primary_section.id,
+            page: diag.oemManual.primary_section.start_page,
+          }
+        : undefined,
     };
   };
 
@@ -333,15 +425,28 @@ export const ChatWorkbench: React.FC<ChatWorkbenchProps> = ({
               >
                 {m.content}
 
-                {m.parsedCase && m.sender === 'assistant' && (
-                  <div className="mt-3 pt-2.5 border-t border-slate-800 flex justify-end">
-                    <button
-                      onClick={() => onLoadCaseInEngine(m.parsedCase!)}
-                      className="px-2.5 py-1 text-2xs font-sans font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded transition-colors flex items-center gap-1 shadow-xs"
-                    >
-                      <span>Open in Full Diagnostic Engine</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </button>
+                {(m.parsedCase || m.oemManualTarget) && m.sender === 'assistant' && (
+                  <div className="mt-3 pt-2.5 border-t border-slate-800 flex flex-wrap items-center justify-end gap-2">
+                    {m.oemManualTarget && onOpenServiceManual && (
+                      <button
+                        onClick={() => onOpenServiceManual(m.oemManualTarget!)}
+                        className="px-2.5 py-1 text-2xs font-sans font-semibold bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 rounded transition-colors flex items-center gap-1.5 shadow-xs"
+                      >
+                        <BookOpen className="w-3 h-3 text-emerald-400" />
+                        <span>Open in OEM Service Manual</span>
+                        <ExternalLink className="w-2.5 h-2.5 text-emerald-400" />
+                      </button>
+                    )}
+
+                    {m.parsedCase && (
+                      <button
+                        onClick={() => onLoadCaseInEngine(m.parsedCase!)}
+                        className="px-2.5 py-1 text-2xs font-sans font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded transition-colors flex items-center gap-1 shadow-xs"
+                      >
+                        <span>Open in Full Diagnostic Engine</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </button>
+                    )}
                   </div>
                 )}
               </div>

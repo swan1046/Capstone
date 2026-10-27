@@ -1,5 +1,5 @@
 import React from 'react';
-import { Activity, AlertTriangle, Cpu, Wrench } from 'lucide-react';
+import { Activity, AlertTriangle, Cpu, FileText, Wrench } from 'lucide-react';
 
 interface HeaderProps {
   activeTab: string;
@@ -9,12 +9,13 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ activeTab, setActiveTab, onNewCase }) => {
   const navItems = [
+    { id: 'home', label: 'Home' },
     { id: 'diagnostics', label: 'Diagnostic Engine' },
     { id: 'triage', label: 'Triage Intake' },
+    { id: 'guide', label: 'OEM Service Manual' },
     { id: 'assets', label: 'Asset Registry' },
     { id: 'parts', label: 'Parts & Catalog' },
     { id: 'history', label: 'Work Orders' },
-    { id: 'guide', label: 'Service Guide' },
     { id: 'chat', label: 'BMET Consult' },
   ];
 
@@ -31,9 +32,9 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, setActiveTab, onNewCa
               href="#"
               onClick={(e) => {
                 e.preventDefault();
-                setActiveTab('diagnostics');
+                setActiveTab('home');
               }}
-              className="text-lg font-bold tracking-tight text-white whitespace-nowrap"
+              className="text-lg font-bold tracking-tight text-white whitespace-nowrap hover:text-emerald-300 transition-colors"
             >
               Fault Finder
             </a>
@@ -59,8 +60,22 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, setActiveTab, onNewCa
             })}
           </nav>
 
-          {/* Zone 3: Single Primary Action */}
-          <div className="flex items-center gap-3 shrink-0">
+          {/* Zone 3: Primary Actions */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              onClick={() => setActiveTab('prd')}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 border ${
+                activeTab === 'prd'
+                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                  : 'bg-slate-800 text-slate-200 hover:text-white hover:bg-slate-700 border-slate-700'
+              }`}
+              title="View Executive PRD & Business Case presentation"
+            >
+              <FileText className="w-3.5 h-3.5 text-emerald-400" />
+              <span className="hidden sm:inline">Executive PRD</span>
+              <span className="sm:hidden">PRD</span>
+            </button>
+
             <button
               onClick={onNewCase}
               className="px-3.5 py-1.5 text-xs font-semibold text-slate-900 bg-emerald-400 hover:bg-emerald-300 rounded-md transition-colors whitespace-nowrap shrink-0 shadow-sm flex items-center gap-1.5"

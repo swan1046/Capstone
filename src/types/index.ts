@@ -87,6 +87,7 @@ export interface TestStep {
   threshold_spec?: string;
   cost_tier: 'free' | 'low' | 'calibration' | 'hardware';
   invasive_tier: 'non-invasive' | 'minimal' | 'moderate' | 'invasive';
+  manual_ref?: string; // Citation to OEM manual section/page (e.g. "Manual §3.4, p. 45")
 }
 
 export interface PartRecommendation {
@@ -145,6 +146,50 @@ export interface FirmwareAdjustedRankingInfo {
   };
 }
 
+export interface OEMManualReference {
+  document_id: string; // e.g. "OEM-SM-ALX-REV-D"
+  manual_title: string; // e.g. "CarePlatform Infusion System Technical Service Manual"
+  primary_section: {
+    id: string; // e.g. "4.2"
+    section_number: string; // e.g. "Section 4.2"
+    title: string;
+    page_range: string; // e.g. "pp. 64–71"
+    start_page: number;
+  };
+  disassembly_procedure?: {
+    id: string; // e.g. "5.2"
+    section_number: string; // e.g. "Section 5.2"
+    title: string;
+    page_range: string; // e.g. "pp. 122–128"
+    start_page: number;
+    torque_specs?: string;
+    required_tools?: string[];
+  };
+  applicable_diagram?: {
+    id: string; // e.g. "diagram-6-1"
+    figure: string; // e.g. "Figure 6-1"
+    title: string;
+    page: number;
+    callout_label: string;
+    callout_ids: number[];
+  };
+  verification_protocol?: {
+    section_number: string;
+    test_name: string;
+    page_range: string;
+    start_page: number;
+    spec_tolerance: string;
+  };
+  calibration_section?: {
+    id: string;
+    section_number: string;
+    title: string;
+    page_range: string;
+    start_page: number;
+  };
+  quick_citation: string;
+}
+
 export interface DiagnosticReport {
   isTriageMode: boolean;
   caseRestatement: string;
@@ -166,6 +211,7 @@ export interface DiagnosticReport {
     hasConflict: boolean;
     message: string;
   };
+  oemManual?: OEMManualReference;
   diagnosticSteps: TestStep[];
   topCauseActionPlan: {
     root_cause: string;

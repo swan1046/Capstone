@@ -4,6 +4,11 @@ import partsData from '../data/parts.json';
 import repairsData from '../data/repairs.json';
 import { FAULT_TREES, GENERAL_SAFETY_RULES, GUIDE_SPECS } from '../data/troubleshootingGuide.ts';
 import {
+  OEM_EXPLODED_DIAGRAMS,
+  OEM_MANUAL_METADATA,
+  OEM_MANUAL_SECTIONS,
+} from '../data/oemServiceManual.ts';
+import {
   Asset,
   DeviceModel,
   DiagnosticCaseInput,
@@ -19,6 +24,7 @@ import {
   TriageReport,
   WorkOrder,
   FirmwareAdjustedRankingInfo,
+  OEMManualReference,
 } from '../types/index.ts';
 
 const assets: Asset[] = assetsData as unknown as Asset[];
@@ -251,6 +257,228 @@ export function getAssetById(assetId: string): Asset | undefined {
 export function getPartByNumber(partNumber: string): PartItem | undefined {
   if (!partNumber) return undefined;
   return parts.find(p => p.part_number.toUpperCase() === partNumber.trim().toUpperCase());
+}
+
+export function getOEMManualReference(
+  model: DeviceModel,
+  errorCode: string,
+  rootCause: string,
+  topPart?: PartItem
+): OEMManualReference {
+  const code = (errorCode || '').toUpperCase().trim();
+  const rc = (rootCause || '').toLowerCase();
+
+  let primarySectionId = '4.2';
+  let disassemblyId = '5.2';
+  let diagramId = model === 'SYR-X1' ? 'diagram-6-2' : 'diagram-6-1';
+  let calloutIds = [4];
+  let calloutLabel = 'Callout #4 (Downstream Pressure Sensor SYN-LV-2101)';
+  let verificationSectionNum = 'Section 3.4';
+  let verificationName = 'Downstream Occlusion Alarm Pressure Test';
+  let verificationPages = 'pp. 44–47';
+  let verificationStart = 44;
+  let verificationSpec = '10.0 ± 2.0 psi';
+  let calibrationId: string | undefined = '7.1';
+
+  if (code === 'E-101' || rc.includes('upstream')) {
+    primarySectionId = '4.1';
+    disassemblyId = '5.2';
+    diagramId = 'diagram-6-1';
+    calloutIds = [3];
+    calloutLabel = 'Callout #3 (Upstream Pressure Transducer SYN-LV-2102)';
+    verificationSectionNum = 'Section 3.5';
+    verificationName = 'Upstream Occlusion Test Protocol';
+    verificationPages = 'pp. 48–51';
+    verificationStart = 48;
+    verificationSpec = 'Alarm within 60 seconds after closing roller clamp';
+    calibrationId = '7.1';
+  } else if (code === 'E-102' || rc.includes('downstream') || rc.includes('pressure sensor')) {
+    primarySectionId = '4.2';
+    disassemblyId = '5.2';
+    diagramId = model === 'SYR-X1' ? 'diagram-6-2' : 'diagram-6-1';
+    calloutIds = model === 'SYR-X1' ? [2] : [4, 1];
+    calloutLabel =
+      model === 'SYR-X1'
+        ? 'Callout #2 (Driver Head Carriage & Load Cell SYN-SY-2202)'
+        : 'Callout #4 (Downstream Sensor SYN-LV-2101) & Callout #1 (Door Latch SYN-LV-4001)';
+    verificationSectionNum = 'Section 3.4';
+    verificationName = 'Downstream Occlusion Alarm Pressure Test';
+    verificationPages = 'pp. 44–47';
+    verificationStart = 44;
+    verificationSpec = '10.0 ± 2.0 psi';
+    calibrationId = '7.1';
+  } else if (
+    code === 'E-201' ||
+    code === 'E-202' ||
+    rc.includes('flow rate') ||
+    rc.includes('pumping mechanism') ||
+    rc.includes('motor') ||
+    rc.includes('lead screw')
+  ) {
+    primarySectionId = '4.3';
+    disassemblyId = '5.3';
+    diagramId = model === 'SYR-X1' ? 'diagram-6-2' : 'diagram-6-1';
+    calloutIds = model === 'SYR-X1' ? [5, 6] : [5, 6];
+    calloutLabel =
+      model === 'SYR-X1'
+        ? 'Callout #5 (Lead Screw Drive Nut SYN-SY-3001) & Callout #6 (Motor SYN-SY-3010)'
+        : 'Callout #5 (Pumping Mechanism SYN-LV-3001) & Callout #6 (Motor/Encoder SYN-LV-3010)';
+    verificationSectionNum = 'Section 3.3';
+    verificationName = 'Gravimetric Delivery Accuracy Test';
+    verificationPages = 'pp. 38–43';
+    verificationStart = 38;
+    verificationSpec = model === 'SYR-X1' ? '±2.0% at 5 & 50 mL/hr' : '±5.0% at 25 & 125 mL/hr';
+    calibrationId = '7.3';
+  } else if (code === 'E-301' || rc.includes('door latch') || rc.includes('door open') || rc.includes('hinge')) {
+    primarySectionId = '4.4';
+    disassemblyId = '5.4';
+    diagramId = 'diagram-6-1';
+    calloutIds = [1, 2];
+    calloutLabel = 'Callout #1 (Door Latch Assembly SYN-LV-4001) & Callout #2 (Hinge Pin SYN-LV-4002)';
+    verificationSectionNum = 'Section 3.4';
+    verificationName = 'Door Interlock & Occlusion Pressure Test';
+    verificationPages = 'pp. 44–47';
+    verificationStart = 44;
+    verificationSpec = 'Zero door latch play; snap action retention';
+    calibrationId = undefined;
+  } else if (code === 'E-401' || rc.includes('plunger') || rc.includes('flange switch')) {
+    primarySectionId = '4.5';
+    disassemblyId = '5.5';
+    diagramId = 'diagram-6-2';
+    calloutIds = [1, 2];
+    calloutLabel = 'Callout #1 (Flange Switch SYN-SY-2201) & Callout #2 (Driver Head Carriage SYN-SY-2202)';
+    verificationSectionNum = 'Section 3.7';
+    verificationName = 'Syringe Plunger Detection Verification';
+    verificationPages = 'pp. 54–57';
+    verificationStart = 54;
+    verificationSpec = 'Instant recognition across 3, 5, 10, 20, 30, 60 mL syringes';
+    calibrationId = '7.2';
+  } else if (code === 'E-402' || rc.includes('syringe size') || rc.includes('barrel clamp')) {
+    primarySectionId = '4.6';
+    disassemblyId = '5.6';
+    diagramId = 'diagram-6-2';
+    calloutIds = [3, 4];
+    calloutLabel = 'Callout #3 (Size Potentiometer SYN-SY-2301) & Callout #4 (Barrel Clamp Arm SYN-SY-2302)';
+    verificationSectionNum = 'Section 3.7';
+    verificationName = 'Syringe Size Potentiometer Verification';
+    verificationPages = 'pp. 54–57';
+    verificationStart = 54;
+    verificationSpec = 'Correct size displayed across all gauge blocks (3–60 mL)';
+    calibrationId = '7.2';
+  } else if (code === 'E-501' || rc.includes('keypad') || rc.includes('key stuck')) {
+    primarySectionId = '4.7';
+    disassemblyId = '5.1';
+    diagramId = 'diagram-6-3';
+    calloutIds = [1];
+    calloutLabel = 'Callout #1 (Front Membrane Keypad & Ribbon Cable SYN-LV-5001 / SYN-SY-5001)';
+    verificationSectionNum = 'Section 3.2';
+    verificationName = 'Keypad Matrix Continuity & Self-Test';
+    verificationPages = 'pp. 36–37';
+    verificationStart = 36;
+    verificationSpec = 'All numeric, navigation, and start/stop keys respond cleanly';
+    calibrationId = undefined;
+  } else if (
+    code === 'E-601' ||
+    code === 'E-602' ||
+    rc.includes('wireless') ||
+    rc.includes('firmware') ||
+    rc.includes('certificate')
+  ) {
+    primarySectionId = '4.9';
+    disassemblyId = '5.7';
+    diagramId = 'diagram-6-4';
+    calloutIds = [1, 2];
+    calloutLabel = 'Callout #1 (Wireless RF Module SYN-LV-7001) & Callout #2 (Internal Antenna SYN-LV-7002)';
+    verificationSectionNum = 'Section 3.1';
+    verificationName = 'EMR Connectivity & 24-Hour Soak Test';
+    verificationPages = 'pp. 34–35';
+    verificationStart = 34;
+    verificationSpec = 'Zero dropped packets; mutual TLS handshake verified';
+    calibrationId = undefined;
+  } else if (code === 'E-701' || rc.includes('battery')) {
+    primarySectionId = '4.10';
+    disassemblyId = '5.8';
+    diagramId = 'diagram-6-3';
+    calloutIds = [2];
+    calloutLabel = 'Callout #2 (Li-Ion Battery Pack SYN-LV-8001 / SYN-SY-8001)';
+    verificationSectionNum = 'Section 3.8';
+    verificationName = 'Battery Capacity Discharge Verification';
+    verificationPages = 'pp. 58–58';
+    verificationStart = 58;
+    verificationSpec = model === 'SYR-X1' ? '≥ 300 min at 5 mL/hr' : '≥ 240 min at 125 mL/hr';
+    calibrationId = undefined;
+  } else if (rc.includes('case') || rc.includes('housing') || rc.includes('handle') || rc.includes('pole clamp')) {
+    primarySectionId = '4.8';
+    disassemblyId = '5.9';
+    diagramId = 'diagram-6-3';
+    calloutIds = [3, 4];
+    calloutLabel = 'Callout #3 (Pole Clamp Assembly SYN-LV-6102) & Callout #4 (Carry Handle SYN-LV-6101)';
+    verificationSectionNum = 'Section 2.2';
+    verificationName = 'Visual & Electrical Safety Inspection';
+    verificationPages = 'pp. 26–27';
+    verificationStart = 26;
+    verificationSpec = 'Ground continuity ≤ 0.1 Ω, leakage ≤ 100 µA';
+    calibrationId = undefined;
+  }
+
+  const primarySec = OEM_MANUAL_SECTIONS.find((s) => s.id === primarySectionId) || OEM_MANUAL_SECTIONS[0];
+  const disSec = OEM_MANUAL_SECTIONS.find((s) => s.id === disassemblyId);
+  const diag = OEM_EXPLODED_DIAGRAMS.find((d) => d.id === diagramId);
+  const calSec = calibrationId ? OEM_MANUAL_SECTIONS.find((s) => s.id === calibrationId) : undefined;
+
+  const quickCitation = `${OEM_MANUAL_METADATA.document_id} · ${primarySec.section_number} (${primarySec.page_range})${
+    disSec ? ` & ${disSec.section_number} (${disSec.page_range})` : ''
+  }${diag ? ` · ${diag.figure} (${diag.title}, p. ${diag.page})` : ''}`;
+
+  return {
+    document_id: OEM_MANUAL_METADATA.document_id,
+    manual_title: OEM_MANUAL_METADATA.title,
+    primary_section: {
+      id: primarySec.id,
+      section_number: primarySec.section_number,
+      title: primarySec.title,
+      page_range: primarySec.page_range,
+      start_page: primarySec.start_page,
+    },
+    disassembly_procedure: disSec
+      ? {
+          id: disSec.id,
+          section_number: disSec.section_number,
+          title: disSec.title,
+          page_range: disSec.page_range,
+          start_page: disSec.start_page,
+          torque_specs: disSec.torque_specs,
+          required_tools: disSec.required_tools,
+        }
+      : undefined,
+    applicable_diagram: diag
+      ? {
+          id: diag.id,
+          figure: diag.figure,
+          title: diag.title,
+          page: diag.page,
+          callout_label: calloutLabel,
+          callout_ids: calloutIds,
+        }
+      : undefined,
+    verification_protocol: {
+      section_number: verificationSectionNum,
+      test_name: verificationName,
+      page_range: verificationPages,
+      start_page: verificationStart,
+      spec_tolerance: verificationSpec,
+    },
+    calibration_section: calSec
+      ? {
+          id: calSec.id,
+          section_number: calSec.section_number,
+          title: calSec.title,
+          page_range: calSec.page_range,
+          start_page: calSec.start_page,
+        }
+      : undefined,
+    quick_citation: quickCitation,
+  };
 }
 
 export function checkIntakeConflict(
@@ -1657,6 +1885,36 @@ export function runDiagnosis(input: DiagnosticCaseInput): DiagnosticReport | Tri
     }
   }
 
+  const oemManual = getOEMManualReference(
+    model,
+    errorCode,
+    topCause,
+    recommendedParts[0] ? getPartByNumber(recommendedParts[0].part_number) : undefined
+  );
+
+  // Annotate diagnostic steps with OEM Technical Service Manual citations
+  diagnosticSteps.forEach((st) => {
+    if (!st.manual_ref) {
+      if (st.type === 'clean' || st.instruction.toLowerCase().includes('clean')) {
+        st.manual_ref = 'Manual §2.3 (Cleaning), p. 28';
+      } else if (st.type === 'calibrate' || st.instruction.toLowerCase().includes('calibrate')) {
+        st.manual_ref = oemManual.calibration_section
+          ? `Manual ${oemManual.calibration_section.section_number}, p. ${oemManual.calibration_section.start_page}`
+          : 'Manual §7.1, p. 200';
+      } else if (st.type === 'replace' || st.instruction.toLowerCase().includes('replace')) {
+        st.manual_ref = oemManual.disassembly_procedure
+          ? `Manual ${oemManual.disassembly_procedure.section_number}, p. ${oemManual.disassembly_procedure.start_page}`
+          : 'Manual §5.2, p. 122';
+      } else if (st.type === 'escalation_verify') {
+        st.manual_ref = 'Manual §2.1 (Inspection), p. 22';
+      } else {
+        st.manual_ref = oemManual.verification_protocol
+          ? `Manual ${oemManual.verification_protocol.section_number}, p. ${oemManual.verification_protocol.start_page}`
+          : 'Manual §3.4, p. 44';
+      }
+    }
+  });
+
   return {
     isTriageMode: false,
     caseRestatement,
@@ -1671,6 +1929,7 @@ export function runDiagnosis(input: DiagnosticCaseInput): DiagnosticReport | Tri
     firmwareAdjusted, // Firmware-adjusted ranking (when firmware is known, n>=10, and top cause differs)
     potentialSavings,
     intakeConflict: intakeCheck.hasConflict ? intakeCheck : undefined,
+    oemManual,
     diagnosticSteps,
     topCauseActionPlan: {
       root_cause: topCause,
