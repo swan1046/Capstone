@@ -1,0 +1,1682 @@
+[
+  {
+    "asset_id": "LV-1001",
+    "serial_number": "SYNLV626925",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1002",
+    "serial_number": "SYNLV207622",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1003",
+    "serial_number": "SYNLV751673",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1004",
+    "serial_number": "SYNLV674421",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1005",
+    "serial_number": "SYNLV614750",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1006",
+    "serial_number": "SYNLV351589",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1007",
+    "serial_number": "SYNLV401193",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1008",
+    "serial_number": "SYNLV954340",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1009",
+    "serial_number": "SYNLV429497",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1010",
+    "serial_number": "SYNLV473960",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1011",
+    "serial_number": "SYNLV638535",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1012",
+    "serial_number": "SYNLV194020",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1013",
+    "serial_number": "SYNLV579668",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1014",
+    "serial_number": "SYNLV851215",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1015",
+    "serial_number": "SYNLV845393",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1016",
+    "serial_number": "SYNLV195089",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1017",
+    "serial_number": "SYNLV622668",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1018",
+    "serial_number": "SYNLV941533",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1019",
+    "serial_number": "SYNLV614883",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1020",
+    "serial_number": "SYNLV985499",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1021",
+    "serial_number": "SYNLV602467",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1022",
+    "serial_number": "SYNLV703472",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1023",
+    "serial_number": "SYNLV151262",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1024",
+    "serial_number": "SYNLV803052",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1025",
+    "serial_number": "SYNLV592873",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1026",
+    "serial_number": "SYNLV990900",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1027",
+    "serial_number": "SYNLV578985",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1028",
+    "serial_number": "SYNLV672136",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1029",
+    "serial_number": "SYNLV422570",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1030",
+    "serial_number": "SYNLV832245",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1031",
+    "serial_number": "SYNLV554103",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1032",
+    "serial_number": "SYNLV109727",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1033",
+    "serial_number": "SYNLV726286",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1034",
+    "serial_number": "SYNLV613296",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1035",
+    "serial_number": "SYNLV826293",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1036",
+    "serial_number": "SYNLV966305",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1037",
+    "serial_number": "SYNLV796147",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1038",
+    "serial_number": "SYNLV432039",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1039",
+    "serial_number": "SYNLV559749",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1040",
+    "serial_number": "SYNLV640198",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1041",
+    "serial_number": "SYNLV291940",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1042",
+    "serial_number": "SYNLV602421",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1043",
+    "serial_number": "SYNLV622632",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1044",
+    "serial_number": "SYNLV998249",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1045",
+    "serial_number": "SYNLV114714",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1046",
+    "serial_number": "SYNLV673141",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1047",
+    "serial_number": "SYNLV932328",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1048",
+    "serial_number": "SYNLV146828",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1049",
+    "serial_number": "SYNLV800949",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1050",
+    "serial_number": "SYNLV105380",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1051",
+    "serial_number": "SYNLV906908",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1052",
+    "serial_number": "SYNLV823262",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1053",
+    "serial_number": "SYNLV333756",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1054",
+    "serial_number": "SYNLV727191",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1055",
+    "serial_number": "SYNLV188534",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1056",
+    "serial_number": "SYNLV241920",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1057",
+    "serial_number": "SYNLV420868",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1058",
+    "serial_number": "SYNLV255751",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1059",
+    "serial_number": "SYNLV114818",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1060",
+    "serial_number": "SYNLV177000",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1061",
+    "serial_number": "SYNLV470569",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1062",
+    "serial_number": "SYNLV126824",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1063",
+    "serial_number": "SYNLV418422",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1064",
+    "serial_number": "SYNLV621739",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1065",
+    "serial_number": "SYNLV944039",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1066",
+    "serial_number": "SYNLV317040",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1067",
+    "serial_number": "SYNLV727278",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1068",
+    "serial_number": "SYNLV673942",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1069",
+    "serial_number": "SYNLV281785",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1070",
+    "serial_number": "SYNLV979734",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1071",
+    "serial_number": "SYNLV771982",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1072",
+    "serial_number": "SYNLV121464",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1073",
+    "serial_number": "SYNLV923560",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1074",
+    "serial_number": "SYNLV244411",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1075",
+    "serial_number": "SYNLV508914",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1076",
+    "serial_number": "SYNLV182479",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1077",
+    "serial_number": "SYNLV283180",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1078",
+    "serial_number": "SYNLV918149",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1079",
+    "serial_number": "SYNLV285558",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1080",
+    "serial_number": "SYNLV225939",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1081",
+    "serial_number": "SYNLV387134",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1082",
+    "serial_number": "SYNLV342572",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1083",
+    "serial_number": "SYNLV576172",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1084",
+    "serial_number": "SYNLV921364",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1085",
+    "serial_number": "SYNLV291314",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1086",
+    "serial_number": "SYNLV264373",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1087",
+    "serial_number": "SYNLV930265",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1088",
+    "serial_number": "SYNLV850793",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1089",
+    "serial_number": "SYNLV866478",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1090",
+    "serial_number": "SYNLV381123",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1091",
+    "serial_number": "SYNLV919504",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1092",
+    "serial_number": "SYNLV279594",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1093",
+    "serial_number": "SYNLV473558",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1094",
+    "serial_number": "SYNLV760693",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1095",
+    "serial_number": "SYNLV716676",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1096",
+    "serial_number": "SYNLV429883",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1097",
+    "serial_number": "SYNLV114544",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1098",
+    "serial_number": "SYNLV914512",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1099",
+    "serial_number": "SYNLV160095",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1100",
+    "serial_number": "SYNLV228996",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1101",
+    "serial_number": "SYNLV999091",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1102",
+    "serial_number": "SYNLV736753",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1103",
+    "serial_number": "SYNLV139857",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1104",
+    "serial_number": "SYNLV326110",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1105",
+    "serial_number": "SYNLV808752",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1106",
+    "serial_number": "SYNLV625611",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1107",
+    "serial_number": "SYNLV507945",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1108",
+    "serial_number": "SYNLV160430",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1109",
+    "serial_number": "SYNLV124812",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1110",
+    "serial_number": "SYNLV862447",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1111",
+    "serial_number": "SYNLV228256",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1112",
+    "serial_number": "SYNLV714052",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1113",
+    "serial_number": "SYNLV459120",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1114",
+    "serial_number": "SYNLV218067",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1115",
+    "serial_number": "SYNLV139131",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1116",
+    "serial_number": "SYNLV779365",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1117",
+    "serial_number": "SYNLV545403",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1118",
+    "serial_number": "SYNLV502764",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1119",
+    "serial_number": "SYNLV794779",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1120",
+    "serial_number": "SYNLV669300",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1121",
+    "serial_number": "SYNLV667626",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1122",
+    "serial_number": "SYNLV367359",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1123",
+    "serial_number": "SYNLV117401",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1124",
+    "serial_number": "SYNLV376631",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1125",
+    "serial_number": "SYNLV757224",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1126",
+    "serial_number": "SYNLV679843",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1127",
+    "serial_number": "SYNLV963800",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1128",
+    "serial_number": "SYNLV763755",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1129",
+    "serial_number": "SYNLV158988",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1130",
+    "serial_number": "SYNLV354601",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1131",
+    "serial_number": "SYNLV812133",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1132",
+    "serial_number": "SYNLV881391",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1133",
+    "serial_number": "SYNLV477415",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1134",
+    "serial_number": "SYNLV969324",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "LV-1135",
+    "serial_number": "SYNLV492929",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1136",
+    "serial_number": "SYNLV675453",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1137",
+    "serial_number": "SYNLV806114",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1138",
+    "serial_number": "SYNLV758523",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "LV-1139",
+    "serial_number": "SYNLV105569",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "LV-1140",
+    "serial_number": "SYNLV975623",
+    "device_model": "LVP-X1",
+    "device_type": "Large-volume infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2001",
+    "serial_number": "SYNSY139328",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2002",
+    "serial_number": "SYNSY490902",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2003",
+    "serial_number": "SYNSY849435",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "SY-2004",
+    "serial_number": "SYNSY119243",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2005",
+    "serial_number": "SYNSY829389",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2006",
+    "serial_number": "SYNSY512379",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2007",
+    "serial_number": "SYNSY641690",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "SY-2008",
+    "serial_number": "SYNSY633475",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "SY-2009",
+    "serial_number": "SYNSY508118",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2010",
+    "serial_number": "SYNSY143608",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "SY-2011",
+    "serial_number": "SYNSY298995",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "SY-2012",
+    "serial_number": "SYNSY667452",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "SY-2013",
+    "serial_number": "SYNSY507489",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "SY-2014",
+    "serial_number": "SYNSY109907",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "SY-2015",
+    "serial_number": "SYNSY543183",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2016",
+    "serial_number": "SYNSY914193",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "SY-2017",
+    "serial_number": "SYNSY279186",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "SY-2018",
+    "serial_number": "SYNSY429957",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2019",
+    "serial_number": "SYNSY222366",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2020",
+    "serial_number": "SYNSY774658",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "SY-2021",
+    "serial_number": "SYNSY166689",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2022",
+    "serial_number": "SYNSY261717",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2023",
+    "serial_number": "SYNSY211431",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "SY-2024",
+    "serial_number": "SYNSY977841",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "SY-2025",
+    "serial_number": "SYNSY746923",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2026",
+    "serial_number": "SYNSY597424",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "SY-2027",
+    "serial_number": "SYNSY644154",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "SY-2028",
+    "serial_number": "SYNSY954883",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2029",
+    "serial_number": "SYNSY186559",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "SY-2030",
+    "serial_number": "SYNSY947688",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2031",
+    "serial_number": "SYNSY889884",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2032",
+    "serial_number": "SYNSY553610",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2033",
+    "serial_number": "SYNSY859010",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2034",
+    "serial_number": "SYNSY428919",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "SY-2035",
+    "serial_number": "SYNSY330865",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "SY-2036",
+    "serial_number": "SYNSY895685",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "SY-2037",
+    "serial_number": "SYNSY942257",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2038",
+    "serial_number": "SYNSY563126",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "SY-2039",
+    "serial_number": "SYNSY233781",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2040",
+    "serial_number": "SYNSY223570",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2041",
+    "serial_number": "SYNSY566038",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "SY-2042",
+    "serial_number": "SYNSY381203",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "SY-2043",
+    "serial_number": "SYNSY688565",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "SY-2044",
+    "serial_number": "SYNSY702289",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2045",
+    "serial_number": "SYNSY122775",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2046",
+    "serial_number": "SYNSY529559",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2047",
+    "serial_number": "SYNSY618714",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "SY-2048",
+    "serial_number": "SYNSY981879",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2049",
+    "serial_number": "SYNSY320109",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2050",
+    "serial_number": "SYNSY162947",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "SY-2051",
+    "serial_number": "SYNSY111026",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "SY-2052",
+    "serial_number": "SYNSY236943",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2053",
+    "serial_number": "SYNSY534763",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "SY-2054",
+    "serial_number": "SYNSY992685",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "SY-2055",
+    "serial_number": "SYNSY139316",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "SY-2056",
+    "serial_number": "SYNSY792769",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "SY-2057",
+    "serial_number": "SYNSY118652",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "SY-2058",
+    "serial_number": "SYNSY639955",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "SY-2059",
+    "serial_number": "SYNSY182824",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2060",
+    "serial_number": "SYNSY906290",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "SY-2061",
+    "serial_number": "SYNSY446012",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "SY-2062",
+    "serial_number": "SYNSY316395",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2063",
+    "serial_number": "SYNSY424479",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "SY-2064",
+    "serial_number": "SYNSY647147",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2065",
+    "serial_number": "SYNSY213304",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "SY-2066",
+    "serial_number": "SYNSY146639",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.2"
+  },
+  {
+    "asset_id": "SY-2067",
+    "serial_number": "SYNSY342592",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "4.0"
+  },
+  {
+    "asset_id": "SY-2068",
+    "serial_number": "SYNSY789842",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-South",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2069",
+    "serial_number": "SYNSY433256",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-Central",
+    "firmware_version": "3.4"
+  },
+  {
+    "asset_id": "SY-2070",
+    "serial_number": "SYNSY442919",
+    "device_model": "SYR-X1",
+    "device_type": "Syringe infusion pump",
+    "facility": "Facility-North",
+    "firmware_version": "4.0"
+  }
+]

@@ -1,0 +1,272 @@
+[
+  {
+    "part_number": "SYN-LV-2101",
+    "device_model": "LVP-X1",
+    "description": "Downstream (patient-side) pressure sensor assembly",
+    "category": "Pressure",
+    "unit_cost_usd": "186.0",
+    "lead_time_days": "5",
+    "in_stock_qty": "6"
+  },
+  {
+    "part_number": "SYN-LV-2102",
+    "device_model": "LVP-X1",
+    "description": "Upstream (fluid-side) pressure sensor assembly",
+    "category": "Pressure",
+    "unit_cost_usd": "172.0",
+    "lead_time_days": "5",
+    "in_stock_qty": "8"
+  },
+  {
+    "part_number": "SYN-LV-3001",
+    "device_model": "LVP-X1",
+    "description": "Pumping mechanism assembly (peristaltic fingers + platen)",
+    "category": "Flow",
+    "unit_cost_usd": "642.0",
+    "lead_time_days": "10",
+    "in_stock_qty": "8"
+  },
+  {
+    "part_number": "SYN-LV-3010",
+    "device_model": "LVP-X1",
+    "description": "Stepper motor with encoder",
+    "category": "Flow",
+    "unit_cost_usd": "388.0",
+    "lead_time_days": "7",
+    "in_stock_qty": "2"
+  },
+  {
+    "part_number": "SYN-LV-4001",
+    "device_model": "LVP-X1",
+    "description": "Door latch assembly (latch, spring, pawl)",
+    "category": "Door",
+    "unit_cost_usd": "64.5",
+    "lead_time_days": "3",
+    "in_stock_qty": "6"
+  },
+  {
+    "part_number": "SYN-LV-4002",
+    "device_model": "LVP-X1",
+    "description": "Door hinge pin kit",
+    "category": "Door",
+    "unit_cost_usd": "18.75",
+    "lead_time_days": "3",
+    "in_stock_qty": "3"
+  },
+  {
+    "part_number": "SYN-LV-4003",
+    "device_model": "LVP-X1",
+    "description": "Door assembly, complete",
+    "category": "Door",
+    "unit_cost_usd": "214.0",
+    "lead_time_days": "7",
+    "in_stock_qty": "0"
+  },
+  {
+    "part_number": "SYN-LV-5001",
+    "device_model": "LVP-X1",
+    "description": "Front membrane keypad",
+    "category": "Keypad",
+    "unit_cost_usd": "96.0",
+    "lead_time_days": "5",
+    "in_stock_qty": "6"
+  },
+  {
+    "part_number": "SYN-LV-5002",
+    "device_model": "LVP-X1",
+    "description": "Keypad ribbon cable",
+    "category": "Keypad",
+    "unit_cost_usd": "22.4",
+    "lead_time_days": "3",
+    "in_stock_qty": "1"
+  },
+  {
+    "part_number": "SYN-LV-6001",
+    "device_model": "LVP-X1",
+    "description": "Front case half",
+    "category": "Housing",
+    "unit_cost_usd": "128.0",
+    "lead_time_days": "7",
+    "in_stock_qty": "2"
+  },
+  {
+    "part_number": "SYN-LV-6002",
+    "device_model": "LVP-X1",
+    "description": "Rear case half",
+    "category": "Housing",
+    "unit_cost_usd": "118.0",
+    "lead_time_days": "7",
+    "in_stock_qty": "4"
+  },
+  {
+    "part_number": "SYN-LV-6101",
+    "device_model": "LVP-X1",
+    "description": "Carry handle",
+    "category": "Housing",
+    "unit_cost_usd": "34.0",
+    "lead_time_days": "3",
+    "in_stock_qty": "0"
+  },
+  {
+    "part_number": "SYN-LV-6102",
+    "device_model": "LVP-X1",
+    "description": "Pole clamp assembly",
+    "category": "Housing",
+    "unit_cost_usd": "79.0",
+    "lead_time_days": "5",
+    "in_stock_qty": "1"
+  },
+  {
+    "part_number": "SYN-LV-6201",
+    "device_model": "LVP-X1",
+    "description": "Display bezel / lens",
+    "category": "Housing",
+    "unit_cost_usd": "41.0",
+    "lead_time_days": "3",
+    "in_stock_qty": "1"
+  },
+  {
+    "part_number": "SYN-LV-7001",
+    "device_model": "LVP-X1",
+    "description": "Wireless communication module",
+    "category": "Connectivity",
+    "unit_cost_usd": "295.0",
+    "lead_time_days": "10",
+    "in_stock_qty": "6"
+  },
+  {
+    "part_number": "SYN-LV-8001",
+    "device_model": "LVP-X1",
+    "description": "Battery pack, Li-ion",
+    "category": "Power",
+    "unit_cost_usd": "89.0",
+    "lead_time_days": "3",
+    "in_stock_qty": "3"
+  },
+  {
+    "part_number": "SYN-SY-2101",
+    "device_model": "SYR-X1",
+    "description": "Plunger force (occlusion) sensor",
+    "category": "Pressure",
+    "unit_cost_usd": "204.0",
+    "lead_time_days": "7",
+    "in_stock_qty": "2"
+  },
+  {
+    "part_number": "SYN-SY-2201",
+    "device_model": "SYR-X1",
+    "description": "Plunger detection sensor / flange switch",
+    "category": "Syringe detection",
+    "unit_cost_usd": "58.0",
+    "lead_time_days": "5",
+    "in_stock_qty": "1"
+  },
+  {
+    "part_number": "SYN-SY-2202",
+    "device_model": "SYR-X1",
+    "description": "Driver head assembly",
+    "category": "Syringe detection",
+    "unit_cost_usd": "356.0",
+    "lead_time_days": "10",
+    "in_stock_qty": "0"
+  },
+  {
+    "part_number": "SYN-SY-2301",
+    "device_model": "SYR-X1",
+    "description": "Syringe size sensor (barrel clamp potentiometer)",
+    "category": "Syringe detection",
+    "unit_cost_usd": "74.0",
+    "lead_time_days": "5",
+    "in_stock_qty": "1"
+  },
+  {
+    "part_number": "SYN-SY-2302",
+    "device_model": "SYR-X1",
+    "description": "Barrel clamp arm",
+    "category": "Syringe detection",
+    "unit_cost_usd": "46.0",
+    "lead_time_days": "5",
+    "in_stock_qty": "0"
+  },
+  {
+    "part_number": "SYN-SY-3001",
+    "device_model": "SYR-X1",
+    "description": "Lead screw and drive nut assembly",
+    "category": "Flow",
+    "unit_cost_usd": "312.0",
+    "lead_time_days": "10",
+    "in_stock_qty": "0"
+  },
+  {
+    "part_number": "SYN-SY-3010",
+    "device_model": "SYR-X1",
+    "description": "Drive motor with encoder",
+    "category": "Flow",
+    "unit_cost_usd": "344.0",
+    "lead_time_days": "7",
+    "in_stock_qty": "4"
+  },
+  {
+    "part_number": "SYN-SY-5001",
+    "device_model": "SYR-X1",
+    "description": "Front membrane keypad",
+    "category": "Keypad",
+    "unit_cost_usd": "88.0",
+    "lead_time_days": "5",
+    "in_stock_qty": "4"
+  },
+  {
+    "part_number": "SYN-SY-6001",
+    "device_model": "SYR-X1",
+    "description": "Case assembly",
+    "category": "Housing",
+    "unit_cost_usd": "142.0",
+    "lead_time_days": "7",
+    "in_stock_qty": "8"
+  },
+  {
+    "part_number": "SYN-SY-6101",
+    "device_model": "SYR-X1",
+    "description": "Carry handle",
+    "category": "Housing",
+    "unit_cost_usd": "31.0",
+    "lead_time_days": "3",
+    "in_stock_qty": "0"
+  },
+  {
+    "part_number": "SYN-SY-6102",
+    "device_model": "SYR-X1",
+    "description": "Pole clamp assembly",
+    "category": "Housing",
+    "unit_cost_usd": "76.0",
+    "lead_time_days": "5",
+    "in_stock_qty": "8"
+  },
+  {
+    "part_number": "SYN-SY-6201",
+    "device_model": "SYR-X1",
+    "description": "Display bezel / lens",
+    "category": "Housing",
+    "unit_cost_usd": "38.0",
+    "lead_time_days": "3",
+    "in_stock_qty": "3"
+  },
+  {
+    "part_number": "SYN-SY-7001",
+    "device_model": "SYR-X1",
+    "description": "Wireless communication module",
+    "category": "Connectivity",
+    "unit_cost_usd": "281.0",
+    "lead_time_days": "10",
+    "in_stock_qty": "4"
+  },
+  {
+    "part_number": "SYN-SY-8001",
+    "device_model": "SYR-X1",
+    "description": "Battery pack, Li-ion",
+    "category": "Power",
+    "unit_cost_usd": "84.0",
+    "lead_time_days": "3",
+    "in_stock_qty": "6"
+  }
+]

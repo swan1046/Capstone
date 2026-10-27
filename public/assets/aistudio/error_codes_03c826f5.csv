@@ -1,0 +1,14 @@
+error_code,device_model,name,meaning
+E-101,Both,Upstream occlusion,"Fluid-side pressure below threshold (closed clamp, kinked line, empty bag, or upstream sensor fault)"
+E-102,Both,Downstream (patient-side) occlusion,"Patient-side pressure above alarm threshold (kinked line, closed stopcock, or pressure sensor fault/drift)"
+E-103,Both,Pressure sensor out of range,Pressure sensor reading outside self-test limits at power-up
+E-201,Both,Flow / delivery error,Encoder count does not match commanded rate; mechanism or motor fault
+E-202,Both,Motor stall,Motor did not move when commanded
+E-301,LVP-X1,Door open,Door sensor reports open during infusion or at start
+E-401,SYR-X1,Plunger not detected,Plunger flange not detected by driver head
+E-402,SYR-X1,Syringe size not recognized,Barrel clamp position does not match a library syringe size
+E-501,Both,Key stuck / keypad fault,Key held closed at power-up or keypad scan error
+E-601,Both,Wireless / EMR communication lost,No server acknowledgment; infusion data not sent to EMR
+E-602,Both,Certificate / authentication error,Network authentication failed (certificate expired or invalid)
+E-701,Both,Battery fault,Battery capacity low or battery not detected
+NONE,Both,No error code,Device did not display an error code

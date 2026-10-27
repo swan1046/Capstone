@@ -1,0 +1,31 @@
+part_number,device_model,description,category,unit_cost_usd,lead_time_days,in_stock_qty
+SYN-LV-2101,LVP-X1,Downstream (patient-side) pressure sensor assembly,Pressure,186.0,5,6
+SYN-LV-2102,LVP-X1,Upstream (fluid-side) pressure sensor assembly,Pressure,172.0,5,8
+SYN-LV-3001,LVP-X1,Pumping mechanism assembly (peristaltic fingers + platen),Flow,642.0,10,8
+SYN-LV-3010,LVP-X1,Stepper motor with encoder,Flow,388.0,7,2
+SYN-LV-4001,LVP-X1,"Door latch assembly (latch, spring, pawl)",Door,64.5,3,6
+SYN-LV-4002,LVP-X1,Door hinge pin kit,Door,18.75,3,3
+SYN-LV-4003,LVP-X1,"Door assembly, complete",Door,214.0,7,0
+SYN-LV-5001,LVP-X1,Front membrane keypad,Keypad,96.0,5,6
+SYN-LV-5002,LVP-X1,Keypad ribbon cable,Keypad,22.4,3,1
+SYN-LV-6001,LVP-X1,Front case half,Housing,128.0,7,2
+SYN-LV-6002,LVP-X1,Rear case half,Housing,118.0,7,4
+SYN-LV-6101,LVP-X1,Carry handle,Housing,34.0,3,0
+SYN-LV-6102,LVP-X1,Pole clamp assembly,Housing,79.0,5,1
+SYN-LV-6201,LVP-X1,Display bezel / lens,Housing,41.0,3,1
+SYN-LV-7001,LVP-X1,Wireless communication module,Connectivity,295.0,10,6
+SYN-LV-8001,LVP-X1,"Battery pack, Li-ion",Power,89.0,3,3
+SYN-SY-2101,SYR-X1,Plunger force (occlusion) sensor,Pressure,204.0,7,2
+SYN-SY-2201,SYR-X1,Plunger detection sensor / flange switch,Syringe detection,58.0,5,1
+SYN-SY-2202,SYR-X1,Driver head assembly,Syringe detection,356.0,10,0
+SYN-SY-2301,SYR-X1,Syringe size sensor (barrel clamp potentiometer),Syringe detection,74.0,5,1
+SYN-SY-2302,SYR-X1,Barrel clamp arm,Syringe detection,46.0,5,0
+SYN-SY-3001,SYR-X1,Lead screw and drive nut assembly,Flow,312.0,10,0
+SYN-SY-3010,SYR-X1,Drive motor with encoder,Flow,344.0,7,4
+SYN-SY-5001,SYR-X1,Front membrane keypad,Keypad,88.0,5,4
+SYN-SY-6001,SYR-X1,Case assembly,Housing,142.0,7,8
+SYN-SY-6101,SYR-X1,Carry handle,Housing,31.0,3,0
+SYN-SY-6102,SYR-X1,Pole clamp assembly,Housing,76.0,5,8
+SYN-SY-6201,SYR-X1,Display bezel / lens,Housing,38.0,3,3
+SYN-SY-7001,SYR-X1,Wireless communication module,Connectivity,281.0,10,4
+SYN-SY-8001,SYR-X1,"Battery pack, Li-ion",Power,84.0,3,6
