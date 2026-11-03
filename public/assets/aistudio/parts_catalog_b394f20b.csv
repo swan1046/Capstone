@@ -1,0 +1,12 @@
+part_number,device_model,description,category,unit_cost_usd,lead_time_days,in_stock_qty
+SYN-P-1001,8100,ASSY BEZEL (synthetic),Housing,142.00,10,6
+SYN-P-1002,8100,DOOR ASSY (synthetic),Housing,118.50,14,4
+SYN-P-1010,8100,DOOR SENSOR ASSY (synthetic),Door,64.25,7,9
+SYN-P-1020,8100,AIL SENSOR ASSY (synthetic),Flow,88.00,12,5
+SYN-P-1030,8100,"PRESSURE SENSOR, PATIENT-SIDE (synthetic)",Pressure,96.75,21,3
+SYN-P-1031,8100,"PRESSURE SENSOR, FLUID-SIDE (synthetic)",Pressure,96.75,21,4
+SYN-P-1040,8100,PUMPING MECHANISM ASSY (synthetic),Flow,389.00,30,2
+SYN-P-1050,8100,IUI CONNECTOR KIT (synthetic),Connectivity,37.40,5,15
+SYN-P-1060,8100,KEYPAD OVERLAY (synthetic),Keypad,29.90,7,11
+SYN-P-1070,8100,MODULE LATCH ASSY (synthetic),Housing,45.60,10,7
+SYN-P-1080,8100,DISPLAY ASSY (synthetic),Housing,156.20,28,2

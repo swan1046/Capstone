@@ -17,7 +17,14 @@ import {
   Zap,
 } from 'lucide-react';
 import { runDiagnosis } from '../services/diagnosticEngine.ts';
-import { DeviceModel, DiagnosticCaseInput, TriageReport } from '../types/index.ts';
+import { DeviceModel, DiagnosticCaseInput, TriageReport, Asset, PvtRecord, WorkOrder } from '../types/index.ts';
+import assetsData from '../data/assets.json';
+import repairsData from '../data/repairs.json';
+import pvtRecordsData from '../data/pvtRecords.json';
+
+const assetsList: Asset[] = assetsData as unknown as Asset[];
+const repairsList: WorkOrder[] = repairsData as unknown as WorkOrder[];
+const pvtRecordsList: PvtRecord[] = pvtRecordsData as unknown as PvtRecord[];
 
 interface Message {
   id: string;
@@ -31,19 +38,31 @@ interface Message {
 interface ChatWorkbenchProps {
   onLoadCaseInEngine: (caseInput: DiagnosticCaseInput) => void;
   onOpenServiceManual?: (target: { sectionId?: string; diagramId?: string; page?: number }) => void;
+  diagnoseAssetId?: string | null;
 }
 
 export const ChatWorkbench: React.FC<ChatWorkbenchProps> = ({
   onLoadCaseInEngine,
   onOpenServiceManual,
+  diagnoseAssetId,
 }) => {
+  const [selectedAssetId, setSelectedAssetId] = useState<string>(diagnoseAssetId || '');
+
+  useEffect(() => {
+    if (diagnoseAssetId && diagnoseAssetId !== 'not provided') {
+      setSelectedAssetId(diagnoseAssetId);
+    } else if (!diagnoseAssetId) {
+      setSelectedAssetId('');
+    }
+  }, [diagnoseAssetId]);
+
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
       sender: 'assistant',
       timestamp: '15:46',
       content:
-        `Fault Finder ready. Loaded synthetic datasets: 210 registered assets (140 LVP-X1, 70 SYR-X1), 30 catalog parts, 13 error codes, 641 historical work orders, and 10 service guide fault trees.\n\nGrounding strictly in LVP-X1 & SYR-X1 synthetic data. Paste a clinical work order intake or ask a diagnostic question to begin.`,
+        `Fault Finder ready. Grounded in Alaris Pump Module (Model 8100) synthetic datasets: 160 registered modules (PM-1001…PM-1160), 189 historical work orders, 11 catalog parts, 679 PVT test records, and OEM Service Manual (OEM-SM-ALX-REV-D).\n\nPaste an intake ticket or ask a question about diagnostic rankings, tolerances, parts, or calibration procedures.`,
     },
   ]);
   const [input, setInput] = useState<string>('');
@@ -69,6 +88,38 @@ export const ChatWorkbench: React.FC<ChatWorkbenchProps> = ({
     setInput('');
     setLoading(true);
 
+    // Only include a module's work orders and PVT records when:
+    // 1. the user mentions an asset ID or serial in the message, OR
+    // 2. a module is selected in the Diagnose screen (or actively chosen in this console)
+    let activeModuleId: string | null = null;
+
+    const assetIdMatch = userText.match(/PM-\d{4}/i)?.[0]?.toUpperCase();
+    if (assetIdMatch && assetsList.some((a) => a.asset_id === assetIdMatch)) {
+      activeModuleId = assetIdMatch;
+      setSelectedAssetId(assetIdMatch);
+    } else {
+      const serialMatch = assetsList.find(
+        (a) =>
+          a.serial_number &&
+          a.serial_number.length > 3 &&
+          userText.toLowerCase().includes(a.serial_number.toLowerCase())
+      );
+      if (serialMatch) {
+        activeModuleId = serialMatch.asset_id;
+        setSelectedAssetId(serialMatch.asset_id);
+      } else if (diagnoseAssetId && diagnoseAssetId !== 'not provided') {
+        activeModuleId = diagnoseAssetId;
+      } else if (selectedAssetId && selectedAssetId !== '' && selectedAssetId !== 'not provided') {
+        activeModuleId = selectedAssetId;
+      }
+    }
+
+    const targetAsset = activeModuleId ? assetsList.find((a) => a.asset_id === activeModuleId) : null;
+    const targetWOs = activeModuleId ? repairsList.filter((r) => r.asset_id === activeModuleId) : [];
+    const targetPVT = targetAsset
+      ? pvtRecordsList.filter((p) => p['Serial No.'] === targetAsset.serial_number)
+      : [];
+
     try {
       const historyPayload = messages.slice(-6).map((m) => ({
         role: m.sender === 'user' ? 'user' : 'model',
@@ -78,7 +129,14 @@ export const ChatWorkbench: React.FC<ChatWorkbenchProps> = ({
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: userText, history: historyPayload }),
+        body: JSON.stringify({
+          message: userText,
+          history: historyPayload,
+          assetId: activeModuleId || undefined,
+          serialNumber: targetAsset?.serial_number || undefined,
+          assetWorkOrders: targetWOs,
+          pvtRecords: targetPVT,
+        }),
       });
 
       if (res.ok) {
@@ -199,58 +257,52 @@ export const ChatWorkbench: React.FC<ChatWorkbenchProps> = ({
 
     // Check if user asks about specs
     if (t.includes('spec') || t.includes('tolerance') || t.includes('threshold')) {
-      if (t.includes('flow')) {
+      if (t.includes('flow') || t.includes('rate') || t.includes('accuracy') || t.includes('weight')) {
         return {
-          content: `SPECIFICATIONS — FLOW RATE ACCURACY (GRAVIMETRIC):\n` +
-            `• LVP-X1: ±5% at 25 and 125 mL/hr (OEM Manual §3.2, p. 28)\n` +
-            `• SYR-X1: ±2% at 5 and 50 mL/hr (OEM Manual §3.4, p. 38)\n` +
-            `Testing is conducted gravimetrically using an analytical balance and degassed distilled water. Out of spec with no visible wear allows flow calibration (§7.1); visible finger or platen grooving requires mechanism replacement (SYN-LV-3001).`,
-          oemManualTarget: { sectionId: '3.2', page: 28 },
+          content: `SPECIFICATIONS — RATE ACCURACY (GRAVIMETRIC):\n` +
+            `• Model 8100: 10.0 g ± 5% Initial / Final Weight (OEM Manual §3.1, pp. 36–39)\n` +
+            `Testing is conducted gravimetrically using an analytical balance and degassed distilled water. Out of spec allows rate calibration (§7.2); visible mechanism wear requires pumping mechanism replacement (SYN-P-1040).`,
+          oemManualTarget: { sectionId: '3.1', page: 36 },
         };
       }
       if (t.includes('occlusion') || t.includes('pressure')) {
         return {
-          content: `SPECIFICATIONS — OCCLUSION & PRESSURE:\n` +
-            `• Downstream Occlusion Alarm Threshold: 10 ± 2 psi (both LVP-X1 and SYR-X1)\n` +
-            `• Pressure Sensor Zero Offset: ±0.5 psi (force sensor equivalent on SYR-X1)\n` +
-            `• Upstream Occlusion Alarm: Alarm within 60 s of closed upstream clamp (LVP-X1 only)\n` +
-            `Rule: Recalibrate (§7.2) if sensor is out of spec but adjustable. Replace if zero offset exceeds ±0.5 psi and fails to hold, alarm does not fire by 18 psi, or fluid residue is present on sensor membrane.`,
-          oemManualTarget: { sectionId: '3.3', page: 32 },
+          content: `SPECIFICATIONS — OCCLUSION & PRESSURE (MODEL 8100):\n` +
+            `• Patient-Side Occlusion Pressure: 9.0 ± 1.5 psi (OEM Manual §3.4, pp. 44–47)\n` +
+            `• Fluid-Side Occlusion: Alarm when fluid-side line is clamped (OEM Manual §3.5, pp. 48–51)\n` +
+            `Rule: Recalibrate (§7.1) if sensor is out of spec but adjustable. Replace if sensor drift recurs (SYN-P-1030 for patient-side, SYN-P-1031 for fluid-side).`,
+          oemManualTarget: { sectionId: '3.4', page: 44 },
         };
       }
-      if (t.includes('battery')) {
+      if (t.includes('air') || t.includes('ail')) {
         return {
-          content: `SPECIFICATIONS — BATTERY RUN TIME (NEW BATTERY):\n` +
-            `• LVP-X1: ≥ 240 minutes at 125 mL/hr (Li-ion pack SYN-LV-8001)\n` +
-            `• SYR-X1: ≥ 300 minutes at 5 mL/hr (Li-ion pack SYN-SY-8001)\n` +
-            `If discharge test reveals run time below spec (commonly 45–110 min in historical WOs), replace the battery pack (OEM Manual §4.10, p. 109). Electrical safety test required following battery compartment opening.`,
-          oemManualTarget: { sectionId: '4.10', page: 109 },
+          content: `SPECIFICATIONS — AIR-IN-LINE SENSOR:\n` +
+            `• Alarm when air bubble passes sensor; no alarm on a primed dedicated set (OEM Manual §3.3, pp. 42–43).\n` +
+            `Inspect sensor channel and clean dried residue before replacing sensor assembly (SYN-P-1020).`,
+          oemManualTarget: { sectionId: '3.3', page: 42 },
         };
       }
     }
 
     // Check if input is a case to diagnose (e.g. contains model or error code or problem)
-    let detectedModel: DeviceModel = 'LVP-X1';
-    if (t.includes('syr') || t.includes('syringe') || t.includes('e-401') || t.includes('e-402')) {
-      detectedModel = 'SYR-X1';
-    }
+    const detectedModel: DeviceModel = '8100';
 
     let detectedCode = 'NONE';
-    const codeMatch = text.match(/E-\d{3}/i);
+    const codeMatch = text.match(/EV-\d{3}|E-\d{3}/i);
     if (codeMatch) {
       detectedCode = codeMatch[0].toUpperCase();
     }
 
     let detectedAsset = 'not provided';
-    const assetMatch = text.match(/(LV|SY)-\d{4}/i);
+    const assetMatch = text.match(/PM-\d{4}/i);
     if (assetMatch) {
       detectedAsset = assetMatch[0].toUpperCase();
     }
 
     let detectedFirmware = 'not provided';
-    const fwMatch = text.match(/v?([34]\.[024])/i);
+    const fwMatch = text.match(/9\.\d+(\.\d+)?(-sim)?/i);
     if (fwMatch) {
-      detectedFirmware = fwMatch[1];
+      detectedFirmware = fwMatch[0];
     }
 
     // Run diagnostic engine
@@ -359,12 +411,11 @@ export const ChatWorkbench: React.FC<ChatWorkbenchProps> = ({
   };
 
   const sampleQueries = [
-    'LVP-X1 showing E-102 occlusion alarm with no kink, asset LV-1002',
-    'SYR-X1 displays E-401 plunger not detected, asset SY-2033',
-    'Pump pulled from room, nurse says broken, no error code',
-    'Asset SY-2068 has E-402 syringe size error',
-    'What are the specifications for flow rate accuracy on LVP-X1 and SYR-X1?',
-    'LVP-X1 firmware 3.2 drops off wireless network repeatedly',
+    'PM-1037 showing EV-101 occlusion alarm with no restriction',
+    'PM-1035 displays EV-101 occlusion alarm with no kink',
+    'Pump not working, pulled from room, no error code',
+    'PM-1001 on firmware 9.12.1-sim with EV-140 channel error',
+    'What are the specifications for patient-side occlusion and rate accuracy?',
   ];
 
   return (
@@ -378,12 +429,62 @@ export const ChatWorkbench: React.FC<ChatWorkbenchProps> = ({
         </p>
       </div>
 
+      {/* Selected Module Evidence Context Selector */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white px-3 py-2 rounded-lg border border-slate-200 shadow-2xs text-xs">
+        <div className="flex items-center gap-2">
+          <span className="font-semibold text-slate-700 font-mono text-2xs uppercase tracking-wider">
+            Active Module Evidence:
+          </span>
+          <select
+            value={selectedAssetId}
+            onChange={(e) => setSelectedAssetId(e.target.value)}
+            className="text-xs font-mono font-bold bg-slate-50 border border-slate-300 rounded px-2 py-1 text-slate-900 focus:outline-emerald-500"
+          >
+            <option value="">None (General Consult / No Module Attached)</option>
+            {assetsList.map((a) => (
+              <option key={a.asset_id} value={a.asset_id}>
+                {a.asset_id} ({a.serial_number} · FW {a.firmware_version} · {a.facility})
+              </option>
+            ))}
+          </select>
+        </div>
+        {selectedAssetId ? (
+          <div className="flex items-center gap-2 text-2xs font-mono text-slate-500">
+            <span className="font-semibold text-slate-700">
+              {repairsList.filter((r) => r.asset_id === selectedAssetId).length}
+            </span>{' '}
+            Work Orders
+            <span>·</span>
+            <span className="font-semibold text-slate-700">
+              {
+                pvtRecordsList.filter(
+                  (p) =>
+                    p['Serial No.'] ===
+                    assetsList.find((a) => a.asset_id === selectedAssetId)?.serial_number
+                ).length
+              }
+            </span>{' '}
+            PVT Sessions
+          </div>
+        ) : (
+          <div className="flex items-center gap-2 text-2xs font-mono text-slate-400">
+            <span className="italic">General consult mode — no module history attached</span>
+          </div>
+        )}
+      </div>
+
       {/* Query Suggestion Chips */}
       <div className="flex flex-wrap gap-1.5 pt-1">
         {sampleQueries.map((q, i) => (
           <button
             key={i}
-            onClick={() => setInput(q)}
+            onClick={() => {
+              setInput(q);
+              const m = q.match(/PM-\d{4}/i)?.[0]?.toUpperCase();
+              if (m && assetsList.some((a) => a.asset_id === m)) {
+                setSelectedAssetId(m);
+              }
+            }}
             className="text-2xs bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded px-2.5 py-1 transition-colors text-left font-medium shadow-xs"
           >
             {q}

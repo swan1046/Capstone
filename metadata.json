@@ -1,6 +1,6 @@
 {
   "name": "Fault Finder - BMET Diagnostic Assistant",
-  "description": "Evidence-based biomedical equipment technician (BMET) diagnostic assistant for LVP-X1 and SYR-X1 infusion pump troubleshooting, parts catalog, repair history analytics, and escalation management.",
+  "description": "Evidence-based biomedical equipment technician (BMET) diagnostic assistant for Alaris Pump Module (Model 8100) troubleshooting, parts catalog, repair history analytics, and escalation management.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

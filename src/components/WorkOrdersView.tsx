@@ -59,6 +59,20 @@ export const WorkOrdersView: React.FC<WorkOrdersViewProps> = ({
     return repairs.filter((r) => r.first_time_fix === 'N').length;
   }, []);
 
+  const dateRangeStr = useMemo(() => {
+    if (!repairs || repairs.length === 0) return 'spanning November 2023 to October 2026';
+    const validDates = repairs
+      .map((r) => r.date_reported)
+      .filter(Boolean)
+      .sort();
+    if (validDates.length === 0) return 'spanning November 2023 to October 2026';
+    const start = new Date(validDates[0] + 'T00:00:00');
+    const end = new Date(validDates[validDates.length - 1] + 'T00:00:00');
+    const startMonth = start.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+    const endMonth = end.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+    return `spanning ${startMonth} to ${endMonth}`;
+  }, []);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
       {/* Title & Stats */}
@@ -68,7 +82,7 @@ export const WorkOrdersView: React.FC<WorkOrdersViewProps> = ({
             Fleet Maintenance & Work Order Archive
           </h1>
           <p className="text-xs text-slate-600 mt-0.5">
-            Audit history of {repairs.length} work orders spanning November 2024 to September 2026 across 3 hospital facilities
+            Audit history of {repairs.length} work orders {dateRangeStr} across 3 hospital facilities
           </p>
         </div>
 
@@ -112,8 +126,7 @@ export const WorkOrdersView: React.FC<WorkOrdersViewProps> = ({
               className="w-full text-xs bg-slate-50 border border-slate-300 rounded-md p-2 text-slate-900 focus:outline-emerald-500"
             >
               <option value="all">All Models</option>
-              <option value="LVP-X1">LVP-X1</option>
-              <option value="SYR-X1">SYR-X1</option>
+              <option value="8100">Model 8100</option>
             </select>
           </div>
 

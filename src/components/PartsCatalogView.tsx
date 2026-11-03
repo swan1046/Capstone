@@ -55,7 +55,7 @@ export const PartsCatalogView: React.FC = () => {
             BMET Spare Parts & Inventory Catalog
           </h1>
           <p className="text-xs text-slate-600 mt-0.5">
-            Verified synthetic spare parts catalog for LVP-X1 and SYR-X1 infusion pump maintenance
+            Verified synthetic spare parts catalog for Alaris Pump Module (Model 8100) maintenance
           </p>
         </div>
 
@@ -86,7 +86,7 @@ export const PartsCatalogView: React.FC = () => {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by part # (e.g. SYN-LV-2101) or description..."
+              placeholder="Search by part # (e.g. SYN-P-1001, SYN-P-1030) or description..."
               className="w-full text-xs bg-slate-50 border border-slate-300 rounded-md pl-9 pr-3 py-2 text-slate-900 focus:outline-emerald-500"
             />
           </div>
@@ -99,8 +99,7 @@ export const PartsCatalogView: React.FC = () => {
               className="w-full text-xs bg-slate-50 border border-slate-300 rounded-md p-2 text-slate-900 focus:outline-emerald-500"
             >
               <option value="all">All Models</option>
-              <option value="LVP-X1">LVP-X1 (16 parts)</option>
-              <option value="SYR-X1">SYR-X1 (14 parts)</option>
+              <option value="8100">Model 8100 ({parts.length} parts)</option>
             </select>
           </div>
 

@@ -1,80 +1,50 @@
 [
   {
-    "error_code": "E-101",
-    "device_model": "Both",
-    "name": "Upstream occlusion",
-    "meaning": "Fluid-side pressure below threshold (closed clamp, kinked line, empty bag, or upstream sensor fault)"
+    "error_code": "EV-101",
+    "device_model": "8100",
+    "name": "Check IV set",
+    "meaning": "Synthetic event code: check iv set"
   },
   {
-    "error_code": "E-102",
-    "device_model": "Both",
-    "name": "Downstream (patient-side) occlusion",
-    "meaning": "Patient-side pressure above alarm threshold (kinked line, closed stopcock, or pressure sensor fault/drift)"
+    "error_code": "EV-112",
+    "device_model": "8100",
+    "name": "Patient-side occlusion",
+    "meaning": "Synthetic event code: patient-side occlusion"
   },
   {
-    "error_code": "E-103",
-    "device_model": "Both",
-    "name": "Pressure sensor out of range",
-    "meaning": "Pressure sensor reading outside self-test limits at power-up"
+    "error_code": "EV-118",
+    "device_model": "8100",
+    "name": "Fluid-side occlusion",
+    "meaning": "Synthetic event code: fluid-side occlusion"
   },
   {
-    "error_code": "E-201",
-    "device_model": "Both",
-    "name": "Flow / delivery error",
-    "meaning": "Encoder count does not match commanded rate; mechanism or motor fault"
+    "error_code": "EV-124",
+    "device_model": "8100",
+    "name": "Air in line",
+    "meaning": "Synthetic event code: air in line"
   },
   {
-    "error_code": "E-202",
-    "device_model": "Both",
-    "name": "Motor stall",
-    "meaning": "Motor did not move when commanded"
-  },
-  {
-    "error_code": "E-301",
-    "device_model": "LVP-X1",
+    "error_code": "EV-131",
+    "device_model": "8100",
     "name": "Door open",
-    "meaning": "Door sensor reports open during infusion or at start"
+    "meaning": "Synthetic event code: door open"
   },
   {
-    "error_code": "E-401",
-    "device_model": "SYR-X1",
-    "name": "Plunger not detected",
-    "meaning": "Plunger flange not detected by driver head"
+    "error_code": "EV-140",
+    "device_model": "8100",
+    "name": "Channel communication",
+    "meaning": "Synthetic event code: channel communication"
   },
   {
-    "error_code": "E-402",
-    "device_model": "SYR-X1",
-    "name": "Syringe size not recognized",
-    "meaning": "Barrel clamp position does not match a library syringe size"
-  },
-  {
-    "error_code": "E-501",
-    "device_model": "Both",
-    "name": "Key stuck / keypad fault",
-    "meaning": "Key held closed at power-up or keypad scan error"
-  },
-  {
-    "error_code": "E-601",
-    "device_model": "Both",
-    "name": "Wireless / EMR communication lost",
-    "meaning": "No server acknowledgment; infusion data not sent to EMR"
-  },
-  {
-    "error_code": "E-602",
-    "device_model": "Both",
-    "name": "Certificate / authentication error",
-    "meaning": "Network authentication failed (certificate expired or invalid)"
-  },
-  {
-    "error_code": "E-701",
-    "device_model": "Both",
-    "name": "Battery fault",
-    "meaning": "Battery capacity low or battery not detected"
+    "error_code": "EV-155",
+    "device_model": "8100",
+    "name": "Pressure sensor out of range",
+    "meaning": "Synthetic event code: pressure sensor out of range"
   },
   {
     "error_code": "NONE",
-    "device_model": "Both",
+    "device_model": "8100",
     "name": "No error code",
-    "meaning": "Device did not display an error code"
+    "meaning": "Problem reported without an on-screen code"
   }
 ]

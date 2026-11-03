@@ -1,4 +1,40 @@
-export type DeviceModel = 'LVP-X1' | 'SYR-X1';
+export type DeviceModel = '8100';
+
+export interface PvtRecord {
+  'Hospital': string;
+  'Model': string;
+  'Serial No.': string;
+  'Asset #6 - External Barcode Serial Number': string;
+  'Asset #5 - Interop Barcode Label': string;
+  'Test Date': string;
+  'Instrument Inspection': string;
+  'Simultaneous Display': string;
+  'Alarm': string;
+  'Channel ID/IUI Connectors': string;
+  'Key pad': string;
+  'Door Ajar/Flo-Stop Sensors': string;
+  'Air-In-Line Sensor': string;
+  'Fluid Side Occlusion': string;
+  'Initial Rate Accuracy Verification': string;
+  'Initial Weight (grams) (also Volume)': string;
+  'Rate Calibration': string;
+  'Rate Calibration Weight (grams) (also Volume)': string;
+  'Final Rate Accuracy Verification': string;
+  'Final Rate Weight (grams) (also Volume)': string;
+  'Initial Patient-Side Occlusion Pressure Accuracy Verification': string;
+  'Initial Pressure Reading at Occlusion (PSI)': string;
+  'Pressure Calibration': string;
+  'Final Patient-Side Occlusion Pressure Accuracy Verification': string;
+  'Final Pressure Reading at Occlusion (PSI)': string;
+  'Main Processor': string;
+  'TechID': string;
+  'Reason': string;
+  'Technician Note': string;
+  'Observations': string;
+  'Installed Parts': string;
+  'Removed Parts': string;
+  'Problem Code': string;
+}
 
 export interface Asset {
   asset_id: string;
@@ -104,9 +140,9 @@ export interface MisdiagnosisTrap {
   trap_name: string;
   failed_action_summary?: string; // e.g. "Cleaning failed 5 of 25 times: 3 → driver head, 2 → flange switch"
   description: string;
-  prior_action_pattern: string;
-  recurring_consequence: string;
-  supporting_work_orders: Array<{ prior_wo: string; follow_up_wo: string; asset_id: string; summary: string }>;
+  prior_action_pattern?: string;
+  recurring_consequence?: string;
+  supporting_work_orders: Array<{ prior_wo: string; follow_up_wo: string; asset_id: string; summary?: string }>;
   prevention_rule: string;
 }
 
@@ -140,55 +176,15 @@ export interface FirmwareAdjustedRankingInfo {
   rankings: RootCauseRanking[];
   topCause: string;
   potentialSavings?: {
-    action: string;
-    partAvoided: PartRecommendation;
+    action?: string;
+    partAvoided?: PartRecommendation;
     message: string; // e.g. "Firmware update first — avoids $295 part and 10-day lead time if resolved"
+    savedPartCost?: number;
+    savedLeadDays?: number;
   };
 }
 
-export interface OEMManualReference {
-  document_id: string; // e.g. "OEM-SM-ALX-REV-D"
-  manual_title: string; // e.g. "CarePlatform Infusion System Technical Service Manual"
-  primary_section: {
-    id: string; // e.g. "4.2"
-    section_number: string; // e.g. "Section 4.2"
-    title: string;
-    page_range: string; // e.g. "pp. 64–71"
-    start_page: number;
-  };
-  disassembly_procedure?: {
-    id: string; // e.g. "5.2"
-    section_number: string; // e.g. "Section 5.2"
-    title: string;
-    page_range: string; // e.g. "pp. 122–128"
-    start_page: number;
-    torque_specs?: string;
-    required_tools?: string[];
-  };
-  applicable_diagram?: {
-    id: string; // e.g. "diagram-6-1"
-    figure: string; // e.g. "Figure 6-1"
-    title: string;
-    page: number;
-    callout_label: string;
-    callout_ids: number[];
-  };
-  verification_protocol?: {
-    section_number: string;
-    test_name: string;
-    page_range: string;
-    start_page: number;
-    spec_tolerance: string;
-  };
-  calibration_section?: {
-    id: string;
-    section_number: string;
-    title: string;
-    page_range: string;
-    start_page: number;
-  };
-  quick_citation: string;
-}
+import { FaultTreeSection } from '../data/troubleshootingGuide.ts';
 
 export interface DiagnosticReport {
   isTriageMode: boolean;
@@ -203,15 +199,17 @@ export interface DiagnosticReport {
   assetAdjustedRankings?: RootCauseRanking[]; // When escalation triggers, re-ranked using this asset's history
   firmwareAdjusted?: FirmwareAdjustedRankingInfo; // When firmware is known, n>=10, and top cause differs from fleet
   potentialSavings?: {
-    action: string;
-    partAvoided: PartRecommendation;
+    action?: string;
+    partAvoided?: PartRecommendation;
     message: string;
+    savedPartCost?: number;
+    savedLeadDays?: number;
   };
   intakeConflict?: {
     hasConflict: boolean;
     message: string;
   };
-  oemManual?: OEMManualReference;
+  matchingFaultTree?: FaultTreeSection;
   diagnosticSteps: TestStep[];
   topCauseActionPlan: {
     root_cause: string;
@@ -234,6 +232,7 @@ export interface TriageReport {
   caseRestatement: string;
   model: DeviceModel;
   firmware: string;
+  facility?: string;
   errorCode: string;
   reportedProblem: string;
   assetId: string;

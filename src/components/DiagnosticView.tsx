@@ -34,42 +34,47 @@ import {
   isHistoricalRootCause,
   runDiagnosis,
 } from '../services/diagnosticEngine.ts';
-import {
-  findDiagramForPart,
-  findSectionForPart,
-} from '../data/oemServiceManual.ts';
+import pvtRecordsData from '../data/pvtRecords.json';
+import repairsData from '../data/repairs.json';
 import {
   DeviceModel,
   DiagnosticCaseInput,
   DiagnosticReport,
+  PvtRecord,
   RootCauseRanking,
   TriageReport,
+  WorkOrder,
 } from '../types/index.ts';
+
+const pvtRecords: PvtRecord[] = pvtRecordsData as unknown as PvtRecord[];
+const repairs: WorkOrder[] = repairsData as unknown as WorkOrder[];
 
 interface DiagnosticViewProps {
   onSwitchToTriage: (triageData: TriageReport) => void;
   presetCase?: DiagnosticCaseInput | null;
   onClearPreset?: () => void;
-  onOpenServiceManual?: (target: { sectionId?: string; diagramId?: string; page?: number }) => void;
+  onOpenServiceGuide?: (target: { sectionId?: string }) => void;
+  onAssetChange?: (assetId: string | null) => void;
 }
 
 export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
   onSwitchToTriage,
   presetCase,
   onClearPreset,
-  onOpenServiceManual,
+  onOpenServiceGuide,
+  onAssetChange,
 }) => {
   // Form State - Firmware and facility default to "not provided" unless an Asset ID is selected.
   // Never pre-fill a firmware version.
-  const [model, setModel] = useState<DeviceModel>('LVP-X1');
+  const [model, setModel] = useState<DeviceModel>('8100');
   const [firmware, setFirmware] = useState<string>('not provided');
-  const [errorCode, setErrorCode] = useState<string>('E-102');
-  const [reportedProblem, setReportedProblem] = useState<string>('Occlusion alarm with no kink');
+  const [errorCode, setErrorCode] = useState<string>('EV-101');
+  const [reportedProblem, setReportedProblem] = useState<string>('Check IV set alarm, no restriction');
   const [assetId, setAssetId] = useState<string>('not provided');
   const [facility, setFacility] = useState<string>('not provided');
   const [technicianNotes, setTechnicianNotes] = useState<string>('');
   const [copied, setCopied] = useState<boolean>(false);
-  const [reportViewTab, setReportViewTab] = useState<'all' | 'likelihood' | 'repair' | 'manual' | 'pvt'>('all');
+  const [reportViewTab, setReportViewTab] = useState<'all' | 'likelihood' | 'repair' | 'guide' | 'pvt'>('all');
   const [showPresets, setShowPresets] = useState<boolean>(false);
 
   // Asset Autocomplete State
@@ -104,7 +109,10 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
         }
       }
     }
-  }, [assetId]);
+    if (onAssetChange) {
+      onAssetChange(assetId !== 'not provided' && assetId.trim() !== '' ? assetId : null);
+    }
+  }, [assetId, onAssetChange]);
 
   // Diagnostic Report Result
   const [report, setReport] = useState<DiagnosticReport | null>(null);
@@ -179,15 +187,6 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
     );
   }, [assetSearch]);
 
-  const matchingLvp = useMemo(
-    () => filteredAssets.filter((a) => a.device_model === 'LVP-X1'),
-    [filteredAssets]
-  );
-  const matchingSyr = useMemo(
-    () => filteredAssets.filter((a) => a.device_model === 'SYR-X1'),
-    [filteredAssets]
-  );
-
   const selectedAssetData = assetId !== 'not provided' ? getAssetById(assetId) : undefined;
   const isAssetNotFound = Boolean(
     assetSearch.trim() &&
@@ -202,18 +201,26 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
     }
     setIsGeminiLoading(true);
     try {
+      const selectedAsset = getAssetById(currentReport.assetId);
+      const assetWorkOrders = repairs.filter((r) => r.asset_id === currentReport.assetId);
+      const assetPvtRecords = selectedAsset
+        ? pvtRecords.filter((p) => p['Serial No.'] === selectedAsset.serial_number)
+        : [];
+
       const res = await fetch('/api/rerank-escalation', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           assetId: currentReport.assetId,
           model: currentReport.model,
+          firmware: currentReport.firmware,
           errorCode: currentReport.errorCode,
           reportedProblem: currentReport.reportedProblem,
           subsystem: currentReport.escalation.subsystem,
           count12m: currentReport.escalation.repair_count_12m,
           lifetimeCount: currentReport.escalation.lifetime_repair_count,
-          assetWorkOrders: currentReport.escalation.repairs,
+          assetWorkOrders,
+          pvtRecords: assetPvtRecords,
           fleetRankings: currentReport.rankings,
         }),
       });
@@ -423,84 +430,44 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
   // Case Preset definitions
   const presets = [
     {
-      label: 'LV-1010 (Auto-fill Test)',
-      model: 'LVP-X1' as DeviceModel,
-      firmware: '4.0',
-      errorCode: 'E-102',
-      reportedProblem: 'Occlusion alarm during infusion',
-      assetId: 'LV-1010',
-      facility: 'Facility-North',
-      notes: 'Verifies auto-filling firmware v4.0 and Facility-North for asset LV-1010.',
+      label: 'PM-1037: Repeat Escalation',
+      model: '8100' as DeviceModel,
+      firmware: '9.15.2-sim',
+      errorCode: 'EV-101',
+      reportedProblem: 'Check IV set alarm, no restriction',
+      assetId: 'PM-1037',
+      facility: 'Synthetic Central Hospital',
+      notes: 'PM-1037, EV-101, Check IV set alarm, no restriction (triggers ESCALATION alert)',
     },
     {
-      label: 'E-102 Occlusion (LVP)',
-      model: 'LVP-X1' as DeviceModel,
-      firmware: '4.0',
-      errorCode: 'E-102',
+      label: 'PM-1035: Calibrate vs Replace Trap',
+      model: '8100' as DeviceModel,
+      firmware: '9.12.1-sim',
+      errorCode: 'EV-101',
       reportedProblem: 'Occlusion alarm with no kink',
-      assetId: 'LV-1002',
-      facility: 'Facility-Central',
-      notes: 'Alarm sounds when pump is running at 125 mL/hr with open IV tubing.',
+      assetId: 'PM-1035',
+      facility: 'Synthetic Central Hospital',
+      notes: 'PM-1035, EV-101, Occlusion alarm with no kink (has calibrate-then-replace history: WO-27016 -> WO-27026)',
     },
     {
-      label: 'E-401 Plunger (SYR)',
-      model: 'SYR-X1' as DeviceModel,
-      firmware: '3.4',
-      errorCode: 'E-401',
-      reportedProblem: 'Plunger alarm',
-      assetId: 'SY-2033',
-      facility: 'Facility-Central',
-      notes: 'Plunger not recognized on syringe engagement. Check for dried medication first.',
-    },
-    {
-      label: 'FW 3.2 Bug (LVP)',
-      model: 'LVP-X1' as DeviceModel,
-      firmware: '3.2',
-      errorCode: 'E-601',
-      reportedProblem: 'Intermittent EMR connection',
-      assetId: 'LV-1028',
-      facility: 'Facility-Central',
-      notes: 'Drops off Wi-Fi network every 2 hours. Requires v4.0 update.',
-    },
-    {
-      label: 'Escalation Alert: SY-2068',
-      model: 'SYR-X1' as DeviceModel,
-      firmware: '3.4',
-      errorCode: 'E-402',
-      reportedProblem: 'Syringe size error',
-      assetId: 'SY-2068',
-      facility: 'Facility-South',
-      notes: 'Unit has 10 prior syringe detection repairs. Escalation must trigger.',
-    },
-    {
-      label: 'Escalation Alert: LV-1054',
-      model: 'LVP-X1' as DeviceModel,
-      firmware: '4.0',
-      errorCode: 'E-102',
-      reportedProblem: 'Door open alarm and occlusion',
-      assetId: 'LV-1054',
-      facility: 'Facility-North',
-      notes: 'Repeated door and occlusion failures. Subsystem repair limit exceeded.',
-    },
-    {
-      label: 'Adjusted: Door Latch',
-      model: 'LVP-X1' as DeviceModel,
-      firmware: '3.4',
-      errorCode: 'E-102',
-      reportedProblem: 'Occlusion alarm, door won\'t stay closed',
-      assetId: 'LV-1014',
-      facility: 'Facility-Central',
-      notes: 'Wording mentions loose door, adjusting latch assembly to #1 ranking.',
-    },
-    {
-      label: 'Vague Triage: "broken"',
-      model: 'LVP-X1' as DeviceModel,
-      firmware: '3.4',
+      label: 'Vague Intake: Triage Mode',
+      model: '8100' as DeviceModel,
+      firmware: 'not provided',
       errorCode: 'NONE',
-      reportedProblem: 'broken pls fix',
-      assetId: 'LV-1130',
-      facility: 'Facility-North',
-      notes: 'Triggers Triage Mode with 5-step checklist and unit intake questions.',
+      reportedProblem: 'Pump not working, pulled from room',
+      assetId: 'not provided',
+      facility: 'not provided',
+      notes: 'No asset, NONE, Pump not working, pulled from room (triggers TRIAGE MODE)',
+    },
+    {
+      label: 'FW 9.12.1-sim: EV-140 Channel Error',
+      model: '8100' as DeviceModel,
+      firmware: '9.12.1-sim',
+      errorCode: 'EV-140',
+      reportedProblem: 'Module not recognized by PC Unit',
+      assetId: 'PM-1001',
+      facility: 'Synthetic Central Hospital',
+      notes: 'Any module on firmware 9.12.1-sim, EV-140, Module not recognized by PC Unit',
     },
   ];
 
@@ -512,7 +479,7 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
           BMET Diagnostic Engine
         </h1>
         <p className="text-xs text-slate-600 mt-1">
-          Evidence-grounded troubleshooting for LVP-X1 & SYR-X1 infusion pumps · Fleet repair analytics & escalation governance
+          Evidence-grounded troubleshooting for Alaris Pump Module (Model 8100) · Fleet repair analytics & escalation governance
         </p>
       </div>
 
@@ -522,7 +489,7 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
           <Zap className="w-3.5 h-3.5 text-amber-600" />
           <span className="text-xs font-semibold text-slate-800">Quick Case Presets</span>
           <span className="text-2xs text-slate-500 hidden sm:inline">
-            · Pre-populate test inputs for Occlusion, FW 3.2 Bug, Syringe Plunger, or Escalation
+            · One-click scenarios for Escalation, Calibration Trap, Triage Mode, and FW 9.12.1-sim
           </span>
         </div>
         <button
@@ -530,7 +497,7 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
           onClick={() => setShowPresets(!showPresets)}
           className="text-xs font-medium text-slate-600 hover:text-slate-900 flex items-center gap-1 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded transition-colors"
         >
-          <span>{showPresets ? 'Hide Presets' : 'Show Presets (6)'}</span>
+          <span>{showPresets ? 'Hide Presets' : 'Show Presets (4)'}</span>
           <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showPresets ? 'rotate-180' : ''}`} />
         </button>
       </div>
@@ -597,29 +564,9 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
             <label className="block text-xs font-medium text-slate-700 mb-1">
               Device Model <span className="text-red-500">*</span>
             </label>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setModel('LVP-X1')}
-                className={`py-2 px-3 text-xs font-semibold rounded border transition-colors ${
-                  model === 'LVP-X1'
-                    ? 'bg-slate-900 text-white border-slate-900'
-                    : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'
-                }`}
-              >
-                LVP-X1 (Large-Volume)
-              </button>
-              <button
-                type="button"
-                onClick={() => setModel('SYR-X1')}
-                className={`py-2 px-3 text-xs font-semibold rounded border transition-colors ${
-                  model === 'SYR-X1'
-                    ? 'bg-slate-900 text-white border-slate-900'
-                    : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'
-                }`}
-              >
-                SYR-X1 (Syringe Pump)
-              </button>
+            <div className="py-2 px-3 text-xs font-semibold rounded border bg-slate-900 text-white border-slate-900 flex items-center justify-between">
+              <span>Alaris Pump Module (Model 8100)</span>
+              <span className="font-mono text-2xs bg-emerald-700 text-white px-2 py-0.5 rounded font-medium">Standard Device</span>
             </div>
           </div>
 
@@ -727,117 +674,57 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
                       <span>Asset not found</span>
                     </div>
                   ) : (
-                    <>
-                      {/* LVP-X1 Fleet Group */}
-                      {matchingLvp.length > 0 && (
-                        <div>
-                          <div className="px-2.5 py-1 bg-slate-100/95 text-2xs font-bold text-slate-700 uppercase tracking-wider sticky top-0 flex items-center justify-between border-b border-slate-200">
-                            <span>LVP-X1 Fleet</span>
-                            <span className="font-mono text-slate-500 font-normal">
-                              {matchingLvp.length}
-                            </span>
-                          </div>
-                          <div className="divide-y divide-slate-50">
-                            {matchingLvp.map((a) => (
-                              <button
-                                key={a.asset_id}
-                                type="button"
-                                onMouseDown={(e) => {
-                                  e.preventDefault();
-                                  setAssetId(a.asset_id);
-                                  setAssetSearch(a.asset_id);
-                                  setModel(a.device_model);
-                                  setFirmware(a.firmware_version);
-                                  setFacility(a.facility);
-                                  setIsAssetDropdownOpen(false);
-                                }}
-                                onClick={() => {
-                                  setAssetId(a.asset_id);
-                                  setAssetSearch(a.asset_id);
-                                  setModel(a.device_model);
-                                  setFirmware(a.firmware_version);
-                                  setFacility(a.facility);
-                                  setIsAssetDropdownOpen(false);
-                                }}
-                                className={`w-full text-left px-2.5 py-1.5 hover:bg-emerald-50 flex items-center justify-between transition-colors ${
-                                  assetId === a.asset_id
-                                    ? 'bg-emerald-50/80 font-semibold text-emerald-950'
-                                    : 'text-slate-800'
-                                }`}
-                              >
-                                <div className="flex items-center gap-2">
-                                  <span className="font-mono font-bold text-slate-900">
-                                    {a.asset_id}
-                                  </span>
-                                  <span className="text-slate-600 font-sans text-2xs">
-                                    {a.facility}
-                                  </span>
-                                </div>
-                                <div className="flex items-center gap-2 text-2xs font-mono text-slate-500">
-                                  <span>FW {a.firmware_version}</span>
-                                  <span className="text-slate-400">SN: {a.serial_number}</span>
-                                </div>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* SYR-X1 Fleet Group */}
-                      {matchingSyr.length > 0 && (
-                        <div>
-                          <div className="px-2.5 py-1 bg-slate-100/95 text-2xs font-bold text-slate-700 uppercase tracking-wider sticky top-0 flex items-center justify-between border-b border-slate-200">
-                            <span>SYR-X1 Fleet</span>
-                            <span className="font-mono text-slate-500 font-normal">
-                              {matchingSyr.length}
-                            </span>
-                          </div>
-                          <div className="divide-y divide-slate-50">
-                            {matchingSyr.map((a) => (
-                              <button
-                                key={a.asset_id}
-                                type="button"
-                                onMouseDown={(e) => {
-                                  e.preventDefault();
-                                  setAssetId(a.asset_id);
-                                  setAssetSearch(a.asset_id);
-                                  setModel(a.device_model);
-                                  setFirmware(a.firmware_version);
-                                  setFacility(a.facility);
-                                  setIsAssetDropdownOpen(false);
-                                }}
-                                onClick={() => {
-                                  setAssetId(a.asset_id);
-                                  setAssetSearch(a.asset_id);
-                                  setModel(a.device_model);
-                                  setFirmware(a.firmware_version);
-                                  setFacility(a.facility);
-                                  setIsAssetDropdownOpen(false);
-                                }}
-                                className={`w-full text-left px-2.5 py-1.5 hover:bg-emerald-50 flex items-center justify-between transition-colors ${
-                                  assetId === a.asset_id
-                                    ? 'bg-emerald-50/80 font-semibold text-emerald-950'
-                                    : 'text-slate-800'
-                                }`}
-                              >
-                                <div className="flex items-center gap-2">
-                                  <span className="font-mono font-bold text-slate-900">
-                                    {a.asset_id}
-                                  </span>
-                                  <span className="text-slate-600 font-sans text-2xs">
-                                    {a.facility}
-                                  </span>
-                                </div>
-                                <div className="flex items-center gap-2 text-2xs font-mono text-slate-500">
-                                  <span>FW {a.firmware_version}</span>
-                                  <span className="text-slate-400">SN: {a.serial_number}</span>
-                                </div>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </>
+                    <div>
+                      <div className="px-2.5 py-1 bg-slate-100/95 text-2xs font-bold text-slate-700 uppercase tracking-wider sticky top-0 flex items-center justify-between border-b border-slate-200">
+                        <span>Pump Module 8100 Fleet</span>
+                        <span className="font-mono text-slate-500 font-normal">
+                          {filteredAssets.length}
+                        </span>
+                      </div>
+                      <div className="divide-y divide-slate-50">
+                        {filteredAssets.map((a) => (
+                          <button
+                            key={a.asset_id}
+                            type="button"
+                            onMouseDown={(e) => {
+                              e.preventDefault();
+                              setAssetId(a.asset_id);
+                              setAssetSearch(a.asset_id);
+                              setModel('8100');
+                              setFirmware(a.firmware_version);
+                              setFacility(a.facility);
+                              setIsAssetDropdownOpen(false);
+                            }}
+                            onClick={() => {
+                              setAssetId(a.asset_id);
+                              setAssetSearch(a.asset_id);
+                              setModel('8100');
+                              setFirmware(a.firmware_version);
+                              setFacility(a.facility);
+                              setIsAssetDropdownOpen(false);
+                            }}
+                            className={`w-full text-left px-2.5 py-1.5 hover:bg-emerald-50 flex items-center justify-between transition-colors ${
+                              assetId === a.asset_id
+                                ? 'bg-emerald-50/80 font-semibold text-emerald-950'
+                                : 'text-slate-800'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono font-bold text-slate-900">
+                                {a.asset_id}
+                              </span>
+                              <span className="text-slate-600 font-sans text-2xs">
+                                {a.facility}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-2 text-2xs font-mono text-slate-500">
+                              <span>FW {a.firmware_version}</span>
+                              <span className="text-slate-400">SN: {a.serial_number}</span>
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   )}
                 </div>
               )}
@@ -845,7 +732,7 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
 
             {/* Count and status line under the field */}
             <div className="flex items-center justify-between text-2xs mt-1">
-              <span className="text-slate-500 font-medium">210 assets loaded.</span>
+              <span className="text-slate-500 font-medium">{assets.length} assets loaded.</span>
               {isAssetNotFound && (
                 <span className="text-red-600 font-bold flex items-center gap-1">
                   <AlertCircle className="w-3.5 h-3.5 text-red-600 shrink-0" />
@@ -871,9 +758,9 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
                 onChange={(e) => setFirmware(e.target.value)}
                 className="w-full text-xs bg-white border border-slate-300 rounded-md p-2 text-slate-900 focus:outline-emerald-500"
               >
-                <option value="3.2">v3.2 (Known wireless reconnect bug)</option>
-                <option value="3.4">v3.4 (Standard clinical release)</option>
-                <option value="4.0">v4.0 (Current stable release)</option>
+                <option value="9.12.1-sim">v9.12.1-sim (Elevated EV-140 fault rate)</option>
+                <option value="9.14.0-sim">v9.14.0-sim</option>
+                <option value="9.15.2-sim">v9.15.2-sim</option>
                 <option value="not provided">not provided</option>
               </select>
             </div>
@@ -887,9 +774,9 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
                 onChange={(e) => setFacility(e.target.value)}
                 className="w-full text-xs bg-white border border-slate-300 rounded-md p-2 text-slate-900 focus:outline-emerald-500"
               >
-                <option value="Facility-North">Facility-North</option>
-                <option value="Facility-Central">Facility-Central</option>
-                <option value="Facility-South">Facility-South</option>
+                <option value="Synthetic Central Hospital">Synthetic Central Hospital</option>
+                <option value="Synthetic North Medical Center">Synthetic North Medical Center</option>
+                <option value="Synthetic Valley Regional">Synthetic Valley Regional</option>
                 <option value="not provided">not provided</option>
               </select>
             </div>
@@ -966,7 +853,7 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
                   { id: 'all', label: 'All Sections' },
                   { id: 'likelihood', label: 'Likelihood & Rankings' },
                   { id: 'repair', label: 'Repair Plan & Parts' },
-                  { id: 'manual', label: 'OEM Service Manual' },
+                  { id: 'guide', label: 'Service Guide (synthetic)' },
                   { id: 'pvt', label: 'Verification & Traps' },
                 ].map((t) => (
                   <button
@@ -984,9 +871,9 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
                 ))}
               </div>
 
-              {/* OEM TECHNICAL SERVICE MANUAL QUICK REFERENCE */}
-              {(reportViewTab === 'all' || reportViewTab === 'manual') && report.oemManual && (
-                <div className="bg-slate-900 text-white rounded-lg p-4 border border-slate-800 shadow-xs space-y-3">
+              {/* SERVICE GUIDE (SYNTHETIC) - MATCHING FAULT TREE SECTION */}
+              {(reportViewTab === 'all' || reportViewTab === 'guide') && report.matchingFaultTree && (
+                <div className="bg-slate-900 text-white rounded-lg p-4 border border-slate-800 shadow-xs space-y-3.5">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
                     <div className="flex items-center gap-2.5">
                       <div className="w-7 h-7 rounded bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
@@ -994,13 +881,13 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
                       </div>
                       <div>
                         <h3 className="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-1.5">
-                          <span>OEM Tech Service Manual Reference</span>
-                          <span className="font-mono text-emerald-400 font-normal">
-                            ({report.oemManual.document_id})
+                          <span>Service Guide (synthetic)</span>
+                          <span className="font-mono text-emerald-400 font-semibold">
+                            (Section {report.matchingFaultTree.id})
                           </span>
                         </h3>
                         <p className="text-3xs text-slate-400 font-sans">
-                          Synthetic BD Alaris Compatible Standard · Direct manual section, page, disassembly & diagram routing
+                          Synthetic Technical Stand-in · troubleshooting_guide.md fault isolation protocol
                         </p>
                       </div>
                     </div>
@@ -1008,147 +895,101 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
                     <button
                       type="button"
                       onClick={() =>
-                        onOpenServiceManual?.({
-                          sectionId: report.oemManual?.primary_section.id,
-                          page: report.oemManual?.primary_section.start_page,
+                        onOpenServiceGuide?.({
+                          sectionId: report.matchingFaultTree?.id,
                         })
                       }
-                      className="px-2.5 py-1 text-2xs font-semibold bg-emerald-700 hover:bg-emerald-600 text-white rounded flex items-center gap-1.5 transition-colors self-start sm:self-auto shrink-0 shadow-xs"
+                      className="px-2.5 py-1 text-2xs font-semibold bg-emerald-700 hover:bg-emerald-600 text-white rounded flex items-center gap-1.5 transition-colors self-start sm:self-auto shrink-0 shadow-xs cursor-pointer"
                     >
-                      <span>Open in Service Manual</span>
+                      <BookOpen className="w-3 h-3 text-emerald-200" />
+                      <span>Open Service Guide (synthetic)</span>
                       <ExternalLink className="w-3 h-3" />
                     </button>
                   </div>
 
-                  {/* 4 Reference Pillars */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                    {/* 1. Primary Troubleshooting Section */}
-                    <div className="p-2.5 bg-slate-950/70 rounded border border-slate-800 space-y-1">
-                      <div className="flex items-center justify-between text-2xs text-slate-400 font-mono">
-                        <span className="uppercase font-semibold text-emerald-400">1. Troubleshooting Guide:</span>
-                        <span className="bg-slate-800 px-1.5 py-0.2 rounded text-slate-300">
-                          {report.oemManual.primary_section.page_range}
-                        </span>
+                  {/* Fault Tree Content Box */}
+                  <div className="p-3 bg-slate-950/70 rounded-lg border border-slate-800 space-y-3">
+                    <div>
+                      <div className="text-2xs font-mono font-bold text-emerald-400 uppercase tracking-wider mb-0.5">
+                        Fault Tree §{report.matchingFaultTree.id}
                       </div>
-                      <div className="font-bold text-white text-xs truncate">
-                        {report.oemManual.primary_section.section_number}: {report.oemManual.primary_section.title}
-                      </div>
-                      <div className="flex items-center justify-between pt-1 border-t border-slate-900 text-3xs">
-                        <span className="text-slate-400">Fault tree & decision criteria</span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onOpenServiceManual?.({
-                              sectionId: report.oemManual?.primary_section.id,
-                              page: report.oemManual?.primary_section.start_page,
-                            })
-                          }
-                          className="text-emerald-400 hover:underline flex items-center gap-0.5 font-medium"
-                        >
-                          Jump to §{report.oemManual.primary_section.id} →
-                        </button>
+                      <div className="text-xs font-bold text-white leading-snug">
+                        {report.matchingFaultTree.title}
                       </div>
                     </div>
 
-                    {/* 2. Disassembly & Component Replacement */}
-                    {report.oemManual.disassembly_procedure ? (
-                      <div className="p-2.5 bg-slate-950/70 rounded border border-slate-800 space-y-1">
-                        <div className="flex items-center justify-between text-2xs text-slate-400 font-mono">
-                          <span className="uppercase font-semibold text-sky-400">2. Disassembly Procedure:</span>
-                          <span className="bg-slate-800 px-1.5 py-0.2 rounded text-slate-300">
-                            {report.oemManual.disassembly_procedure.page_range}
-                          </span>
-                        </div>
-                        <div className="font-bold text-white text-xs truncate">
-                          {report.oemManual.disassembly_procedure.section_number}: {report.oemManual.disassembly_procedure.title}
-                        </div>
-                        <div className="flex items-center justify-between pt-1 border-t border-slate-900 text-3xs">
-                          <span className="text-amber-400 truncate max-w-[170px]" title={report.oemManual.disassembly_procedure.torque_specs}>
-                            🔧 {report.oemManual.disassembly_procedure.torque_specs || 'Torque per manual'}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onOpenServiceManual?.({
-                                sectionId: report.oemManual?.disassembly_procedure?.id,
-                                page: report.oemManual?.disassembly_procedure?.start_page,
-                              })
-                            }
-                            className="text-sky-400 hover:underline flex items-center gap-0.5 font-medium shrink-0"
-                          >
-                            View Steps →
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="p-2.5 bg-slate-950/70 rounded border border-slate-800 space-y-1">
-                        <div className="text-2xs text-slate-400 font-mono uppercase font-semibold text-sky-400">
-                          2. Procedural Resolution:
-                        </div>
-                        <div className="text-slate-300 text-xs">No component teardown required for this defect.</div>
-                      </div>
-                    )}
+                    {/* Associated Symptoms */}
+                    <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-900">
+                      {report.matchingFaultTree.symptoms.map((sym, sIdx) => (
+                        <span
+                          key={sIdx}
+                          className="px-2 py-0.5 text-3xs font-mono bg-slate-800 text-slate-300 rounded border border-slate-700"
+                        >
+                          {sym}
+                        </span>
+                      ))}
+                    </div>
 
-                    {/* 3. Illustrated Parts Breakdown / Diagram Callout */}
-                    {report.oemManual.applicable_diagram && (
-                      <div className="p-2.5 bg-slate-950/70 rounded border border-slate-800 space-y-1">
-                        <div className="flex items-center justify-between text-2xs text-slate-400 font-mono">
-                          <span className="uppercase font-semibold text-amber-400">3. Exploded Diagram:</span>
-                          <span className="bg-slate-800 px-1.5 py-0.2 rounded text-slate-300">
-                            p. {report.oemManual.applicable_diagram.page}
-                          </span>
+                    {/* Ordered Steps Sequence */}
+                    <div className="space-y-2 pt-2 border-t border-slate-900">
+                      <span className="text-3xs font-bold uppercase tracking-wider text-slate-400 font-mono block">
+                        Isolation & Decision Sequence:
+                      </span>
+                      {report.matchingFaultTree.steps.map((st) => (
+                        <div
+                          key={st.order}
+                          className="p-2.5 bg-slate-900/90 rounded border border-slate-800 text-xs space-y-1"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-2xs font-bold text-emerald-400">
+                              Step {st.order}
+                            </span>
+                            <div className="flex items-center gap-1.5">
+                              {st.partNeeded && (
+                                <span className="px-1.5 py-0.5 text-3xs font-mono font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded flex items-center gap-1">
+                                  <Package className="w-2.5 h-2.5 text-amber-400" />
+                                  <span>{st.partNeeded}</span>
+                                </span>
+                              )}
+                              {st.calibrationNeeded && (
+                                <span className="px-1.5 py-0.5 text-3xs font-mono font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40 rounded flex items-center gap-1">
+                                  <Wrench className="w-2.5 h-2.5 text-sky-400" />
+                                  <span>{st.calibrationNeeded}</span>
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <p className="text-slate-200 text-xs leading-relaxed font-sans">
+                            {st.action}
+                          </p>
+                          {st.decisionCriteria && (
+                            <div className="text-2xs font-mono text-emerald-300 bg-slate-950 p-1.5 rounded border border-slate-800/80 mt-1">
+                              <span className="text-slate-400 uppercase text-3xs block font-sans">
+                                Decision Criteria:
+                              </span>
+                              {st.decisionCriteria}
+                            </div>
+                          )}
                         </div>
-                        <div className="font-bold text-white text-xs truncate">
-                          {report.oemManual.applicable_diagram.figure}: {report.oemManual.applicable_diagram.title}
-                        </div>
-                        <div className="flex items-center justify-between pt-1 border-t border-slate-900 text-3xs">
-                          <span className="text-amber-300 truncate max-w-[170px]" title={report.oemManual.applicable_diagram.callout_label}>
-                            {report.oemManual.applicable_diagram.callout_label}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onOpenServiceManual?.({
-                                diagramId: report.oemManual?.applicable_diagram?.id,
-                                page: report.oemManual?.applicable_diagram?.page,
-                              })
-                            }
-                            className="text-amber-400 hover:underline flex items-center gap-0.5 font-medium shrink-0"
-                          >
-                            Diagram & Callouts →
-                          </button>
-                        </div>
-                      </div>
-                    )}
+                      ))}
+                    </div>
 
-                    {/* 4. PVT Verification Test Protocol */}
-                    {report.oemManual.verification_protocol && (
-                      <div className="p-2.5 bg-slate-950/70 rounded border border-slate-800 space-y-1">
-                        <div className="flex items-center justify-between text-2xs text-slate-400 font-mono">
-                          <span className="uppercase font-semibold text-purple-400">4. PVT Test Protocol:</span>
-                          <span className="bg-slate-800 px-1.5 py-0.2 rounded text-slate-300">
-                            {report.oemManual.verification_protocol.page_range}
-                          </span>
-                        </div>
-                        <div className="font-bold text-white text-xs truncate">
-                          {report.oemManual.verification_protocol.section_number}: {report.oemManual.verification_protocol.test_name}
-                        </div>
-                        <div className="flex items-center justify-between pt-1 border-t border-slate-900 text-3xs">
-                          <span className="text-slate-300 truncate max-w-[170px]">
-                            Tolerance: {report.oemManual.verification_protocol.spec_tolerance}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onOpenServiceManual?.({
-                                sectionId: report.oemManual?.verification_protocol?.section_number.replace('Section ', '').trim(),
-                                page: report.oemManual?.verification_protocol?.start_page,
-                              })
-                            }
-                            className="text-purple-400 hover:underline flex items-center gap-0.5 font-medium shrink-0"
-                          >
-                            View Protocol →
-                          </button>
+                    {/* Post-Repair Verification */}
+                    {report.matchingFaultTree.postRepairTests.length > 0 && (
+                      <div className="pt-2 border-t border-slate-900 text-xs">
+                        <span className="text-3xs font-bold uppercase tracking-wider text-slate-400 font-mono block mb-1">
+                          Post-Repair Verification Tests:
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {report.matchingFaultTree.postRepairTests.map((t, idx) => (
+                            <span
+                              key={idx}
+                              className="px-2 py-0.5 text-2xs font-mono bg-emerald-950/60 text-emerald-300 border border-emerald-800/60 rounded flex items-center gap-1"
+                            >
+                              <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                              <span>{t}</span>
+                            </span>
+                          ))}
                         </div>
                       </div>
                     )}
@@ -1234,7 +1075,7 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
                 </div>
               )}
 
-              {/* Firmware Bug Advisory (If LVP-X1 v3.2) */}
+              {/* Firmware Advisory */}
               {(reportViewTab === 'all' || reportViewTab === 'likelihood' || reportViewTab === 'repair') && report.firmwareAdvisories.length > 0 && (
                 <div className="bg-amber-950/40 border border-amber-600/60 rounded-lg p-3 text-amber-200">
                   <div className="flex items-start gap-2.5">
@@ -1530,20 +1371,19 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
                           )}
                           {step.manual_ref && (
                             <div className="flex items-center justify-between pt-1 border-t border-slate-200/60 text-2xs">
-                              <span className="text-slate-500 font-sans">OEM Tech Manual Citation:</span>
+                              <span className="text-slate-500 font-sans">Service Guide Reference:</span>
                               <button
                                 type="button"
                                 onClick={() => {
-                                  onOpenServiceManual?.({
-                                    sectionId: report.oemManual?.primary_section.id,
-                                    page: report.oemManual?.primary_section.start_page,
+                                  onOpenServiceGuide?.({
+                                    sectionId: report.matchingFaultTree?.id || '4.1',
                                   });
                                 }}
-                                className="font-mono text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-2 py-0.5 rounded border border-emerald-200 flex items-center gap-1 transition-colors"
-                                title="Open this protocol in OEM Technical Service Manual"
+                                className="font-mono text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-2 py-0.5 rounded border border-emerald-200 flex items-center gap-1 transition-colors cursor-pointer"
+                                title="Open Service Guide (synthetic)"
                               >
                                 <BookOpen className="w-2.5 h-2.5 text-emerald-700" />
-                                <span>{step.manual_ref}</span>
+                                <span>Open Service Guide (synthetic)</span>
                               </button>
                             </div>
                           )}
@@ -1611,7 +1451,7 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
                             <tr>
                               <th className="p-2">Part Number</th>
                               <th className="p-2">Description</th>
-                              <th className="p-2">Manual Diagram</th>
+                              <th className="p-2">Service Guide</th>
                               <th className="p-2 text-right">Cost (USD)</th>
                               <th className="p-2 text-right">Stock</th>
                               <th className="p-2 text-right">Lead Time</th>
@@ -1619,49 +1459,20 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
                           </thead>
                           <tbody className="divide-y divide-slate-200">
                             {report.topCauseActionPlan.parts.map((part) => {
-                              const diagInfo = findDiagramForPart(part.part_number);
-                              const sectInfo = findSectionForPart(part.part_number);
-
                               return (
                                 <tr key={part.part_number} className="hover:bg-slate-50 font-mono">
                                   <td className="p-2 font-bold text-emerald-700">{part.part_number}</td>
                                   <td className="p-2 font-sans text-slate-900">{part.description}</td>
                                   <td className="p-2 font-sans">
-                                    {diagInfo ? (
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          onOpenServiceManual?.({
-                                            diagramId: diagInfo.diagram.id,
-                                            page: diagInfo.diagram.page,
-                                          })
-                                        }
-                                        className="text-2xs font-mono font-medium text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded px-1.5 py-0.5 flex items-center gap-1 transition-colors"
-                                        title={`Open ${diagInfo.diagram.figure} callout #${diagInfo.callout.callout_id} in OEM Service Manual`}
-                                      >
-                                        <Layers className="w-2.5 h-2.5 text-amber-600" />
-                                        <span>
-                                          {diagInfo.diagram.figure} (#{diagInfo.callout.callout_id})
-                                        </span>
-                                      </button>
-                                    ) : sectInfo ? (
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          onOpenServiceManual?.({
-                                            sectionId: sectInfo.id,
-                                            page: sectInfo.start_page,
-                                          })
-                                        }
-                                        className="text-2xs font-mono font-medium text-sky-800 bg-sky-50 hover:bg-sky-100 border border-sky-300 rounded px-1.5 py-0.5 flex items-center gap-1 transition-colors"
-                                        title={`Open ${sectInfo.section_number} in OEM Service Manual`}
-                                      >
-                                        <BookOpen className="w-2.5 h-2.5 text-sky-600" />
-                                        <span>{sectInfo.section_number}</span>
-                                      </button>
-                                    ) : (
-                                      <span className="text-2xs text-slate-400 font-sans italic">Section 6 IPB</span>
-                                    )}
+                                    <button
+                                      type="button"
+                                      onClick={() => onOpenServiceGuide?.({ sectionId: report.matchingFaultTree?.id || '4.1' })}
+                                      className="text-2xs font-mono font-medium text-sky-800 bg-sky-50 hover:bg-sky-100 border border-sky-300 rounded px-1.5 py-0.5 flex items-center gap-1 transition-colors"
+                                      title="Open Service Guide (synthetic)"
+                                    >
+                                      <BookOpen className="w-2.5 h-2.5 text-sky-600" />
+                                      <span>Service Guide (synthetic)</span>
+                                    </button>
                                   </td>
                                   <td className="p-2 text-right tabular-nums">${part.unit_cost_usd.toFixed(2)}</td>
                                   <td className="p-2 text-right tabular-nums">
@@ -1709,26 +1520,6 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
                                 <Package className="w-3.5 h-3.5 text-amber-700 shrink-0" />
                                 <span>If this fails, next part:</span>
                               </div>
-                              {(() => {
-                                const dInfo = findDiagramForPart(report.topCauseActionPlan.nextPartIfFails.part_number);
-                                if (!dInfo) return null;
-                                return (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      onOpenServiceManual?.({
-                                        diagramId: dInfo.diagram.id,
-                                        page: dInfo.diagram.page,
-                                      })
-                                    }
-                                    className="text-2xs font-mono text-amber-800 bg-amber-100 hover:bg-amber-200 px-2 py-0.5 rounded border border-amber-300 flex items-center gap-1 transition-colors"
-                                    title="Open in OEM Technical Service Manual Diagram"
-                                  >
-                                    <Layers className="w-3 h-3 text-amber-700" />
-                                    <span>{dInfo.diagram.figure} (#{dInfo.callout.callout_id}) →</span>
-                                  </button>
-                                );
-                              })()}
                             </div>
                             <div className="bg-white p-2.5 rounded border border-amber-200 text-xs space-y-1 font-mono">
                               <div className="flex items-center justify-between">

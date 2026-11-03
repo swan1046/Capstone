@@ -16,6 +16,7 @@ import { DiagnosticCaseInput, TriageReport, WorkOrder } from './types/index.ts';
 export default function App() {
   const [activeTab, setActiveTab] = useState<string>('home');
   const [presetCase, setPresetCase] = useState<DiagnosticCaseInput | null>(null);
+  const [diagnoseAssetId, setDiagnoseAssetId] = useState<string | null>(null);
   const [serviceManualTarget, setServiceManualTarget] = useState<{
     sectionId?: string;
     diagramId?: string;
@@ -25,11 +26,11 @@ export default function App() {
   // Default triage state if user clicks Triage Intake tab directly
   const [triageData, setTriageData] = useState<TriageReport>(() =>
     runTriage({
-      model: 'LVP-X1',
-      firmware: '3.4',
+      model: '8100',
+      firmware: '9.15.2-sim',
       errorCode: 'NONE',
-      reportedProblem: 'broken pls fix',
-      assetId: 'LV-1130',
+      reportedProblem: 'Pump not working, pulled from room',
+      assetId: 'not provided',
     })
   );
 
@@ -49,11 +50,13 @@ export default function App() {
 
   const handlePromoteToDiagnosis = (updatedCase: DiagnosticCaseInput) => {
     setPresetCase(updatedCase);
+    setDiagnoseAssetId(updatedCase.assetId && updatedCase.assetId !== 'not provided' ? updatedCase.assetId : null);
     setActiveTab('diagnostics');
   };
 
   const handleSelectAssetForDiagnosis = (assetCase: DiagnosticCaseInput) => {
     setPresetCase(assetCase);
+    setDiagnoseAssetId(assetCase.assetId && assetCase.assetId !== 'not provided' ? assetCase.assetId : null);
     setActiveTab('diagnostics');
   };
 
@@ -67,11 +70,13 @@ export default function App() {
       facility: wo.facility,
       technicianNotes: wo.tech_findings,
     });
+    setDiagnoseAssetId(wo.asset_id);
     setActiveTab('diagnostics');
   };
 
   const handleSelectCasePreset = (preset: DiagnosticCaseInput) => {
     setPresetCase(preset);
+    setDiagnoseAssetId(preset.assetId && preset.assetId !== 'not provided' ? preset.assetId : null);
     setActiveTab('diagnostics');
   };
 
@@ -82,13 +87,14 @@ export default function App() {
 
   const handleNewCase = () => {
     setPresetCase({
-      model: 'LVP-X1',
-      firmware: '4.0',
+      model: '8100',
+      firmware: '9.15.2-sim',
       errorCode: 'NONE',
       reportedProblem: '',
       assetId: 'not provided',
       technicianNotes: '',
     });
+    setDiagnoseAssetId(null);
     setActiveTab('diagnostics');
   };
 
@@ -120,6 +126,7 @@ export default function App() {
             presetCase={presetCase}
             onClearPreset={() => setPresetCase(null)}
             onOpenServiceManual={handleOpenServiceManual}
+            onAssetChange={(assetId) => setDiagnoseAssetId(assetId)}
           />
         )}
 
@@ -155,6 +162,7 @@ export default function App() {
           <ChatWorkbench
             onLoadCaseInEngine={handlePromoteToDiagnosis}
             onOpenServiceManual={handleOpenServiceManual}
+            diagnoseAssetId={diagnoseAssetId}
           />
         )}
 
@@ -169,7 +177,7 @@ export default function App() {
           <div className="flex items-center gap-2">
             <span className="font-semibold text-slate-200">Fault Finder</span>
             <span>·</span>
-            <span>Biomedical Equipment Diagnostic Assistant (LVP-X1 & SYR-X1)</span>
+            <span>Biomedical Equipment Diagnostic Assistant (Alaris Pump Module Model 8100)</span>
           </div>
           <div className="text-2xs text-slate-500 font-mono">
             Ground truth: repair_history.csv · parts_catalog.csv · troubleshooting_guide.md

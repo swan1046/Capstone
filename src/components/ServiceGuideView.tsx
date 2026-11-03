@@ -141,7 +141,7 @@ export const ServiceGuideView: React.FC<ServiceGuideViewProps> = ({
               <span>{OEM_MANUAL_METADATA.title}</span>
             </h1>
             <p className="text-xs text-slate-300 max-w-3xl leading-relaxed">
-              Standardized OEM technical service reference for biomedical equipment technicians (BMETs). Directs biomes to the exact section, page, disassembly procedures, torque specifications, and interactive exploded diagrams for LVP-X1 and SYR-X1 infusion modules.
+              Standardized OEM technical service reference for biomedical equipment technicians (BMETs). Directs biomeds to the exact section, page, disassembly procedures, torque specifications, and interactive exploded diagrams for the Alaris Pump Module (Model 8100).
             </p>
           </div>
 
@@ -202,20 +202,10 @@ export const ServiceGuideView: React.FC<ServiceGuideViewProps> = ({
           </button>
         </div>
 
-        {/* Model Filter Pills */}
-        <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-md text-xs font-medium">
-          <span className="text-2xs font-semibold text-slate-500 px-1.5">Model:</span>
-          {(['ALL', 'LVP-X1', 'SYR-X1'] as const).map((m) => (
-            <button
-              key={m}
-              onClick={() => setModelFilter(m)}
-              className={`px-2 py-0.5 rounded text-xs transition-colors ${
-                modelFilter === m ? 'bg-white text-slate-900 font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {m}
-            </button>
-          ))}
+        {/* Model Badge */}
+        <div className="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-md text-xs font-medium">
+          <span className="text-2xs font-semibold text-slate-500 font-mono">Platform:</span>
+          <span className="font-bold text-slate-900 font-mono">Alaris Pump Module (Model 8100)</span>
         </div>
       </div>
 
@@ -732,9 +722,8 @@ export const ServiceGuideView: React.FC<ServiceGuideViewProps> = ({
               <thead className="bg-slate-100 text-slate-700 border-b border-slate-200 font-medium">
                 <tr>
                   <th className="p-2.5">Performance Test Name</th>
-                  <th className="p-2.5">LVP-X1 Spec (Linear Peristaltic)</th>
-                  <th className="p-2.5">SYR-X1 Spec (Syringe Driver)</th>
-                  <th className="p-2.5 text-right">Service Manual Ref</th>
+                  <th className="p-2.5">Model 8100 Specification</th>
+                  <th className="p-2.5 text-right">Service Manual Reference</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 font-mono">
@@ -743,14 +732,11 @@ export const ServiceGuideView: React.FC<ServiceGuideViewProps> = ({
                     <td className="p-2.5 font-sans font-semibold text-slate-900">
                       {s.test}
                     </td>
-                    <td className="p-2.5 text-slate-800 font-medium">
-                      {s.lvp_spec}
-                    </td>
-                    <td className="p-2.5 text-slate-800 font-medium">
-                      {s.syr_spec}
+                    <td className="p-2.5 text-emerald-900 font-bold">
+                      {s.spec}
                     </td>
                     <td className="p-2.5 text-right font-sans text-emerald-800 font-medium">
-                      Section 3.{idx + 2} (p. {36 + idx * 3})
+                      Section 3.{idx + 1} (pp. 36–58)
                     </td>
                   </tr>
                 ))}

@@ -138,7 +138,7 @@ export const AssetRegistryView: React.FC<AssetRegistryViewProps> = ({
             Hospital Infusion Pump Asset Registry
           </h1>
           <p className="text-xs text-slate-600 mt-0.5">
-            Fleet tracking for 210 active devices (140 LVP-X1 large-volume & 70 SYR-X1 syringe pumps)
+            Fleet tracking for 160 active Alaris Pump Modules (Model 8100)
           </p>
         </div>
 
@@ -169,7 +169,7 @@ export const AssetRegistryView: React.FC<AssetRegistryViewProps> = ({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by Asset ID (e.g. LV-1002, SY-2068) or Serial..."
+              placeholder="Search by Asset ID (e.g. PM-1035, PM-1037) or Serial..."
               className="w-full text-xs bg-slate-50 border border-slate-300 rounded-md pl-9 pr-3 py-2 text-slate-900 focus:outline-emerald-500"
             />
           </div>
@@ -181,9 +181,8 @@ export const AssetRegistryView: React.FC<AssetRegistryViewProps> = ({
               onChange={(e) => setModelFilter(e.target.value)}
               className="w-full text-xs bg-slate-50 border border-slate-300 rounded-md p-2 text-slate-900 focus:outline-emerald-500"
             >
-              <option value="all">All Models (LVP-X1 & SYR-X1)</option>
-              <option value="LVP-X1">LVP-X1 (Large-Volume)</option>
-              <option value="SYR-X1">SYR-X1 (Syringe Pump)</option>
+              <option value="all">All Modules (Model 8100)</option>
+              <option value="8100">Model 8100 (Alaris Pump Module)</option>
             </select>
           </div>
 

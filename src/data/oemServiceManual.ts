@@ -45,7 +45,7 @@ export interface ExplodedDiagram {
   figure: string;
   title: string;
   page: number;
-  device_model: 'LVP-X1' | 'SYR-X1' | 'UNIVERSAL';
+  device_model: '8100' | 'UNIVERSAL';
   description: string;
   callouts: DiagramCallout[];
 }
@@ -67,7 +67,7 @@ export interface ManualSection {
   page_range: string;
   start_page: number;
   end_page: number;
-  device_model: 'LVP-X1' | 'SYR-X1' | 'UNIVERSAL';
+  device_model: '8100' | 'UNIVERSAL';
   category: 'Overview' | 'PMSI' | 'PVT' | 'Troubleshooting' | 'Disassembly' | 'Diagrams' | 'Calibration' | 'Schematics' | 'Fasteners';
   summary: string;
   applicable_codes?: string[];
@@ -92,7 +92,7 @@ export const OEM_EXPLODED_DIAGRAMS: ExplodedDiagram[] = [
     figure: 'Figure 6-1',
     title: 'LVP-X1 Pumping Chamber & Fluid Barrier Exploded View',
     page: 174,
-    device_model: 'LVP-X1',
+    device_model: '8100',
     description: 'Pumping platen fingers, upper/lower pressure transducers, door latch assembly, and optical fluid barrier.',
     callouts: [
       {
@@ -175,7 +175,7 @@ export const OEM_EXPLODED_DIAGRAMS: ExplodedDiagram[] = [
     figure: 'Figure 6-2',
     title: 'SYR-X1 Drive Carriage & Syringe Gripper Exploded View',
     page: 180,
-    device_model: 'SYR-X1',
+    device_model: '8100',
     description: 'Lead screw carriage, plunger force transducer, flange switch, barrel clamp potentiometer, and guide rails.',
     callouts: [
       {
@@ -410,7 +410,7 @@ export const OEM_MANUAL_SECTIONS: ManualSection[] = [
     page_range: 'pp. 48–51',
     start_page: 48,
     end_page: 51,
-    device_model: 'LVP-X1',
+    device_model: '8100',
     category: 'PVT',
     summary:
       'Protocol for verifying fluid container restriction / closed roller clamp alarm detection on the upstream line above the pumping chamber.',
@@ -430,7 +430,7 @@ export const OEM_MANUAL_SECTIONS: ManualSection[] = [
     page_range: 'pp. 54–57',
     start_page: 54,
     end_page: 57,
-    device_model: 'SYR-X1',
+    device_model: '8100',
     category: 'PVT',
     summary:
       'Verification of syringe barrel size potentiometer and driver head plunger flange engagement across full library set (3, 5, 10, 20, 30, and 60 mL gauges).',
@@ -452,7 +452,7 @@ export const OEM_MANUAL_SECTIONS: ManualSection[] = [
     page_range: 'pp. 60–63',
     start_page: 60,
     end_page: 63,
-    device_model: 'LVP-X1',
+    device_model: '8100',
     category: 'Troubleshooting',
     summary:
       'Fault analysis for nuisance or continuous E-101 upstream occlusion alerts. Covers roller clamp checks, fluid chamber vacuum, upstream transducer drift, and replacement procedures.',
@@ -497,7 +497,7 @@ export const OEM_MANUAL_SECTIONS: ManualSection[] = [
     page_range: 'pp. 80–84',
     start_page: 80,
     end_page: 84,
-    device_model: 'LVP-X1',
+    device_model: '8100',
     category: 'Troubleshooting',
     summary:
       'Evaluation of door latch pawl spring tension, optical door sensor flags, and hinge pin alignment.',
@@ -512,7 +512,7 @@ export const OEM_MANUAL_SECTIONS: ManualSection[] = [
     page_range: 'pp. 85–91',
     start_page: 85,
     end_page: 91,
-    device_model: 'SYR-X1',
+    device_model: '8100',
     category: 'Troubleshooting',
     summary:
       'Detection and repair of syringe plunger recognition failures. Focuses on dried medication removal, flange switch continuity, and cracked driver head housing.',
@@ -527,7 +527,7 @@ export const OEM_MANUAL_SECTIONS: ManualSection[] = [
     page_range: 'pp. 92–97',
     start_page: 92,
     end_page: 97,
-    device_model: 'SYR-X1',
+    device_model: '8100',
     category: 'Troubleshooting',
     summary:
       'Diagnosis of incorrect syringe barrel size readings. Includes gauge set calibration vs potentiometer replacement.',
@@ -589,7 +589,7 @@ export const OEM_MANUAL_SECTIONS: ManualSection[] = [
     page_range: 'pp. 122–128',
     start_page: 122,
     end_page: 128,
-    device_model: 'LVP-X1',
+    device_model: '8100',
     category: 'Disassembly',
     summary:
       'Step-by-step procedure to remove and replace downstream pressure transducer (SYN-LV-2101) or upstream pressure transducer (SYN-LV-2102) with ESD safety precautions and torque specifications.',
@@ -643,7 +643,7 @@ export const OEM_MANUAL_SECTIONS: ManualSection[] = [
     page_range: 'pp. 129–136',
     start_page: 129,
     end_page: 136,
-    device_model: 'LVP-X1',
+    device_model: '8100',
     category: 'Disassembly',
     summary:
       'Replacement procedure for worn linear peristaltic pumping mechanism (SYN-LV-3001) and stepper motor drive coupling (SYN-LV-3010).',
@@ -685,7 +685,7 @@ export const OEM_MANUAL_SECTIONS: ManualSection[] = [
     page_range: 'pp. 137–142',
     start_page: 137,
     end_page: 142,
-    device_model: 'LVP-X1',
+    device_model: '8100',
     category: 'Disassembly',
     summary:
       'Removal and replacement of worn or broken door latch assembly (SYN-LV-4001), latch return spring, or sheared hinge pins (SYN-LV-4002).',
@@ -727,7 +727,7 @@ export const OEM_MANUAL_SECTIONS: ManualSection[] = [
     page_range: 'pp. 143–150',
     start_page: 143,
     end_page: 150,
-    device_model: 'SYR-X1',
+    device_model: '8100',
     category: 'Disassembly',
     summary:
       'Complete overhaul procedure for SYR-X1 driver head: replacing plunger flange switch (SYN-SY-2201) or load cell driver head assembly (SYN-SY-2202).',
@@ -837,7 +837,7 @@ export const OEM_MANUAL_SECTIONS: ManualSection[] = [
     page_range: 'pp. 205–209',
     start_page: 205,
     end_page: 209,
-    device_model: 'SYR-X1',
+    device_model: '8100',
     category: 'Calibration',
     summary:
       'Digital alignment of syringe barrel clamp potentiometer across 3, 5, 10, 20, 30, and 60 mL certified gauge blocks.',

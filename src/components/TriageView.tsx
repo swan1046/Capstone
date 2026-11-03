@@ -234,18 +234,13 @@ export const TriageView: React.FC<TriageViewProps> = ({
               className="w-full text-xs font-mono bg-slate-800 border border-slate-700 rounded p-2 text-white focus:outline-emerald-500"
             >
               <option value="NONE">NONE — Still no error code</option>
-              <option value="E-101">E-101 · Upstream occlusion</option>
-              <option value="E-102">E-102 · Downstream occlusion</option>
-              <option value="E-103">E-103 · Pressure sensor out of range</option>
-              <option value="E-201">E-201 · Flow / delivery error</option>
-              <option value="E-202">E-202 · Motor stall</option>
-              <option value="E-301">E-301 · Door open (LVP-X1)</option>
-              <option value="E-401">E-401 · Plunger not detected (SYR-X1)</option>
-              <option value="E-402">E-402 · Syringe size not recognized (SYR-X1)</option>
-              <option value="E-501">E-501 · Key stuck / keypad fault</option>
-              <option value="E-601">E-601 · Wireless / EMR communication lost</option>
-              <option value="E-602">E-602 · Certificate / authentication error</option>
-              <option value="E-701">E-701 · Battery fault</option>
+              <option value="EV-101">EV-101 · Patient-side occlusion alarm with no tubing kink</option>
+              <option value="EV-112">EV-112 · Fluid-side occlusion alarm during infusion</option>
+              <option value="EV-118">EV-118 · Air-in-line alarm with no visible bubbles</option>
+              <option value="EV-124">EV-124 · Door open alarm with door physically latched</option>
+              <option value="EV-131">EV-131 · Nuisance bezel alarm or bezel unlatched</option>
+              <option value="EV-140">EV-140 · Module not recognized by PC Unit</option>
+              <option value="EV-155">EV-155 · Free-flow clamp / safety clamp interlock fault</option>
             </select>
           </div>
 

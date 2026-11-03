@@ -44,104 +44,71 @@ export const HomeView: React.FC<HomeViewProps> = ({
     caseData: DiagnosticCaseInput;
   }> = [
     {
-      id: 'occlusion',
-      title: 'Downstream Occlusion Alarm',
-      model: 'LVP-X1',
-      code: 'E-102',
-      description: 'Nurse reported occlusion alarm with no tubing kink. Sensor zero offset diagnosis.',
-      highlight: 'Routine Calibration & Transducer Check',
+      id: 'escalation-pm1037',
+      title: 'PM-1037: Repeat Occlusion Alarm',
+      model: '8100',
+      code: 'EV-101',
+      description: 'Check IV set alarm, no restriction. Asset PM-1037 has 4 repeat repairs in last 12 months.',
+      highlight: 'Mandatory Clinical Lockout Alert Active',
       caseData: {
-        model: 'LVP-X1',
-        firmware: '3.4',
-        errorCode: 'E-102',
-        reportedProblem: 'Downstream occlusion alarm with no tubing kink',
-        assetId: 'LV-1002',
+        model: '8100',
+        firmware: '9.14.0-sim',
+        errorCode: 'EV-101',
+        reportedProblem: 'Check IV set alarm, no restriction',
+        assetId: 'PM-1037',
+        facility: 'Facility-North',
+        technicianNotes: 'Recurring occlusion alarms during infusion; tubing inspected and clear',
+      },
+    },
+    {
+      id: 'calibrate-replace-pm1035',
+      title: 'PM-1035: Calibrate-Then-Replace History',
+      model: '8100',
+      code: 'EV-101',
+      description: 'Occlusion alarm with no kink. Prior repair WO-27016 recalibrated pressure sensor, but failed again.',
+      highlight: 'Sensor Drift · Calibration Did Not Hold',
+      caseData: {
+        model: '8100',
+        firmware: '9.15.2-sim',
+        errorCode: 'EV-101',
+        reportedProblem: 'Occlusion alarm with no kink',
+        assetId: 'PM-1035',
         facility: 'Facility-Central',
-        technicianNotes: 'Zero offset measured at +0.8 psi',
+        technicianNotes: 'Pressure calibration performed 2 months ago; alarm returned on floor',
       },
     },
     {
-      id: 'fw32',
-      title: 'Firmware 3.2 Wireless Reconnect Bug',
-      model: 'LVP-X1',
-      code: 'E-601',
-      description: 'LVP-X1 on FW 3.2 dropping off hospital network. Triggers n≥10 firmware anomaly layer.',
-      highlight: 'Saves $295 Part · Software Patch Overrides Baseline',
-      caseData: {
-        model: 'LVP-X1',
-        firmware: '3.2',
-        errorCode: 'E-601',
-        reportedProblem: 'Pump drops off wireless network repeatedly',
-        assetId: 'LV-1010',
-        facility: 'Facility-North',
-        technicianNotes: 'Signal strength is -58 dBm; other pumps on same AP stay connected',
-      },
-    },
-    {
-      id: 'plunger',
-      title: 'Syringe Plunger Detection Fault',
-      model: 'SYR-X1',
-      code: 'E-401',
-      description: 'Syringe plunger not recognized on 60cc syringe. Flange switch & drive head test.',
-      highlight: 'Come-Back Failure Warning Active',
-      caseData: {
-        model: 'SYR-X1',
-        firmware: '3.4',
-        errorCode: 'E-401',
-        reportedProblem: 'Plunger not detected on 60cc syringe',
-        assetId: 'SY-2033',
-        facility: 'Facility-South',
-        technicianNotes: 'Visual check shows dried fluid residue on flange detect switch',
-      },
-    },
-    {
-      id: 'escalation',
-      title: 'Chronic Subsystem Failure Escalation',
-      model: 'LVP-X1',
-      code: 'E-102',
-      description: 'Asset LV-1015 has 3+ repeat pressure repairs in 12 months. Mandates decommissioning review.',
-      highlight: 'Clinical Lockout Mandate Triggered',
-      caseData: {
-        model: 'LVP-X1',
-        firmware: '3.4',
-        errorCode: 'E-102',
-        reportedProblem: 'Downstream occlusion alarm fires immediately on start',
-        assetId: 'LV-1015',
-        facility: 'Facility-North',
-        technicianNotes: 'Third pressure repair in 8 months',
-      },
-    },
-    {
-      id: 'triage',
+      id: 'triage-vague',
       title: 'Vague Nursing Intake (No Error Code)',
-      model: 'LVP-X1',
+      model: '8100',
       code: 'NONE',
-      description: 'Floor ticket states "broken pls fix". Launches <10 min physical inspection protocol.',
-      highlight: 'Rapid Physical Intake Checklist',
+      description: 'Pump not working, pulled from room. No error code or specific symptom provided.',
+      highlight: 'Rapid Physical Intake Checklist (<10 min)',
       isTriage: true,
       caseData: {
-        model: 'LVP-X1',
-        firmware: '3.4',
+        model: '8100',
+        firmware: '9.15.2-sim',
         errorCode: 'NONE',
-        reportedProblem: 'broken pls fix pulled from room 412',
-        assetId: 'LV-1130',
-        facility: 'Facility-Central',
+        reportedProblem: 'Pump not working, pulled from room',
+        assetId: 'not provided',
+        facility: 'not provided',
       },
     },
     {
-      id: 'conflict',
-      title: 'Intake Description / Code Conflict',
-      model: 'SYR-X1',
-      code: 'E-401',
-      description: 'Ticket describes "occlusion" text but pump logged syringe plunger code E-401.',
-      highlight: 'Yellow Intake Warning Demo',
+      id: 'fw-anomaly-ev140',
+      title: 'Firmware 9.12.1-sim: EV-140 Channel Error',
+      model: '8100',
+      code: 'EV-140',
+      description: 'Module not recognized by PC Unit. Any module on firmware 9.12.1-sim triggers firmware anomaly layer.',
+      highlight: 'Firmware Update Overrides Hardware Replacement',
       caseData: {
-        model: 'SYR-X1',
-        firmware: '3.4',
-        errorCode: 'E-401',
-        reportedProblem: 'Downstream occlusion alarm won’t clear',
-        assetId: 'SY-2005',
+        model: '8100',
+        firmware: '9.12.1-sim',
+        errorCode: 'EV-140',
+        reportedProblem: 'Module not recognized by PC Unit',
+        assetId: 'PM-1001',
         facility: 'Facility-North',
+        technicianNotes: 'Inter-unit interface connector pins clean; module fails recognition on PC Unit',
       },
     },
   ];
@@ -189,19 +156,19 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-2xs text-slate-500 font-mono pt-1">
           <span className="flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-            <strong className="text-slate-700">210</strong> Registered Assets
+            <strong className="text-slate-700">160</strong> Registered Modules (Model 8100)
           </span>
           <span className="text-slate-300">/</span>
           <span>
-            <strong className="text-slate-700">641</strong> Fleet Work Orders
+            <strong className="text-slate-700">189</strong> Fleet Work Orders
           </span>
           <span className="text-slate-300">/</span>
           <span>
-            <strong className="text-slate-700">30</strong> Catalog Parts
+            <strong className="text-slate-700">11</strong> Catalog Parts
           </span>
           <span className="text-slate-300">/</span>
           <span>
-            <strong className="text-slate-700">OEM-SM-ALX-REV-D</strong> (236 Pages · 4 Exploded Views)
+            <strong className="text-slate-700">679</strong> PVT Test Records
           </span>
         </div>
       </div>
@@ -338,7 +305,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <Database className="w-4 h-4 text-slate-600 shrink-0" />
             <div className="min-w-0">
               <div className="text-xs font-semibold text-slate-900 truncate">Asset Registry</div>
-              <div className="text-3xs text-slate-500 font-mono">210 Pumps Loaded</div>
+              <div className="text-3xs text-slate-500 font-mono">160 Modules Loaded</div>
             </div>
           </button>
 
@@ -349,7 +316,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <Package className="w-4 h-4 text-slate-600 shrink-0" />
             <div className="min-w-0">
               <div className="text-xs font-semibold text-slate-900 truncate">Parts & Inventory</div>
-              <div className="text-3xs text-slate-500 font-mono">30 Catalog Items</div>
+              <div className="text-3xs text-slate-500 font-mono">11 Catalog Items</div>
             </div>
           </button>
 
@@ -360,7 +327,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <Clock className="w-4 h-4 text-slate-600 shrink-0" />
             <div className="min-w-0">
               <div className="text-xs font-semibold text-slate-900 truncate">Work Orders</div>
-              <div className="text-3xs text-slate-500 font-mono">641 Fleet Records</div>
+              <div className="text-3xs text-slate-500 font-mono">189 Fleet Records</div>
             </div>
           </button>
 

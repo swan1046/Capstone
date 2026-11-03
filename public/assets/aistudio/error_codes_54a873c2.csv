@@ -1,0 +1,9 @@
+error_code,device_model,name,meaning
+EV-101,8100,Check IV set,Synthetic event code: check iv set
+EV-112,8100,Patient-side occlusion,Synthetic event code: patient-side occlusion
+EV-118,8100,Fluid-side occlusion,Synthetic event code: fluid-side occlusion
+EV-124,8100,Air in line,Synthetic event code: air in line
+EV-131,8100,Door open,Synthetic event code: door open
+EV-140,8100,Channel communication,Synthetic event code: channel communication
+EV-155,8100,Pressure sensor out of range,Synthetic event code: pressure sensor out of range
+NONE,8100,No error code,Problem reported without an on-screen code
