@@ -6,6 +6,9 @@ import {
   onSnapshot,
   query,
   orderBy,
+  where,
+  getDocs,
+  writeBatch,
   Unsubscribe,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase.ts';
@@ -37,17 +40,6 @@ export interface SavedUserWorkOrder {
   techFindings?: string;
   status?: string;
   firstTimeFix?: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface SavedTaggedOutModule {
-  id: string;
-  userId: string;
-  assetId: string;
-  serialNumber?: string;
-  reason: string;
-  active: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -92,7 +84,15 @@ export async function saveDiagnosticCase(
 export async function deleteDiagnosticCase(userId: string, caseId: string): Promise<void> {
   const caseDocRef = doc(db, 'users', userId, 'diagnosticCases', caseId);
   try {
-    await deleteDoc(caseDocRef);
+    // Delete the case and every History (bench session) entry linked to it in one atomic batch,
+    // so History never shows a session whose case no longer exists.
+    const linkedSessions = await getDocs(
+      query(collection(db, 'users', userId, 'benchSessions'), where('caseId', '==', caseId))
+    );
+    const batch = writeBatch(db);
+    batch.delete(caseDocRef);
+    linkedSessions.forEach((s) => batch.delete(s.ref));
+    await batch.commit();
   } catch (err) {
     console.error('Failed to delete diagnostic case:', err);
     handleFirestoreError(err, OperationType.DELETE, `users/${userId}/diagnosticCases/${caseId}`);
@@ -116,74 +116,6 @@ export function subscribeDiagnosticCases(
     (err) => {
       console.error('Failed to subscribe to diagnostic cases:', err);
       handleFirestoreError(err, OperationType.LIST, `users/${userId}/diagnosticCases`);
-    }
-  );
-}
-
-// ----------------------------------------------------
-// Tagged Out Modules
-// ----------------------------------------------------
-
-export async function saveTaggedOutModule(
-  userId: string,
-  data: {
-    assetId: string;
-    serialNumber?: string;
-    reason: string;
-    active: boolean;
-  }
-): Promise<string> {
-  const tagId = `tag-${data.assetId.replace(/[^a-zA-Z0-9]/g, '_')}`;
-  const now = new Date().toISOString();
-  const tagDocRef = doc(db, 'users', userId, 'taggedOutModules', tagId);
-
-  const docData: SavedTaggedOutModule = {
-    id: tagId,
-    userId,
-    assetId: data.assetId,
-    serialNumber: data.serialNumber || '',
-    reason: data.reason,
-    active: data.active,
-    createdAt: now,
-    updatedAt: now,
-  };
-
-  try {
-    await setDoc(tagDocRef, docData);
-    return tagId;
-  } catch (err) {
-    console.error('Failed to save tagged-out module status:', err);
-    handleFirestoreError(err, OperationType.WRITE, `users/${userId}/taggedOutModules/${tagId}`);
-  }
-}
-
-export async function removeTaggedOutModule(userId: string, tagId: string): Promise<void> {
-  const tagDocRef = doc(db, 'users', userId, 'taggedOutModules', tagId);
-  try {
-    await deleteDoc(tagDocRef);
-  } catch (err) {
-    console.error('Failed to remove tag-out:', err);
-    handleFirestoreError(err, OperationType.DELETE, `users/${userId}/taggedOutModules/${tagId}`);
-  }
-}
-
-export function subscribeTaggedOutModules(
-  userId: string,
-  onUpdate: (modules: SavedTaggedOutModule[]) => void
-): Unsubscribe {
-  const colRef = collection(db, 'users', userId, 'taggedOutModules');
-  const q = query(colRef, orderBy('updatedAt', 'desc'));
-
-  return onSnapshot(
-    q,
-    (snapshot) => {
-      const items: SavedTaggedOutModule[] = [];
-      snapshot.forEach((d) => items.push(d.data() as SavedTaggedOutModule));
-      onUpdate(items);
-    },
-    (err) => {
-      console.error('Failed to subscribe to tagged-out modules:', err);
-      handleFirestoreError(err, OperationType.LIST, `users/${userId}/taggedOutModules`);
     }
   );
 }
@@ -252,6 +184,7 @@ export function subscribeUserWorkOrders(
 export interface SavedBenchSession {
   id: string;
   userId: string;
+  caseId?: string; // reference -> users/{userId}/diagnosticCases/{caseId}
   date: string;
   jobTitle: string;
   questionsGenerated: string[];
@@ -276,6 +209,7 @@ export async function saveBenchSession(
   const docData: SavedBenchSession = {
     id: sessionId,
     userId,
+    ...(data.caseId ? { caseId: data.caseId } : {}),
     date: data.date || now,
     jobTitle: data.jobTitle || 'Biomedical Equipment Technician (BMET II)',
     questionsGenerated: data.questionsGenerated || [],
@@ -329,3 +263,67 @@ export function subscribeBenchSessions(
   );
 }
 
+
+// ----------------------------------------------------
+// Save a diagnostic case and its History entry together
+// ----------------------------------------------------
+
+/**
+ * Writes the diagnostic case and its linked bench session (History entry) in a single
+ * atomic batch. Either both documents are saved or neither is, and the session carries
+ * `caseId` so the two stay connected (used for cascade delete).
+ */
+export async function saveDiagnosticCaseWithSession(
+  userId: string,
+  caseData: Omit<SavedDiagnosticCase, 'id' | 'userId' | 'createdAt' | 'updatedAt'>,
+  sessionData: Omit<SavedBenchSession, 'id' | 'userId' | 'caseId' | 'createdAt' | 'updatedAt'>
+): Promise<string> {
+  const now = new Date().toISOString();
+  const suffix = `${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+  const caseId = `case-${suffix}`;
+  const sessionId = `session-${suffix}`;
+
+  const caseDoc: SavedDiagnosticCase = {
+    id: caseId,
+    userId,
+    assetId: caseData.assetId,
+    serialNumber: caseData.serialNumber || '',
+    firmware: caseData.firmware || '',
+    errorCode: caseData.errorCode || 'NONE',
+    reportedProblem: caseData.reportedProblem || '',
+    technicianNotes: caseData.technicianNotes || '',
+    topCause: caseData.topCause || '',
+    isEscalation: !!caseData.isEscalation,
+    clearedTests: caseData.clearedTests || [],
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  const sessionDoc: SavedBenchSession = {
+    id: sessionId,
+    userId,
+    caseId,
+    date: sessionData.date || now,
+    jobTitle: sessionData.jobTitle || 'Biomedical Equipment Technician (BMET II)',
+    questionsGenerated: sessionData.questionsGenerated || [],
+    questionsSummary: sessionData.questionsSummary || '',
+    assetId: sessionData.assetId || '',
+    errorCode: sessionData.errorCode || 'NONE',
+    reportedProblem: sessionData.reportedProblem || '',
+    topCause: sessionData.topCause || '',
+    notes: sessionData.notes || '',
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  try {
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'users', userId, 'diagnosticCases', caseId), caseDoc);
+    batch.set(doc(db, 'users', userId, 'benchSessions', sessionId), sessionDoc);
+    await batch.commit();
+    return caseId;
+  } catch (err) {
+    console.error('Failed to save diagnostic case and bench session:', err);
+    handleFirestoreError(err, OperationType.WRITE, `users/${userId}/diagnosticCases/${caseId}`);
+  }
+}

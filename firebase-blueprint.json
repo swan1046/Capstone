@@ -5,94 +5,256 @@
       "description": "Biomedical technician user profile and session settings",
       "type": "object",
       "properties": {
-        "id": { "type": "string", "description": "Unique Firebase Auth user ID" },
-        "email": { "type": "string", "format": "email", "description": "User email address" },
-        "displayName": { "type": "string", "description": "Technician full name or alias" },
-        "photoURL": { "type": "string", "description": "Profile avatar image URL" },
-        "techId": { "type": "string", "description": "Hospital technician badge ID (e.g. Tech T-104)" },
-        "facility": { "type": "string", "description": "Assigned hospital facility" },
-        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp when profile was created" },
-        "updatedAt": { "type": "string", "format": "date-time", "description": "Timestamp when profile was last updated" }
+        "id": {
+          "type": "string",
+          "description": "Unique Firebase Auth user ID"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email address"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Technician full name or alias"
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Profile avatar image URL"
+        },
+        "techId": {
+          "type": "string",
+          "description": "Hospital technician badge ID (e.g. Tech T-104)"
+        },
+        "facility": {
+          "type": "string",
+          "description": "Assigned hospital facility"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when profile was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when profile was last updated"
+        }
       },
-      "required": ["id", "email", "createdAt", "updatedAt"]
+      "required": [
+        "id",
+        "email",
+        "createdAt",
+        "updatedAt"
+      ]
     },
     "diagnosticCase": {
       "title": "DiagnosticCase",
       "description": "Technician case intake and diagnosis report session",
       "type": "object",
       "properties": {
-        "id": { "type": "string", "description": "Case document ID" },
-        "userId": { "type": "string", "description": "Owner user UID" },
-        "assetId": { "type": "string", "description": "Pump module asset ID (e.g. PM-1037)" },
-        "serialNumber": { "type": "string", "description": "Pump module serial number" },
-        "firmware": { "type": "string", "description": "Firmware revision" },
-        "errorCode": { "type": "string", "description": "Reported event code" },
-        "reportedProblem": { "type": "string", "description": "Verbatim intake complaint" },
-        "technicianNotes": { "type": "string", "description": "Technician bench observations" },
-        "topCause": { "type": "string", "description": "Primary diagnosed root cause" },
-        "isEscalation": { "type": "boolean", "description": "Whether Rule 3.1 escalation triggered" },
-        "clearedTests": { "type": "array", "description": "List of post-repair tests cleared" },
-        "createdAt": { "type": "string", "format": "date-time", "description": "Intake timestamp" },
-        "updatedAt": { "type": "string", "format": "date-time", "description": "Last modified timestamp" }
+        "id": {
+          "type": "string",
+          "description": "Case document ID"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner user UID"
+        },
+        "assetId": {
+          "type": "string",
+          "description": "Pump module asset ID (e.g. PM-1037)"
+        },
+        "serialNumber": {
+          "type": "string",
+          "description": "Pump module serial number"
+        },
+        "firmware": {
+          "type": "string",
+          "description": "Firmware revision"
+        },
+        "errorCode": {
+          "type": "string",
+          "description": "Reported event code"
+        },
+        "reportedProblem": {
+          "type": "string",
+          "description": "Verbatim intake complaint"
+        },
+        "technicianNotes": {
+          "type": "string",
+          "description": "Technician bench observations"
+        },
+        "topCause": {
+          "type": "string",
+          "description": "Primary diagnosed root cause"
+        },
+        "isEscalation": {
+          "type": "boolean",
+          "description": "Whether Rule 3.1 escalation triggered"
+        },
+        "clearedTests": {
+          "type": "array",
+          "description": "List of post-repair tests cleared"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Intake timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modified timestamp"
+        }
       },
-      "required": ["id", "userId", "assetId", "createdAt", "updatedAt"]
+      "required": [
+        "id",
+        "userId",
+        "assetId",
+        "createdAt",
+        "updatedAt"
+      ]
     },
     "workOrder": {
       "title": "WorkOrder",
       "description": "User logged maintenance work order and bench outcome",
       "type": "object",
       "properties": {
-        "id": { "type": "string", "description": "Work order document ID" },
-        "userId": { "type": "string", "description": "Owner user UID" },
-        "workOrderId": { "type": "string", "description": "CMMS ticket ID (e.g. WO-27090)" },
-        "assetId": { "type": "string", "description": "Pump module asset ID" },
-        "errorCode": { "type": "string", "description": "Event code" },
-        "failedComponent": { "type": "string", "description": "Component serviced or replaced" },
-        "rootCause": { "type": "string", "description": "Root cause category" },
-        "techFindings": { "type": "string", "description": "Biomedical technician notes" },
-        "status": { "type": "string", "description": "Status (e.g. open, completed, tagged_out)" },
-        "firstTimeFix": { "type": "string", "description": "Y or N" },
-        "createdAt": { "type": "string", "format": "date-time", "description": "Logged timestamp" },
-        "updatedAt": { "type": "string", "format": "date-time", "description": "Last updated timestamp" }
+        "id": {
+          "type": "string",
+          "description": "Work order document ID"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner user UID"
+        },
+        "workOrderId": {
+          "type": "string",
+          "description": "CMMS ticket ID (e.g. WO-27090)"
+        },
+        "assetId": {
+          "type": "string",
+          "description": "Pump module asset ID"
+        },
+        "errorCode": {
+          "type": "string",
+          "description": "Event code"
+        },
+        "failedComponent": {
+          "type": "string",
+          "description": "Component serviced or replaced"
+        },
+        "rootCause": {
+          "type": "string",
+          "description": "Root cause category"
+        },
+        "techFindings": {
+          "type": "string",
+          "description": "Biomedical technician notes"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status (e.g. open, completed, tagged_out)"
+        },
+        "firstTimeFix": {
+          "type": "string",
+          "description": "Y or N"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Logged timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last updated timestamp"
+        }
       },
-      "required": ["id", "userId", "workOrderId", "assetId", "createdAt", "updatedAt"]
-    },
-    "taggedOutModule": {
-      "title": "TaggedOutModule",
-      "description": "User's tagged-out lockouts managed on the bench",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string", "description": "Tag document ID" },
-        "userId": { "type": "string", "description": "Owner user UID" },
-        "assetId": { "type": "string", "description": "Pump module asset ID" },
-        "serialNumber": { "type": "string", "description": "Module serial number" },
-        "reason": { "type": "string", "description": "Reason for lockout tag" },
-        "active": { "type": "boolean", "description": "Whether lockout is currently active" },
-        "createdAt": { "type": "string", "format": "date-time", "description": "Tag creation timestamp" },
-        "updatedAt": { "type": "string", "format": "date-time", "description": "Tag resolution timestamp" }
-      },
-      "required": ["id", "userId", "assetId", "reason", "active", "createdAt", "updatedAt"]
+      "required": [
+        "id",
+        "userId",
+        "workOrderId",
+        "assetId",
+        "createdAt",
+        "updatedAt"
+      ]
     },
     "benchSession": {
       "title": "BenchSession",
       "description": "Biomedical bench troubleshooting session with generated technical questions and diagnostic outcomes",
       "type": "object",
       "properties": {
-        "id": { "type": "string", "description": "Session document ID" },
-        "userId": { "type": "string", "description": "Owner user UID" },
-        "date": { "type": "string", "description": "Session timestamp" },
-        "jobTitle": { "type": "string", "description": "Job title of the technician conducting the bench session" },
-        "questionsGenerated": { "type": "array", "description": "List of diagnostic questions generated during the session" },
-        "questionsSummary": { "type": "string", "description": "Concise summary of the questions generated" },
-        "assetId": { "type": "string", "description": "Pump module asset ID" },
-        "errorCode": { "type": "string", "description": "Event code investigated" },
-        "reportedProblem": { "type": "string", "description": "Clinical problem statement" },
-        "topCause": { "type": "string", "description": "Ranked primary root cause" },
-        "notes": { "type": "string", "description": "Technician findings or bench notes" },
-        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" },
-        "updatedAt": { "type": "string", "format": "date-time", "description": "Last modified timestamp" }
+        "id": {
+          "type": "string",
+          "description": "Session document ID"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner user UID"
+        },
+        "caseId": {
+          "type": "string",
+          "description": "Reference to the linked diagnostic case (users/{userId}/diagnosticCases/{caseId})"
+        },
+        "date": {
+          "type": "string",
+          "description": "Session timestamp"
+        },
+        "jobTitle": {
+          "type": "string",
+          "description": "Job title of the technician conducting the bench session"
+        },
+        "questionsGenerated": {
+          "type": "array",
+          "description": "List of diagnostic questions generated during the session"
+        },
+        "questionsSummary": {
+          "type": "string",
+          "description": "Concise summary of the questions generated"
+        },
+        "assetId": {
+          "type": "string",
+          "description": "Pump module asset ID"
+        },
+        "errorCode": {
+          "type": "string",
+          "description": "Event code investigated"
+        },
+        "reportedProblem": {
+          "type": "string",
+          "description": "Clinical problem statement"
+        },
+        "topCause": {
+          "type": "string",
+          "description": "Ranked primary root cause"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Technician findings or bench notes"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modified timestamp"
+        }
       },
-      "required": ["id", "userId", "date", "jobTitle", "questionsGenerated", "questionsSummary", "createdAt", "updatedAt"]
+      "required": [
+        "id",
+        "userId",
+        "date",
+        "jobTitle",
+        "questionsGenerated",
+        "questionsSummary",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -107,10 +269,6 @@
     "/users/{userId}/workOrders/{workOrderId}": {
       "schema": "workOrder",
       "description": "Technician logged work orders"
-    },
-    "/users/{userId}/taggedOutModules/{tagId}": {
-      "schema": "taggedOutModule",
-      "description": "Technician bench lockout tags"
     },
     "/users/{userId}/benchSessions/{sessionId}": {
       "schema": "benchSession",

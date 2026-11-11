@@ -115,7 +115,7 @@ export const UserBenchRecordsView: React.FC<UserBenchRecordsViewProps> = ({
         <div className="space-y-1">
           <h3 className="text-base font-bold text-slate-900">Personal Technician Database</h3>
           <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-            Sign in with Google to persistently store your bench diagnostic evaluations, log custom work orders, and manage locked-out pump modules across sessions.
+            Sign in with Google to persistently store your bench diagnostic evaluations, and log custom work orders across sessions.
           </p>
         </div>
         <button

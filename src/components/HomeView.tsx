@@ -24,13 +24,6 @@ import {
 } from '../services/diagnosticEngine.ts';
 import pvtRecordsData from '../data/pvtRecords.json';
 import { DiagnosticCaseInput, PvtRecord, WorkOrder } from '../types/index.ts';
-import { useAuth } from '../contexts/AuthContext.tsx';
-import {
-  subscribeTaggedOutModules,
-  saveTaggedOutModule,
-  removeTaggedOutModule,
-  SavedTaggedOutModule,
-} from '../services/userDataService.ts';
 
 const pvtRecords: PvtRecord[] = pvtRecordsData as unknown as PvtRecord[];
 
@@ -59,20 +52,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onSwitchToTriageWithCase,
   onOpenServiceGuide,
 }) => {
-  const { user, userProfile } = useAuth();
-  const [userTaggedModules, setUserTaggedModules] = useState<SavedTaggedOutModule[]>([]);
   const [filterType, setFilterType] = useState<'all' | 'escalations' | 'tagged'>('all');
-
-  useEffect(() => {
-    if (!user) {
-      setUserTaggedModules([]);
-      return;
-    }
-    const unsub = subscribeTaggedOutModules(user.uid, (mods) => {
-      setUserTaggedModules(mods.filter((m) => m.active));
-    });
-    return () => unsub();
-  }, [user]);
 
   // 1. Facility counts dynamically from assets.json
   const totalFleet = assets.length; // 160
@@ -208,76 +188,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
       list.push(item);
     });
 
-    // Incorporate any pump modules personally locked out by the logged-in technician
-    userTaggedModules.forEach((utm) => {
-      if (!allIds.has(utm.assetId)) {
-        allIds.add(utm.assetId);
-        const asset = assets.find((a) => a.asset_id === utm.assetId);
-        const wos = repairsByAsset[utm.assetId] || [];
-        const latestWO: WorkOrder = wos.length > 0 ? wos[wos.length - 1] : {
-          work_order_id: 'WO-BENCH-TAG',
-          date_reported: '2026-11-10',
-          date_returned_to_service: '',
-          facility: asset?.facility || 'Synthetic Central Hospital',
-          department: 'Biomedical Engineering',
-          asset_id: utm.assetId,
-          serial_number: asset?.serial_number || utm.serialNumber || '',
-          device_model: '8100',
-          device_type: 'Large Volume Pump Module',
-          firmware_version: asset?.firmware_version || '9.14.0-sim',
-          reported_problem: utm.reason || 'Technician Lockout Active',
-          error_code: 'EV-101',
-          tech_findings: 'Technician bench lockout active.',
-          failed_component: 'Bench Inspection',
-          root_cause: 'Physical lockout pending PVT',
-          part_number: 'N/A',
-          part_description: 'N/A',
-          qty: 0,
-          repair_action: 'Lockout active',
-          calibration_performed: 'Pending',
-          post_repair_tests: 'Full PVT Required',
-          test_result: 'Fail',
-          diagnose_hours: 0,
-          repair_hours: 0,
-          downtime_days: 1,
-          first_time_fix: 'Y',
-          related_prior_wo: '',
-          technician_id: userProfile?.techId || 'T-104',
-        };
-
-        const num = parseInt(utm.assetId.replace('PM-', ''), 10) || 1000;
-        const channels = ['Ch. A', 'Ch. B', 'Ch. C', 'Ch. D'];
-        const channel = channels[num % 4];
-
-        list.push({
-          assetId: utm.assetId,
-          channel,
-          firmware: asset?.firmware_version || '9.14.0-sim',
-          facility: asset?.facility || 'Synthetic Central Hospital',
-          department: 'Biomedical Engineering',
-          reasonType: 'both',
-          statusBadges: [
-            { text: `Tech Lockout (${userProfile?.techId || 'Bench'})`, variant: 'red' },
-            { text: 'Tag-out Lockout', variant: 'red' },
-          ],
-          latestWO,
-          preset: {
-            model: '8100',
-            firmware: asset?.firmware_version || '9.14.0-sim',
-            errorCode: 'EV-101',
-            reportedProblem: utm.reason || 'Technician Lockout',
-            assetId: utm.assetId,
-            facility: asset?.facility || 'Synthetic Central Hospital',
-            technicianNotes: 'Tagged out by technician in Firestore database.',
-          },
-        });
-      }
-    });
-
     // Sort by latest work order date descending so most recent bench items appear first
     list.sort((a, b) => b.latestWO.date_reported.localeCompare(a.latestWO.date_reported));
     return list;
-  }, [escalationAssetsMap, trapAssetsMap, userTaggedModules, userProfile]);
+  }, [escalationAssetsMap, trapAssetsMap]);
 
   // 5. Due for PM this month computation from pvtRecords.json
   const dueForPmCount = useMemo(() => {

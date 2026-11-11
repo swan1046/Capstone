@@ -202,7 +202,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, setActiveTab, onNewCa
                         <span>Isolated User Database</span>
                       </div>
                       <p className="px-2 pb-2 text-2xs text-slate-400">
-                        Evaluations, custom work orders, and tagged-out pumps are scoped to your user ID and persist across sessions.
+                        Evaluations, History entries, and custom work orders are scoped to your user ID and persist across sessions.
                       </p>
                     </div>
 

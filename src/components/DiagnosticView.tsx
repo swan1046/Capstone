@@ -33,10 +33,9 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext.tsx';
 import {
-  saveDiagnosticCase,
+  saveDiagnosticCaseWithSession,
   subscribeDiagnosticCases,
   SavedDiagnosticCase,
-  saveBenchSession,
 } from '../services/userDataService.ts';
 import {
   assets,
@@ -151,8 +150,8 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
       const topCause = report?.rankings?.[0]?.root_cause || (triageReport ? 'Triage Intake Sequence' : 'General Evaluation');
       const cleared = Object.entries(complianceChecks).filter(([_, v]) => v).map(([k]) => k);
 
-      // 1. Save Diagnostic Case
-      await saveDiagnosticCase(user.uid, {
+      // 1. Diagnostic Case fields
+      const caseData = {
         assetId: isAssetValid ? assetId : 'Generic Module',
         serialNumber: currentAsset?.serial_number || '',
         firmware: isAssetValid && currentAsset ? currentAsset.firmware_version : '9.14.0-sim',
@@ -162,7 +161,7 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
         topCause,
         isEscalation: !!report?.escalation?.triggered,
         clearedTests: cleared,
-      });
+      };
 
       // 2. Generate Bench Session with Questions
       let questionsGenerated: string[] = [];
@@ -187,7 +186,8 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
         questionsSummary = `2 standard bench intake verification questions generated.`;
       }
 
-      await saveBenchSession(user.uid, {
+      // 3. Save case + linked History entry atomically
+      await saveDiagnosticCaseWithSession(user.uid, caseData, {
         date: new Date().toISOString(),
         jobTitle: userProfile?.displayName ? `${userProfile.displayName} (BMET II)` : 'Biomedical Equipment Technician (BMET II)',
         questionsGenerated,

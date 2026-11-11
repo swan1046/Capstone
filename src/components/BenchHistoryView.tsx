@@ -448,9 +448,9 @@ export const BenchHistoryView: React.FC<BenchHistoryViewProps> = ({
                       )}
                     </button>
 
-                    {(isExpanded || session.questionsGenerated.length <= 3) && (
+                    {session.questionsGenerated.length > 0 && (
                       <div className="bg-white rounded-lg border border-slate-200 divide-y divide-slate-100 text-xs">
-                        {session.questionsGenerated.map((q, idx) => (
+                        {(isExpanded ? session.questionsGenerated : session.questionsGenerated.slice(0, 3)).map((q, idx) => (
                           <div key={idx} className="p-2.5 flex items-start gap-2.5 hover:bg-slate-50/50 transition-colors">
                             <span className="w-5 h-5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center text-3xs font-mono font-bold shrink-0 mt-0.5">
                               {idx + 1}
@@ -462,9 +462,13 @@ export const BenchHistoryView: React.FC<BenchHistoryViewProps> = ({
                     )}
 
                     {!isExpanded && session.questionsGenerated.length > 3 && (
-                      <p className="text-2xs text-slate-500 italic pl-1">
-                        + {session.questionsGenerated.length - 3} more questions. Click to expand.
-                      </p>
+                      <button
+                        onClick={() => setExpandedQuestionsId(session.id)}
+                        className="text-2xs text-slate-500 hover:text-emerald-700 italic pl-1 cursor-pointer"
+                      >
+                        + {session.questionsGenerated.length - 3} more{' '}
+                        {session.questionsGenerated.length - 3 === 1 ? 'question' : 'questions'}. Click to expand.
+                      </button>
                     )}
                   </div>
 

@@ -69,20 +69,10 @@ service cloud.firestore {
         && data.updatedAt is string;
     }
 
-    function isValidTaggedOutModule(data, userId) {
-      return data.id is string && data.id.size() <= 128
-        && data.userId is string && data.userId == userId
-        && data.assetId is string && data.assetId.size() > 0 && data.assetId.size() <= 64
-        && (!('serialNumber' in data) || (data.serialNumber is string && data.serialNumber.size() <= 64))
-        && data.reason is string && data.reason.size() <= 512
-        && data.active is bool
-        && data.createdAt is string
-        && data.updatedAt is string;
-    }
-
     function isValidBenchSession(data, userId) {
       return data.id is string && data.id.size() <= 128
         && data.userId is string && data.userId == userId
+        && (!('caseId' in data) || isValidId(data.caseId))
         && data.date is string && data.date.size() <= 128
         && data.jobTitle is string && data.jobTitle.size() > 0 && data.jobTitle.size() <= 128
         && data.questionsGenerated is list && data.questionsGenerated.size() <= 50
@@ -124,17 +114,6 @@ service cloud.firestore {
           && isValidWorkOrder(incoming(), userId)
           && incoming().id == existing().id && incoming().userId == existing().userId && incoming().createdAt == existing().createdAt;
         allow delete: if isOwner(userId) && isValidId(userId) && isValidId(workOrderId);
-      }
-
-      // Tagged out modules subcollection
-      match /taggedOutModules/{tagId} {
-        allow get, list: if isOwner(userId) && isValidId(userId);
-        allow create: if isOwner(userId) && isValidId(userId) && isValidId(tagId)
-          && isValidTaggedOutModule(incoming(), userId);
-        allow update: if isOwner(userId) && isValidId(userId) && isValidId(tagId)
-          && isValidTaggedOutModule(incoming(), userId)
-          && incoming().id == existing().id && incoming().userId == existing().userId && incoming().createdAt == existing().createdAt;
-        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(tagId);
       }
 
       // Bench sessions subcollection
