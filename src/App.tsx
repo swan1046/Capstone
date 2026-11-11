@@ -2,55 +2,48 @@ import React, { useState } from 'react';
 import { Header } from './components/Header.tsx';
 import { SafetyBanner } from './components/SafetyBanner.tsx';
 import { DiagnosticView } from './components/DiagnosticView.tsx';
-import { TriageView } from './components/TriageView.tsx';
-import { AssetRegistryView } from './components/AssetRegistryView.tsx';
-import { PartsCatalogView } from './components/PartsCatalogView.tsx';
-import { WorkOrdersView } from './components/WorkOrdersView.tsx';
-import { ServiceGuideView } from './components/ServiceGuideView.tsx';
-import { ChatWorkbench } from './components/ChatWorkbench.tsx';
-import { ExecutivePrdView } from './components/ExecutivePrdView.tsx';
 import { HomeView } from './components/HomeView.tsx';
-import { runTriage } from './services/diagnosticEngine.ts';
-import { DiagnosticCaseInput, TriageReport, WorkOrder } from './types/index.ts';
+import { CalibrateVerifyView } from './components/CalibrateVerifyView.tsx';
+import { DeviceHistoryView } from './components/DeviceHistoryView.tsx';
+import { BenchHistoryView } from './components/BenchHistoryView.tsx';
+import { PartsCatalogView } from './components/PartsCatalogView.tsx';
+import { ServiceGuideDrawer } from './components/ServiceGuideDrawer.tsx';
+import { DiagnosticCaseInput, WorkOrder } from './types/index.ts';
+import { AuthProvider } from './contexts/AuthContext.tsx';
 
 export default function App() {
+  return (
+    <AuthProvider>
+      <MainApp />
+    </AuthProvider>
+  );
+}
+
+function MainApp() {
   const [activeTab, setActiveTab] = useState<string>('home');
   const [presetCase, setPresetCase] = useState<DiagnosticCaseInput | null>(null);
-  const [diagnoseAssetId, setDiagnoseAssetId] = useState<string | null>(null);
-  const [serviceManualTarget, setServiceManualTarget] = useState<{
-    sectionId?: string;
-    diagramId?: string;
-    page?: number;
-  } | null>(null);
+  const [diagnoseAssetId, setDiagnoseAssetId] = useState<string | null>('PM-1037');
 
-  // Default triage state if user clicks Triage Intake tab directly
-  const [triageData, setTriageData] = useState<TriageReport>(() =>
-    runTriage({
-      model: '8100',
-      firmware: '9.15.2-sim',
-      errorCode: 'NONE',
-      reportedProblem: 'Pump not working, pulled from room',
-      assetId: 'not provided',
-    })
-  );
+  // Service Guide Drawer State
+  const [isServiceGuideOpen, setIsServiceGuideOpen] = useState<boolean>(false);
+  const [serviceGuideSectionId, setServiceGuideSectionId] = useState<string>('limits');
 
-  const handleOpenServiceManual = (target: {
-    sectionId?: string;
-    diagramId?: string;
-    page?: number;
-  }) => {
-    setServiceManualTarget(target);
-    setActiveTab('guide');
+  const handleOpenServiceGuide = (target?: { sectionId?: string }) => {
+    if (target?.sectionId) {
+      setServiceGuideSectionId(target.sectionId);
+    }
+    setIsServiceGuideOpen(true);
   };
 
-  const handleSwitchToTriage = (data: TriageReport) => {
-    setTriageData(data);
-    setActiveTab('triage');
+  const handleSelectCasePreset = (preset: DiagnosticCaseInput) => {
+    setPresetCase(preset);
+    setDiagnoseAssetId(preset.assetId && preset.assetId !== 'not provided' ? preset.assetId : null);
+    setActiveTab('diagnostics');
   };
 
-  const handlePromoteToDiagnosis = (updatedCase: DiagnosticCaseInput) => {
-    setPresetCase(updatedCase);
-    setDiagnoseAssetId(updatedCase.assetId && updatedCase.assetId !== 'not provided' ? updatedCase.assetId : null);
+  const handleSwitchToTriageWithCase = (preset: DiagnosticCaseInput) => {
+    setPresetCase(preset);
+    setDiagnoseAssetId(preset.assetId && preset.assetId !== 'not provided' ? preset.assetId : null);
     setActiveTab('diagnostics');
   };
 
@@ -74,21 +67,10 @@ export default function App() {
     setActiveTab('diagnostics');
   };
 
-  const handleSelectCasePreset = (preset: DiagnosticCaseInput) => {
-    setPresetCase(preset);
-    setDiagnoseAssetId(preset.assetId && preset.assetId !== 'not provided' ? preset.assetId : null);
-    setActiveTab('diagnostics');
-  };
-
-  const handleSwitchToTriageWithCase = (preset: DiagnosticCaseInput) => {
-    setTriageData(runTriage(preset));
-    setActiveTab('triage');
-  };
-
   const handleNewCase = () => {
     setPresetCase({
       model: '8100',
-      firmware: '9.15.2-sim',
+      firmware: '9.14.0-sim',
       errorCode: 'NONE',
       reportedProblem: '',
       assetId: 'not provided',
@@ -100,15 +82,18 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans selection:bg-emerald-500/20">
-      {/* Universal BMET Top Bar */}
+      {/* Universal BMET Top Bar - Exactly 5 Navigation Tabs */}
       <Header
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         onNewCase={handleNewCase}
       />
 
-      {/* Persistent Clinical Safety Mandate Banner */}
-      <SafetyBanner />
+      {/* Amber Tag-out Protocol / Safety Mandate Banner */}
+      <SafetyBanner
+        currentAssetId={diagnoseAssetId}
+        isDiagnoseView={activeTab === 'diagnostics'}
+      />
 
       {/* Main Content Viewport */}
       <main className="flex-1">
@@ -117,70 +102,69 @@ export default function App() {
             onNavigateTab={setActiveTab}
             onSelectCasePreset={handleSelectCasePreset}
             onSwitchToTriageWithCase={handleSwitchToTriageWithCase}
+            onOpenServiceGuide={handleOpenServiceGuide}
           />
         )}
 
         {activeTab === 'diagnostics' && (
           <DiagnosticView
-            onSwitchToTriage={handleSwitchToTriage}
             presetCase={presetCase}
             onClearPreset={() => setPresetCase(null)}
-            onOpenServiceManual={handleOpenServiceManual}
+            onOpenServiceGuide={handleOpenServiceGuide}
             onAssetChange={(assetId) => setDiagnoseAssetId(assetId)}
+            onNavigateTab={setActiveTab}
           />
         )}
 
-        {activeTab === 'triage' && (
-          <TriageView
-            triageData={triageData}
-            onPromoteToDiagnosis={handlePromoteToDiagnosis}
+        {activeTab === 'calibrate' && (
+          <CalibrateVerifyView
+            onNavigateTab={setActiveTab}
+            onOpenServiceGuide={handleOpenServiceGuide}
+            initialAssetId={diagnoseAssetId || 'PM-1035'}
           />
         )}
 
-        {activeTab === 'assets' && (
-          <AssetRegistryView
-            onSelectAssetForDiagnosis={handleSelectAssetForDiagnosis}
+        {activeTab === 'bench-history' && (
+          <BenchHistoryView
+            onNavigateTab={setActiveTab}
+            onSelectCasePreset={handleSelectCasePreset}
           />
         )}
-
-        {activeTab === 'parts' && <PartsCatalogView />}
 
         {activeTab === 'history' && (
-          <WorkOrdersView
+          <DeviceHistoryView
+            onSelectAssetForDiagnosis={handleSelectAssetForDiagnosis}
             onLoadWorkOrderIntoDiagnosis={handleLoadWorkOrderIntoDiagnosis}
           />
         )}
 
-        {activeTab === 'guide' && (
-          <ServiceGuideView
-            initialTarget={serviceManualTarget}
-            onClearTarget={() => setServiceManualTarget(null)}
-          />
-        )}
-
-        {activeTab === 'chat' && (
-          <ChatWorkbench
-            onLoadCaseInEngine={handlePromoteToDiagnosis}
-            onOpenServiceManual={handleOpenServiceManual}
-            diagnoseAssetId={diagnoseAssetId}
-          />
-        )}
-
-        {activeTab === 'prd' && (
-          <ExecutivePrdView onNavigateTab={setActiveTab} />
-        )}
+        {activeTab === 'parts' && <PartsCatalogView />}
       </main>
 
-      {/* Minimal Anti-Slop Footer */}
-      <footer className="bg-slate-900 text-slate-400 border-t border-slate-800 text-xs py-4 px-4 sm:px-6 lg:px-8">
+      {/* Slide-over Service Guide Drawer */}
+      <ServiceGuideDrawer
+        isOpen={isServiceGuideOpen}
+        onClose={() => setIsServiceGuideOpen(false)}
+        initialSectionId={serviceGuideSectionId}
+      />
+
+      {/* Anti-Slop Footer matching Stitch 1 & 2 */}
+      <footer className="bg-slate-900 text-slate-400 border-t border-slate-800 text-xs py-3.5 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-slate-200">Fault Finder</span>
-            <span>·</span>
-            <span>Biomedical Equipment Diagnostic Assistant (Alaris Pump Module Model 8100)</span>
+            <span className="font-bold text-slate-200">Fault Finder</span>
+            <span>|</span>
+            <span className="text-slate-400">
+              Synthetic data. Not affiliated with or endorsed by BD.
+            </span>
           </div>
-          <div className="text-2xs text-slate-500 font-mono">
-            Ground truth: repair_history.csv · parts_catalog.csv · troubleshooting_guide.md
+
+          <div className="flex items-center gap-3 text-2xs text-slate-500 font-mono">
+            <span>Ground truth: repair_history.csv · service_manual_sim.json</span>
+            <span className="flex items-center gap-1 text-emerald-400 font-semibold">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              Fleet Live (160 Modules Active)
+            </span>
           </div>
         </div>
       </footer>

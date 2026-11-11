@@ -67,7 +67,9 @@ SAFETY RULES (never break these)
 - Always end with the required post-repair tests and the electrical safety test.
 - If a malfunction may have contributed to patient harm, follow facility adverse-event policy and preserve the module and set.
 - You are advisory only: you never calibrate, configure, or update firmware on a device.
-- You support, not replace, the technician's judgment and the OEM service manual.
+- Answer technical questions and specification limits directly using the synthetic service guide and PVT limits table below. When asked for the patient-side occlusion limit, answer "9.0 ± 1.5 psi (synthetic placeholder for the OEM TSM value)". Never say "Per OEM service manual".
+- If the inquiry is a general specification or guide question (e.g. asking for tolerances, limits, or general troubleshooting steps), answer directly from the synthetic guide without analyzing or mentioning the active module unless the user specifically asked about that module.
+- You support, not replace, the technician's judgment and facility biomedical engineering policy.
 
 STYLE
 Concise, technical, scannable. Technician vocabulary. No filler.`;
@@ -169,12 +171,20 @@ const CHAT_SYSTEM_INSTRUCTION = `${FAULT_FINDER_SYSTEM_INSTRUCTION}
 
 ${SYNTHETIC_SERVICE_GUIDE_AND_CATALOG}`;
 
-function formatEvidenceTable(assetId?: string, serialNumber?: string, workOrders?: any[], pvtRecords?: any[]) {
+function formatEvidenceTable(
+  assetId?: string,
+  serialNumber?: string,
+  firmware?: string,
+  errorCode?: string,
+  reportedProblem?: string,
+  workOrders?: any[],
+  pvtRecords?: any[]
+) {
   const hasWorkOrders = Array.isArray(workOrders) && workOrders.length > 0;
   const hasPvt = Array.isArray(pvtRecords) && pvtRecords.length > 0;
   const hasAssetId = !!assetId && assetId !== 'not provided' && assetId !== 'NONE' && assetId.trim() !== '';
 
-  if (!hasAssetId && !hasWorkOrders && !hasPvt) {
+  if (!hasAssetId && !hasWorkOrders && !hasPvt && (!reportedProblem || reportedProblem === 'not provided')) {
     return '';
   }
 
@@ -184,7 +194,7 @@ function formatEvidenceTable(assetId?: string, serialNumber?: string, workOrders
       : workOrders
           .map(
             (wo: any) =>
-              `- WO ${wo.work_order_id} (${wo.date_reported}): Subsystem=${wo.subsystem || 'N/A'} | Failed Component=${wo.failed_component} | Root Cause=${wo.root_cause} | Part=${wo.part_number || 'None'} (${wo.part_description || 'None'}) | FTF=${wo.first_time_fix} | Tech Findings: "${wo.tech_findings}"`
+              `- WO ${wo.work_order_id} (${wo.date_reported}): Error Code=${wo.error_code} | Failed Component=${wo.failed_component} | Root Cause=${wo.root_cause} | Part=${wo.part_number || 'None'} | FTF=${wo.first_time_fix} | Tech Findings: "${wo.tech_findings}"`
           )
           .join('\n');
 
@@ -194,20 +204,20 @@ function formatEvidenceTable(assetId?: string, serialNumber?: string, workOrders
       : pvtRecords
           .map(
             (p: any) =>
-              `- Session ${p['Test Date']} (WO: ${p['Work Order ID'] || 'N/A'}, Cal Date: ${p['Last Cal Date'] || 'N/A'}): ` +
-              `Overall=${p['Overall Result']} | ` +
-              `Max Pressure: ${p['Max Pressure (PSI)']} (${p['Max Pressure Result']}) | ` +
-              `Backoff: ${p['Backoff Pressure (PSI)']} (${p['Backoff Pressure Result']}) | ` +
-              `Delivery Rate: ${p['Delivery Rate Error (%)']}% (${p['Delivery Rate Result']}) | ` +
-              `AIL: ${p['Air-In-Line (uL)']} uL (${p['Air-In-Line Result']}) | ` +
-              `Door Sensor: Initial=${p['Door Sensor Initial']} (Cal=${p['Door Sensor Calibrated'] || 'NA'}, Final=${p['Door Sensor Final']}) | ` +
-              `Pressure Sensors: Initial=${p['Pressure Sensors Initial']} (Cal=${p['Pressure Sensors Calibrated'] || 'NA'}, Final=${p['Pressure Sensors Final']})`
+              `- Session ${p['Test Date']} (Reason: ${p['Reason']}, Tech: ${p['TechID']}): ` +
+              `Inspection=${p['Instrument Inspection']} | ` +
+              `Display=${p['Simultaneous Display']} | Alarm=${p['Alarm']} | Keypad=${p['Key pad']} | Door=${p['Door Ajar/Flo-Stop Sensors']} | ` +
+              `Rate: Init=${p['Initial Rate Accuracy Verification']} (${p['Initial Weight (grams) (also Volume)']} g), Calib=${p['Rate Calibration']}, Final=${p['Final Rate Accuracy Verification']} (${p['Final Rate Weight (grams) (also Volume)']} g) | ` +
+              `Pressure: Init=${p['Initial Patient-Side Occlusion Pressure Accuracy Verification']} (${p['Initial Pressure Reading at Occlusion (PSI)']} psi), Calib=${p['Pressure Calibration']}, Final=${p['Final Patient-Side Occlusion Pressure Accuracy Verification']} (${p['Final Pressure Reading at Occlusion (PSI)']} psi)`
           )
           .join('\n');
 
-  return `SELECTED MODULE EVIDENCE TABLE:
-Module Asset ID: ${assetId || 'not provided'}
-Serial Number: ${serialNumber || 'not provided'}
+  return `ACTIVE INTAKE CONTEXT & SELECTED MODULE EVIDENCE:
+- Module Asset ID: ${assetId || 'not provided'}
+- Serial Number: ${serialNumber || 'not provided'}
+- Firmware: ${firmware || 'not provided'}
+- Reported Event Code: ${errorCode || 'NONE'}
+- Reported Problem: ${reportedProblem || 'not provided'}
 
 WORK ORDERS (repair_history.csv):
 ${woText}
@@ -330,7 +340,17 @@ Re-rank the root causes (up to 4) using THIS MODULE'S HISTORY:
   // API endpoint for BMET Chat Workbench
   app.post('/api/chat', async (req, res) => {
     try {
-      const { message, history, assetId, serialNumber, assetWorkOrders, pvtRecords } = req.body;
+      const {
+        message,
+        history,
+        assetId,
+        serialNumber,
+        firmware,
+        errorCode,
+        reportedProblem,
+        assetWorkOrders,
+        pvtRecords,
+      } = req.body;
 
       if (!process.env.GEMINI_API_KEY) {
         return res.status(200).json({
@@ -339,7 +359,15 @@ Re-rank the root causes (up to 4) using THIS MODULE'S HISTORY:
         });
       }
 
-      const evidenceBlock = formatEvidenceTable(assetId, serialNumber, assetWorkOrders, pvtRecords);
+      const evidenceBlock = formatEvidenceTable(
+        assetId,
+        serialNumber,
+        firmware,
+        errorCode,
+        reportedProblem,
+        assetWorkOrders,
+        pvtRecords
+      );
       const promptText = evidenceBlock ? `${evidenceBlock}\n\nTECHNICIAN INQUIRY:\n${message}` : message;
 
       const response = await ai.models.generateContent({

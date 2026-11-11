@@ -32,18 +32,18 @@ interface Message {
   timestamp: string;
   content: string;
   parsedCase?: DiagnosticCaseInput;
-  oemManualTarget?: { sectionId?: string; diagramId?: string; page?: number };
+  serviceGuideTarget?: { sectionId?: string };
 }
 
 interface ChatWorkbenchProps {
   onLoadCaseInEngine: (caseInput: DiagnosticCaseInput) => void;
-  onOpenServiceManual?: (target: { sectionId?: string; diagramId?: string; page?: number }) => void;
+  onOpenServiceGuide?: (target: { sectionId?: string }) => void;
   diagnoseAssetId?: string | null;
 }
 
 export const ChatWorkbench: React.FC<ChatWorkbenchProps> = ({
   onLoadCaseInEngine,
-  onOpenServiceManual,
+  onOpenServiceGuide,
   diagnoseAssetId,
 }) => {
   const [selectedAssetId, setSelectedAssetId] = useState<string>(diagnoseAssetId || '');
@@ -62,7 +62,7 @@ export const ChatWorkbench: React.FC<ChatWorkbenchProps> = ({
       sender: 'assistant',
       timestamp: '15:46',
       content:
-        `Fault Finder ready. Grounded in Alaris Pump Module (Model 8100) synthetic datasets: 160 registered modules (PM-1001…PM-1160), 189 historical work orders, 11 catalog parts, 679 PVT test records, and OEM Service Manual (OEM-SM-ALX-REV-D).\n\nPaste an intake ticket or ask a question about diagnostic rankings, tolerances, parts, or calibration procedures.`,
+        `Fault Finder ready. Grounded in Alaris Pump Module (Model 8100) synthetic datasets: 160 registered modules (PM-1001…PM-1160), 189 historical work orders, 11 catalog parts, 679 PVT test records, and Service Guide (synthetic troubleshooting_guide.md).\n\nPaste an intake ticket or ask a question about diagnostic rankings, tolerances, parts, or calibration procedures.`,
     },
   ]);
   const [input, setInput] = useState<string>('');
@@ -151,7 +151,7 @@ export const ChatWorkbench: React.FC<ChatWorkbenchProps> = ({
               timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
               content: data.reply,
               parsedCase: localParsed.parsedCase,
-              oemManualTarget: localParsed.oemManualTarget,
+              serviceGuideTarget: localParsed.serviceGuideTarget,
             },
           ]);
           setLoading(false);
@@ -171,7 +171,7 @@ export const ChatWorkbench: React.FC<ChatWorkbenchProps> = ({
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         content: response.content,
         parsedCase: response.parsedCase,
-        oemManualTarget: response.oemManualTarget,
+        serviceGuideTarget: response.serviceGuideTarget,
       },
     ]);
     setLoading(false);
@@ -182,104 +182,74 @@ export const ChatWorkbench: React.FC<ChatWorkbenchProps> = ({
   ): {
     content: string;
     parsedCase?: DiagnosticCaseInput;
-    oemManualTarget?: { sectionId?: string; diagramId?: string; page?: number };
+    serviceGuideTarget?: { sectionId?: string };
   } => {
     const t = text.toLowerCase();
 
     // Check if user is asking about real manufacturers
     if (
       t.includes('baxter') ||
-      t.includes('alaris') ||
-      t.includes('bd') ||
       t.includes('braun') ||
       t.includes('icumedical') ||
       t.includes('plum') ||
-      t.includes('medfusion')
+      t.includes('medfusion') ||
+      t.includes('syr-x1') ||
+      t.includes('lvp-x1')
     ) {
       return {
-        content: `Notice: This prototype only covers the synthetic LVP-X1 and SYR-X1 dataset. Real-world medical device manufacturers and commercial model numbers are outside the scope of this system. Consult official manufacturer technical service documentation for non-prototype hardware.`,
+        content: `Notice: This prototype covers the synthetic Alaris Pump Module (Model 8100) dataset only. Real-world medical device manufacturers, syringe/other modules, and commercial serial numbers are outside the scope of this system.`,
       };
     }
 
-    // Check if user asks about OEM Technical Service Manual, diagrams, or torque specs
+    // Check if user asks about Service Guide, fault trees, or rules
     if (
       t.includes('manual') ||
-      t.includes('diagram') ||
-      t.includes('exploded') ||
-      t.includes('torque') ||
-      t.includes('figure 6') ||
-      t.includes('fastener') ||
-      t.includes('schematic')
+      t.includes('guide') ||
+      t.includes('fault tree') ||
+      t.includes('safety rule')
     ) {
-      if (t.includes('torque') || t.includes('fastener') || t.includes('in-lb')) {
-        return {
-          content: `OEM SERVICE MANUAL — FASTENER & TORQUE MATRIX (Appendix A, pp. 231–236):\n` +
-            `• Sensor Bracket Screws: Torx T8 to 4.2 in-lbs (0.47 N·m)\n` +
-            `• Door Latch & Hinges: Torx T10 to 4.5 in-lbs (0.51 N·m)\n` +
-            `• Mechanism Platen Fasteners: Torx T10 to 5.5 in-lbs (0.62 N·m) with Loctite 242\n` +
-            `• Chassis Assembly Screws: Torx T10 to 6.5 in-lbs (0.73 N·m)\n` +
-            `• Syringe Drive Anti-Backlash Nut: Torx T8 to 3.8 in-lbs (0.43 N·m)\n` +
-            `• Pole Clamp & Housing: Torx T15 to 8.0 in-lbs (0.90 N·m)\n\n` +
-            `Always use a calibrated torque driver (2–10 in-lbs range). Never overtighten into polycarbonate chassis boss threading.`,
-          oemManualTarget: { sectionId: 'app-a', page: 231 },
-        };
-      }
-
-      if (t.includes('diagram') || t.includes('exploded') || t.includes('callout') || t.includes('figure')) {
-        return {
-          content: `OEM TECHNICAL SERVICE MANUAL — ILLUSTRATED PARTS BREAKDOWN (Section 6, pp. 170–210):\n` +
-            `Available interactive technical diagrams:\n` +
-            `• Figure 6-1 (p. 174): LVP-X1 Pumping Chamber & Fluid Barrier Exploded View\n` +
-            `• Figure 6-2 (p. 182): SYR-X1 Drive Carriage & Lead Screw Assembly Exploded View\n` +
-            `• Figure 6-3 (p. 195): Chassis, Inter-Unit Interface (IUI) & Main Logic\n` +
-            `• Figure 6-4 (p. 204): Wireless RF Communications Module & Dual-Band Antenna\n\n` +
-            `Click below to launch the interactive diagram viewer with callout pins, stock levels, and disassembly links.`,
-          oemManualTarget: { diagramId: 'diagram-6-1', page: 174 },
-        };
-      }
-
       return {
-        content: `OEM TECHNICAL SERVICE MANUAL (OEM-SM-ALX-REV-D, Rev D, 236 pages):\n` +
-          `Synthetic BD Alaris Compatible Standard:\n` +
-          `• Section 1: General Device Architecture & Physical Interface (pp. 1–13)\n` +
-          `• Section 2: Clinical Safety Mandates & Ground Continuity Rules (pp. 14–26)\n` +
-          `• Section 3: Preventive Maintenance & Comprehensive PVT Protocol (pp. 27–48)\n` +
-          `• Section 4: Subsystem Fault Trees & Diagnostic Decision Matrix (pp. 49–121)\n` +
-          `• Section 5: Field Disassembly, Replacement & Fastener Torque (pp. 122–169)\n` +
-          `• Section 6: Illustrated Parts Breakdown (Interactive Exploded Diagrams, pp. 170–210)\n` +
-          `• Section 7: Calibration Procedures & Reference Equipment (pp. 211–222)\n` +
-          `• Section 8: Board Schematics & Inter-Unit Interface Pinouts (pp. 223–230)\n` +
-          `• Appendix A: Fastener Torque Specification Matrix (pp. 231–236)\n\n` +
-          `Click below to jump directly into the full interactive OEM service manual.`,
-        oemManualTarget: { sectionId: '1.1', page: 1 },
+        content: `SERVICE GUIDE (SYNTHETIC) — troubleshooting_guide.md:\n` +
+          `Synthetic technical stand-in for Alaris Pump Module (Model 8100):\n` +
+          `• Performance Verification (PVT) Limits Table\n` +
+          `• General Biomedical Safety Rules (Lockout, Set Integrity, Platen Inspection)\n` +
+          `• Fault Tree 4.1: Upstream Occlusion (EV-100)\n` +
+          `• Fault Tree 4.2: Downstream / Patient-Side Occlusion (EV-101)\n` +
+          `• Fault Tree 4.3: Free Flow Detected (EV-108)\n` +
+          `• Fault Tree 4.4: Air-in-Line Alarm (EV-112)\n` +
+          `• Fault Tree 4.5: Door Ajar / Flo-Stop Alarm (EV-131)\n` +
+          `• Fault Tree 4.6: Channel Communication Failure (EV-140)\n` +
+          `• Fault Tree 4.7: Pumping Mechanism Failure (EV-150)\n\n` +
+          `Click below to open the synthetic Service Guide drawer.`,
+        serviceGuideTarget: { sectionId: 'limits' },
       };
     }
 
     // Check if user asks about specs
-    if (t.includes('spec') || t.includes('tolerance') || t.includes('threshold')) {
+    if (t.includes('spec') || t.includes('tolerance') || t.includes('threshold') || t.includes('limit')) {
       if (t.includes('flow') || t.includes('rate') || t.includes('accuracy') || t.includes('weight')) {
         return {
           content: `SPECIFICATIONS — RATE ACCURACY (GRAVIMETRIC):\n` +
-            `• Model 8100: 10.0 g ± 5% Initial / Final Weight (OEM Manual §3.1, pp. 36–39)\n` +
-            `Testing is conducted gravimetrically using an analytical balance and degassed distilled water. Out of spec allows rate calibration (§7.2); visible mechanism wear requires pumping mechanism replacement (SYN-P-1040).`,
-          oemManualTarget: { sectionId: '3.1', page: 36 },
+            `• Model 8100: 10.0 g ± 5% Initial / Final Weight (troubleshooting_guide.md)\n` +
+            `Testing is conducted gravimetrically using an analytical balance and degassed distilled water. Out of spec allows rate calibration; visible mechanism wear requires pumping mechanism replacement (SYN-P-1040).`,
+          serviceGuideTarget: { sectionId: 'limits' },
         };
       }
       if (t.includes('occlusion') || t.includes('pressure')) {
         return {
           content: `SPECIFICATIONS — OCCLUSION & PRESSURE (MODEL 8100):\n` +
-            `• Patient-Side Occlusion Pressure: 9.0 ± 1.5 psi (OEM Manual §3.4, pp. 44–47)\n` +
-            `• Fluid-Side Occlusion: Alarm when fluid-side line is clamped (OEM Manual §3.5, pp. 48–51)\n` +
-            `Rule: Recalibrate (§7.1) if sensor is out of spec but adjustable. Replace if sensor drift recurs (SYN-P-1030 for patient-side, SYN-P-1031 for fluid-side).`,
-          oemManualTarget: { sectionId: '3.4', page: 44 },
+            `• Patient-Side Occlusion Pressure: 9.0 ± 1.5 psi (synthetic placeholder for the OEM TSM value)\n` +
+            `• Fluid-Side Occlusion: Alarm when fluid-side line is clamped (troubleshooting_guide.md)\n` +
+            `Rule: Recalibrate if sensor is out of spec but adjustable. Replace if sensor drift recurs (SYN-P-1030 for patient-side, SYN-P-1031 for fluid-side).`,
+          serviceGuideTarget: { sectionId: 'limits' },
         };
       }
       if (t.includes('air') || t.includes('ail')) {
         return {
           content: `SPECIFICATIONS — AIR-IN-LINE SENSOR:\n` +
-            `• Alarm when air bubble passes sensor; no alarm on a primed dedicated set (OEM Manual §3.3, pp. 42–43).\n` +
+            `• Alarm when air bubble passes sensor; no alarm on a primed dedicated set (troubleshooting_guide.md).\n` +
             `Inspect sensor channel and clean dried residue before replacing sensor assembly (SYN-P-1020).`,
-          oemManualTarget: { sectionId: '3.3', page: 42 },
+          serviceGuideTarget: { sectionId: 'limits' },
         };
       }
     }
@@ -333,7 +303,7 @@ export const ChatWorkbench: React.FC<ChatWorkbenchProps> = ({
           triage.clinicalQuestions.map((q: string, i: number) => `${i + 1}. ${q}`).join('\n') +
           `\n\nRe-run Fault Finder with the error code or specific symptom once intake is complete.`,
         parsedCase: caseInput,
-        oemManualTarget: { sectionId: '2.1', page: 14 },
+        serviceGuideTarget: { sectionId: 'rules' },
       };
     }
 
@@ -353,20 +323,11 @@ export const ChatWorkbench: React.FC<ChatWorkbenchProps> = ({
     });
     reply += `\n`;
 
-    // OEM Tech Manual Reference
-    if (diag.oemManual) {
-      reply += `OEM SERVICE MANUAL REFERENCE (${diag.oemManual.document_id}):\n`;
-      reply += `• Troubleshooting: ${diag.oemManual.primary_section.section_number} (${diag.oemManual.primary_section.page_range})\n`;
-      if (diag.oemManual.disassembly_procedure) {
-        reply += `• Disassembly: ${diag.oemManual.disassembly_procedure.section_number} (${diag.oemManual.disassembly_procedure.page_range}) | Torque: ${diag.oemManual.disassembly_procedure.torque_specs}\n`;
-      }
-      if (diag.oemManual.applicable_diagram) {
-        reply += `• Exploded Diagram: ${diag.oemManual.applicable_diagram.figure} (p. ${diag.oemManual.applicable_diagram.page}) — ${diag.oemManual.applicable_diagram.callout_label}\n`;
-      }
-      if (diag.oemManual.verification_protocol) {
-        reply += `• PVT Protocol: ${diag.oemManual.verification_protocol.section_number} (${diag.oemManual.verification_protocol.page_range})\n`;
-      }
-      reply += `\n`;
+    // Synthetic Service Guide Reference
+    if (diag.matchingFaultTree) {
+      reply += `SERVICE GUIDE (SYNTHETIC) REFERENCE (§${diag.matchingFaultTree.id}):\n`;
+      reply += `• Section: Fault Tree ${diag.matchingFaultTree.id} — ${diag.matchingFaultTree.title}\n`;
+      reply += `• Standard: troubleshooting_guide.md synthetic stand-in for OEM TSM\n\n`;
     }
 
     reply += `DIAGNOSTIC TEST SEQUENCE (Quickest/Cheapest to Invasive):\n`;
@@ -401,12 +362,9 @@ export const ChatWorkbench: React.FC<ChatWorkbenchProps> = ({
     return {
       content: reply,
       parsedCase: caseInput,
-      oemManualTarget: diag.oemManual
-        ? {
-            sectionId: diag.oemManual.primary_section.id,
-            page: diag.oemManual.primary_section.start_page,
-          }
-        : undefined,
+      serviceGuideTarget: diag.matchingFaultTree
+        ? { sectionId: diag.matchingFaultTree.id }
+        : { sectionId: 'limits' },
     };
   };
 
@@ -526,15 +484,15 @@ export const ChatWorkbench: React.FC<ChatWorkbenchProps> = ({
               >
                 {m.content}
 
-                {(m.parsedCase || m.oemManualTarget) && m.sender === 'assistant' && (
+                {(m.parsedCase || m.serviceGuideTarget) && m.sender === 'assistant' && (
                   <div className="mt-3 pt-2.5 border-t border-slate-800 flex flex-wrap items-center justify-end gap-2">
-                    {m.oemManualTarget && onOpenServiceManual && (
+                    {m.serviceGuideTarget && onOpenServiceGuide && (
                       <button
-                        onClick={() => onOpenServiceManual(m.oemManualTarget!)}
-                        className="px-2.5 py-1 text-2xs font-sans font-semibold bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 rounded transition-colors flex items-center gap-1.5 shadow-xs"
+                        onClick={() => onOpenServiceGuide(m.serviceGuideTarget!)}
+                        className="px-2.5 py-1 text-2xs font-sans font-semibold bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 rounded transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
                       >
                         <BookOpen className="w-3 h-3 text-emerald-400" />
-                        <span>Open in OEM Service Manual</span>
+                        <span>Open Service Guide (synthetic)</span>
                         <ExternalLink className="w-2.5 h-2.5 text-emerald-400" />
                       </button>
                     )}

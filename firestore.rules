@@ -1,0 +1,152 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.id is string && data.id == userId
+        && data.email is string && data.email.size() > 0 && data.email.size() <= 256
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 128))
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 1024))
+        && (!('techId' in data) || (data.techId is string && data.techId.size() <= 64))
+        && (!('facility' in data) || (data.facility is string && data.facility.size() <= 128))
+        && data.createdAt is string
+        && data.updatedAt is string;
+    }
+
+    function isValidDiagnosticCase(data, userId) {
+      return data.id is string && data.id.size() <= 128
+        && data.userId is string && data.userId == userId
+        && data.assetId is string && data.assetId.size() > 0 && data.assetId.size() <= 64
+        && (!('serialNumber' in data) || (data.serialNumber is string && data.serialNumber.size() <= 64))
+        && (!('firmware' in data) || (data.firmware is string && data.firmware.size() <= 64))
+        && (!('errorCode' in data) || (data.errorCode is string && data.errorCode.size() <= 32))
+        && (!('reportedProblem' in data) || (data.reportedProblem is string && data.reportedProblem.size() <= 2000))
+        && (!('technicianNotes' in data) || (data.technicianNotes is string && data.technicianNotes.size() <= 2000))
+        && (!('topCause' in data) || (data.topCause is string && data.topCause.size() <= 256))
+        && (!('isEscalation' in data) || (data.isEscalation is bool))
+        && (!('clearedTests' in data) || (data.clearedTests is list && data.clearedTests.size() <= 20))
+        && data.createdAt is string
+        && data.updatedAt is string;
+    }
+
+    function isValidWorkOrder(data, userId) {
+      return data.id is string && data.id.size() <= 128
+        && data.userId is string && data.userId == userId
+        && data.workOrderId is string && data.workOrderId.size() > 0 && data.workOrderId.size() <= 64
+        && data.assetId is string && data.assetId.size() > 0 && data.assetId.size() <= 64
+        && (!('errorCode' in data) || (data.errorCode is string && data.errorCode.size() <= 32))
+        && (!('failedComponent' in data) || (data.failedComponent is string && data.failedComponent.size() <= 256))
+        && (!('rootCause' in data) || (data.rootCause is string && data.rootCause.size() <= 256))
+        && (!('techFindings' in data) || (data.techFindings is string && data.techFindings.size() <= 2000))
+        && (!('status' in data) || (data.status is string && data.status.size() <= 32))
+        && (!('firstTimeFix' in data) || (data.firstTimeFix is string && data.firstTimeFix.size() <= 8))
+        && data.createdAt is string
+        && data.updatedAt is string;
+    }
+
+    function isValidTaggedOutModule(data, userId) {
+      return data.id is string && data.id.size() <= 128
+        && data.userId is string && data.userId == userId
+        && data.assetId is string && data.assetId.size() > 0 && data.assetId.size() <= 64
+        && (!('serialNumber' in data) || (data.serialNumber is string && data.serialNumber.size() <= 64))
+        && data.reason is string && data.reason.size() <= 512
+        && data.active is bool
+        && data.createdAt is string
+        && data.updatedAt is string;
+    }
+
+    function isValidBenchSession(data, userId) {
+      return data.id is string && data.id.size() <= 128
+        && data.userId is string && data.userId == userId
+        && data.date is string && data.date.size() <= 128
+        && data.jobTitle is string && data.jobTitle.size() > 0 && data.jobTitle.size() <= 128
+        && data.questionsGenerated is list && data.questionsGenerated.size() <= 50
+        && data.questionsSummary is string && data.questionsSummary.size() <= 1000
+        && (!('assetId' in data) || (data.assetId is string && data.assetId.size() <= 64))
+        && (!('errorCode' in data) || (data.errorCode is string && data.errorCode.size() <= 32))
+        && (!('reportedProblem' in data) || (data.reportedProblem is string && data.reportedProblem.size() <= 2000))
+        && (!('topCause' in data) || (data.topCause is string && data.topCause.size() <= 256))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000))
+        && data.createdAt is string
+        && data.updatedAt is string;
+    }
+
+    // User profile matching
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUserProfile(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(userId) && isValidUserProfile(incoming(), userId)
+        && incoming().id == existing().id && incoming().createdAt == existing().createdAt;
+      allow delete: if false;
+
+      // Diagnostic cases subcollection
+      match /diagnosticCases/{caseId} {
+        allow get, list: if isOwner(userId) && isValidId(userId);
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(caseId)
+          && isValidDiagnosticCase(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(userId) && isValidId(caseId)
+          && isValidDiagnosticCase(incoming(), userId)
+          && incoming().id == existing().id && incoming().userId == existing().userId && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(caseId);
+      }
+
+      // Work orders subcollection
+      match /workOrders/{workOrderId} {
+        allow get, list: if isOwner(userId) && isValidId(userId);
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(workOrderId)
+          && isValidWorkOrder(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(userId) && isValidId(workOrderId)
+          && isValidWorkOrder(incoming(), userId)
+          && incoming().id == existing().id && incoming().userId == existing().userId && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(workOrderId);
+      }
+
+      // Tagged out modules subcollection
+      match /taggedOutModules/{tagId} {
+        allow get, list: if isOwner(userId) && isValidId(userId);
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(tagId)
+          && isValidTaggedOutModule(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(userId) && isValidId(tagId)
+          && isValidTaggedOutModule(incoming(), userId)
+          && incoming().id == existing().id && incoming().userId == existing().userId && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(tagId);
+      }
+
+      // Bench sessions subcollection
+      match /benchSessions/{sessionId} {
+        allow get, list: if isOwner(userId) && isValidId(userId);
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(sessionId)
+          && isValidBenchSession(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(userId) && isValidId(sessionId)
+          && isValidBenchSession(incoming(), userId)
+          && incoming().id == existing().id && incoming().userId == existing().userId && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(sessionId);
+      }
+    }
+  }
+}
