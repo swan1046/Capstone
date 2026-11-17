@@ -76,6 +76,9 @@ interface ChatMessage {
   sender: 'user' | 'assistant';
   timestamp: string;
   content: string;
+  // True for "Consult unavailable" notices. These are shown to the technician
+  // but never sent back to Gemini as conversation history.
+  isError?: boolean;
 }
 
 export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
@@ -117,6 +120,17 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
   const [chatInput, setChatInput] = useState<string>('');
   const [isChatLoading, setIsChatLoading] = useState<boolean>(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
+  // Increments whenever the module changes, so a late reply about the previous
+  // module is discarded instead of appearing in the new module's conversation.
+  const chatSessionRef = useRef(0);
+
+  // Each module gets its own Consult conversation. Without this, the previous
+  // module's questions and answers were sent to Gemini as history for the new one.
+  useEffect(() => {
+    chatSessionRef.current += 1;
+    setChatMessages([]);
+    setIsChatLoading(false);
+  }, [assetId]);
 
   // User Authentication & Firestore Database Persistence
   const { user, userProfile, signIn } = useAuth();
@@ -318,6 +332,21 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
     if (!customPrompt) setChatInput('');
     setIsChatLoading(true);
 
+    const sessionId = chatSessionRef.current;
+    const addAssistantMessage = (content: string, isError = false) => {
+      setChatMessages((prev) => [
+        ...prev,
+        {
+          id: (Date.now() + 1).toString(),
+          sender: 'assistant',
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          content,
+          isError,
+        },
+      ]);
+      setIsChatLoading(false);
+    };
+
     const isAssetValid = assetId && assetId !== 'not provided' && assetId.trim() !== '';
     const activeFw = isAssetValid && currentAsset ? currentAsset.firmware_version : 'not provided';
     const targetWOs = isAssetValid ? repairs.filter((r) => r.asset_id === assetId) : [];
@@ -326,7 +355,10 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
       : [];
 
     try {
-      const historyPayload = chatMessages.slice(-6).map((m) => ({
+      const historyPayload = chatMessages
+        .filter((m) => !m.isError)
+        .slice(-6)
+        .map((m) => ({
         role: m.sender === 'user' ? 'user' : 'model',
         text: m.content,
       }));
@@ -347,41 +379,27 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
         }),
       });
 
-      if (res.ok) {
-        const data = await res.json();
-        if (data.reply) {
-          setChatMessages((prev) => [
-            ...prev,
-            {
-              id: (Date.now() + 1).toString(),
-              sender: 'assistant',
-              timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-              content: data.reply,
-            },
-          ]);
-          setIsChatLoading(false);
-          return;
-        }
+      if (sessionId !== chatSessionRef.current) return; // module changed while waiting
+
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && typeof data.reply === 'string' && data.reply.trim()) {
+        addAssistantMessage(data.reply);
+        return;
       }
+      addAssistantMessage(
+        `BMET Consult is unavailable${data.error ? `: ${data.error}` : ` (server returned ${res.status})`}. ` +
+          'No AI answer was generated. The ranked causes and repair protocol on this page are unaffected; ' +
+          'use the Service Guide for limits and procedures.',
+        true
+      );
     } catch {
-      // Fall through to local rule-based response
+      if (sessionId !== chatSessionRef.current) return;
+      addAssistantMessage(
+        'BMET Consult could not reach the server, so no AI answer was generated. ' +
+          'The ranked causes and repair protocol on this page are unaffected; use the Service Guide for limits and procedures.',
+        true
+      );
     }
-
-    let fallback = `The patient-side occlusion verification limit is 9.0 ± 1.5 psi (allowable range 7.5 – 10.5 psi). For module ${assetId}, check IV set and verify baseline zero-offset before teardown.`;
-    if (textToSend.toLowerCase().includes('escalat') || textToSend.toLowerCase().includes('3.1')) {
-      fallback = `Rule §3.1 requires supervisor sign-off when a module records 3 or more repairs within the same subsystem over a 12-month span. Standard parts replacement is suspended pending depot review.`;
-    }
-
-    setChatMessages((prev) => [
-      ...prev,
-      {
-        id: (Date.now() + 1).toString(),
-        sender: 'assistant',
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        content: fallback,
-      },
-    ]);
-    setIsChatLoading(false);
   };
 
   const clearedComplianceCount = Object.values(complianceChecks).filter(Boolean).length;
@@ -1157,7 +1175,7 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
                   className={`space-y-1 ${msg.sender === 'user' ? 'text-right' : 'text-left'}`}
                 >
                   <div className="flex items-center gap-1.5 text-3xs font-mono text-slate-500">
-                    <span>{msg.sender === 'user' ? 'Technician' : 'Consult Engine'}</span>
+                    <span>{msg.sender === 'user' ? 'Technician' : msg.isError ? 'Consult unavailable' : 'Consult Engine'}</span>
                     <span>{msg.timestamp}</span>
                   </div>
 
@@ -1165,6 +1183,8 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
                     className={`p-3 rounded-lg text-2xs leading-relaxed inline-block max-w-[95%] text-left ${
                       msg.sender === 'user'
                         ? 'whitespace-pre-line bg-purple-950/60 border border-purple-700 text-purple-100'
+                        : msg.isError
+                        ? 'bg-amber-950/60 border border-amber-600 text-amber-100'
                         : 'bg-slate-900 border border-slate-800 text-slate-200'
                     }`}
                   >

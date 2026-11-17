@@ -1,6 +1,6 @@
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
-import { GoogleGenAI, Type } from '@google/genai';
+import { GoogleGenAI } from '@google/genai';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -11,7 +11,29 @@ async function startServer() {
   const app = express();
   const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 
-  app.use(express.json());
+  // Cap request size. The largest legitimate payload (one module's work orders
+  // and PVT sessions plus a short conversation) is well under this.
+  app.use(express.json({ limit: '256kb' }));
+
+  // Simple per-client rate limit for the Gemini-backed API. Every accepted
+  // request spends quota on the server's Gemini key, and the endpoint has no
+  // login, so without this anyone with the URL could run up the bill.
+  const RATE_WINDOW_MS = 60_000;
+  const RATE_MAX_REQUESTS = 20;
+  const requestLog = new Map<string, number[]>();
+  app.use('/api/', (req, res, next) => {
+    const key = req.ip || 'unknown';
+    const now = Date.now();
+    const recent = (requestLog.get(key) || []).filter((t) => now - t < RATE_WINDOW_MS);
+    if (recent.length >= RATE_MAX_REQUESTS) {
+      res.setHeader('Retry-After', String(Math.ceil(RATE_WINDOW_MS / 1000)));
+      return res.status(429).json({ error: 'Too many Consult requests. Wait a minute and try again.' });
+    }
+    recent.push(now);
+    requestLog.set(key, recent);
+    if (requestLog.size > 5000) requestLog.clear(); // keep memory bounded
+    next();
+  });
 
   const ai = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY,
@@ -227,118 +249,31 @@ PVT TEST SESSIONS (pvt_test_records.csv):
 ${pvtText}`;
 }
 
-  // API endpoint for Gemini Escalation Re-ranking
-  app.post('/api/rerank-escalation', async (req, res) => {
-    try {
-      const {
-        assetId,
-        model,
-        firmware,
-        errorCode,
-        reportedProblem,
-        subsystem,
-        count12m,
-        lifetimeCount,
-        assetWorkOrders,
-        pvtRecords,
-        fleetRankings,
-      } = req.body;
-
-      if (!process.env.GEMINI_API_KEY) {
-        return res.status(200).json({
-          source: 'local_engine',
-          rankings: null,
-          message: 'No GEMINI_API_KEY provided; using local diagnostic engine.',
-        });
+  // Rejects malformed or oversized chat requests before any Gemini call is made.
+  function validateChatRequest(body: any): string | null {
+    if (!body || typeof body !== 'object') return 'request body must be JSON';
+    const { message, history, assetWorkOrders, pvtRecords } = body;
+    if (typeof message !== 'string' || !message.trim()) return 'message must be non-empty text';
+    if (message.length > 2000) return 'message is too long (2,000 characters max)';
+    if (history !== undefined) {
+      if (!Array.isArray(history)) return 'history must be a list';
+      if (history.length > 12) return 'history is too long (12 turns max)';
+      for (const h of history) {
+        if (!h || (h.role !== 'user' && h.role !== 'model') || typeof h.text !== 'string' || h.text.length > 8000) {
+          return 'history entries must have role user/model and text under 8,000 characters';
+        }
       }
-
-      const evidenceBlock = formatEvidenceTable(assetId, assetId, assetWorkOrders, pvtRecords);
-
-      const prompt = `${CHAT_SYSTEM_INSTRUCTION}
-
-CASE INPUT FOR ESCALATION RE-RANKING:
-- Device Model: ${model || '8100'}
-- Firmware: ${firmware || 'not provided'}
-- Asset ID: ${assetId || 'not provided'}
-- Error / Event Code: ${errorCode || 'NONE'}
-- Reported Problem: ${reportedProblem || 'not provided'}
-- Escalated Subsystem: ${subsystem || 'Pressure / Occlusion'}
-- Subsystem Repairs in Last 12 Months: ${count12m ?? '3+'}
-- Lifetime Repairs: ${lifetimeCount ?? 'N/A'}
-
-${evidenceBlock}
-
-FLEET BASELINE RANKINGS:
-${(fleetRankings || [])
-  .map((r: any) => `#${r.rank}: ${r.root_cause} (${r.likelihood_percent}%)`)
-  .join('\n')}
-
-ESCALATION RE-RANKING TASK:
-Because this module has 3+ repairs on the ${subsystem || 'Pressure / Occlusion'} subsystem in the last 12 months, the routine fleet ranking is overridden.
-Re-rank the root causes (up to 4) using THIS MODULE'S HISTORY:
-1. Parts replaced recently (in the last 12 months) are less likely to be the root cause; demote them and explicitly note the replacement date/WO.
-2. Repeated failures on the same subsystem or related components point to a common root cause (e.g., fluid ingress, frame deflection, door/bezel latch wear, sensor calibration drift).
-3. Check PVT test records: if calibration was performed and failed again soon after, calibration did not hold -> recommend replacement, not recalibration.
-4. EVIDENCE LANGUAGE MANDATE: In adjustment_rationale, ONLY state that a work order "confirms" a fault if its tech_findings text explicitly uses the word "confirm" or "confirmed". Otherwise, you MUST use the phrase "consistent with" (e.g. "WO-26019 finding is consistent with pressure sensor drift").
-5. Return ONLY a valid JSON array of up to 4 objects with this schema:
-[
-  {
-    "rank": 1,
-    "root_cause": "string",
-    "failed_component": "string",
-    "likelihood_percent": number,
-    "adjusted": true,
-    "adjustment_rationale": "string citing asset history, demotions, or shared root cause"
-  }
-]`;
-
-      const response = await ai.models.generateContent({
-        model: 'gemini-3.8-flash',
-        contents: prompt,
-        config: {
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: Type.ARRAY,
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                rank: { type: Type.INTEGER },
-                root_cause: { type: Type.STRING },
-                failed_component: { type: Type.STRING },
-                likelihood_percent: { type: Type.INTEGER },
-                adjusted: { type: Type.BOOLEAN },
-                adjustment_rationale: { type: Type.STRING },
-              },
-              required: [
-                'rank',
-                'root_cause',
-                'failed_component',
-                'likelihood_percent',
-                'adjusted',
-                'adjustment_rationale',
-              ],
-            },
-          },
-        },
-      });
-
-      const text = response.text || '[]';
-      const rankings = JSON.parse(text);
-      return res.json({
-        source: 'gemini',
-        rankings,
-      });
-    } catch (err: any) {
-      console.error('Error in /api/rerank-escalation:', err);
-      return res.status(200).json({
-        source: 'error_fallback',
-        error: err.message,
-        rankings: null,
-      });
     }
-  });
+    for (const [name, list] of [['assetWorkOrders', assetWorkOrders], ['pvtRecords', pvtRecords]] as const) {
+      if (list !== undefined && (!Array.isArray(list) || list.length > 200)) return `${name} must be a list of 200 items or fewer`;
+    }
+    for (const field of ['assetId', 'serialNumber', 'firmware', 'errorCode', 'reportedProblem']) {
+      const v = body[field];
+      if (v !== undefined && (typeof v !== 'string' || v.length > 1000)) return `${field} must be text under 1,000 characters`;
+    }
+    return null;
+  }
 
-  // API endpoint for BMET Chat Workbench
   app.post('/api/chat', async (req, res) => {
     try {
       const {
@@ -353,11 +288,13 @@ Re-rank the root causes (up to 4) using THIS MODULE'S HISTORY:
         pvtRecords,
       } = req.body;
 
+      const validationError = validateChatRequest(req.body);
+      if (validationError) {
+        return res.status(400).json({ error: validationError });
+      }
+
       if (!process.env.GEMINI_API_KEY) {
-        return res.status(200).json({
-          reply:
-            'Notice: GEMINI_API_KEY is not configured on the server. Operating via synthetic BMET knowledge rules.',
-        });
+        return res.status(503).json({ error: 'the Gemini API key is not configured on the server' });
       }
 
       const evidenceBlock = formatEvidenceTable(
@@ -396,8 +333,9 @@ Re-rank the root causes (up to 4) using THIS MODULE'S HISTORY:
         reply: response.text,
       });
     } catch (err: any) {
+      // Log details on the server only; internal error text is not sent to the browser.
       console.error('Error in /api/chat:', err);
-      return res.status(500).json({ error: err.message });
+      return res.status(502).json({ error: 'the AI service did not return an answer' });
     }
   });
 
