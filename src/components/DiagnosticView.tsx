@@ -32,6 +32,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext.tsx';
+import ConsultMarkdown from './ConsultMarkdown.tsx';
 import {
   saveDiagnosticCaseWithSession,
   subscribeDiagnosticCases,
@@ -1161,13 +1162,13 @@ export const DiagnosticView: React.FC<DiagnosticViewProps> = ({
                   </div>
 
                   <div
-                    className={`p-3 rounded-lg text-2xs leading-relaxed inline-block max-w-[95%] whitespace-pre-line text-left ${
+                    className={`p-3 rounded-lg text-2xs leading-relaxed inline-block max-w-[95%] text-left ${
                       msg.sender === 'user'
-                        ? 'bg-purple-950/60 border border-purple-700 text-purple-100'
+                        ? 'whitespace-pre-line bg-purple-950/60 border border-purple-700 text-purple-100'
                         : 'bg-slate-900 border border-slate-800 text-slate-200'
                     }`}
                   >
-                    {msg.content}
+                    {msg.sender === 'user' ? msg.content : <ConsultMarkdown text={msg.content} />}
                   </div>
                 </div>
               ))
