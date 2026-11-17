@@ -34,7 +34,7 @@ export function GuideScreen() {
           {FAULT_TREES.map((t) => (
             <details key={t.id} className="group bg-white rounded-2xl border border-slate-200/80">
               <summary className="list-none flex items-center gap-3 px-4 min-h-16 py-3 cursor-pointer">
-                <Chip tone="blue">§{t.id}</Chip>
+                <Chip tone="blue">Section {t.id}</Chip>
                 <span className="flex-1 text-[15px] font-semibold text-slate-900">{t.title}</span>
                 <ChevronRight className="w-5 h-5 text-slate-400 group-open:rotate-90 transition-transform shrink-0" />
               </summary>

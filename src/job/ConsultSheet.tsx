@@ -6,6 +6,7 @@ import { repairs } from '../services/diagnosticEngine.ts';
 import pvtRecordsData from '../data/pvtRecords.json';
 import { PvtRecord } from '../types/index.ts';
 import { ConnectedPump } from '../services/usbDevice.ts';
+import { apiUrl, isNativeApp } from '../lib/platform.ts';
 
 const pvtRecords = pvtRecordsData as unknown as PvtRecord[];
 
@@ -16,7 +17,7 @@ interface Message {
   isError?: boolean; // shown, but never sent back to Gemini as history
 }
 
-const SUGGESTIONS = ['What is the patient-side occlusion limit?', 'When does Rule §3.1 escalation apply?', 'Summarize this pump’s repair history'];
+const SUGGESTIONS = ['What is the patient-side occlusion limit?', 'When does Rule 3.1 escalation apply?', 'Summarize this pump’s repair history'];
 
 export function ConsultSheet({
   open,
@@ -61,7 +62,7 @@ export function ConsultSheet({
     setLoading(true);
     const failNote = 'No AI answer was generated. The diagnosis and checks in this job are unaffected; use the Guide tab for limits and procedures.';
     try {
-      const res = await fetch('/api/chat', {
+      const res = await fetch(apiUrl('/api/chat'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -82,7 +83,7 @@ export function ConsultSheet({
       else add({ sender: 'assistant', isError: true, content: `Consult is unavailable${data.error ? `: ${data.error}` : ''}. ${failNote}` });
     } catch {
       if (mySession !== session.current) return;
-      add({ sender: 'assistant', isError: true, content: `Consult could not reach the server. ${failNote}` });
+      add({ sender: 'assistant', isError: true, content: `Consult could not reach the server.${isNativeApp ? ' Check that the Fault Finder server is running on your Mac and that this iPhone is on the same Wi-Fi.' : ''} ${failNote}` });
     } finally {
       if (mySession === session.current) setLoading(false);
     }

@@ -18,6 +18,9 @@ import {
 } from 'lucide-react';
 import { Banner, Button, Card, Chip, Field, Row, SectionTitle, Sheet, Toggle2, UsbIllustration, inputClass } from '../ui/kit.tsx';
 import { Job, Outcome, PVT_CHECKS, StepId, isEscalated, isTriage, pvtStatus } from './jobModel.ts';
+import { isNativeApp } from '../lib/platform.ts';
+
+export const NATIVE_SIGN_IN_NOTE = 'Saving to History needs Google sign-in, which is not set up in the iPhone app yet. Use the web version to save jobs.';
 import { errorCodes, getPartByNumber, runDiagnosis } from '../services/diagnosticEngine.ts';
 import { findPump, pumpFromManualEntry, readPumpOverUsb, searchPumps } from '../services/usbDevice.ts';
 import { getFleetSummary } from '../services/fleetInsights.ts';
@@ -131,7 +134,7 @@ export function ConnectStep({ job, update, go }: StepProps) {
         <p className="text-[14px] text-slate-600 max-w-sm">
           Fault Finder reads the asset ID, firmware and recent fault events from the module, so nothing has to be typed.
         </p>
-        <Chip tone="slate">Prototype: the USB-C link is simulated with synthetic pumps</Chip>
+        <span className="inline-block rounded-lg bg-slate-100 px-2.5 py-1 text-[12px] font-semibold text-slate-700">Prototype: the USB-C link is simulated with synthetic pumps</span>
       </Card>
 
       <SectionTitle>No cable?</SectionTitle>
@@ -198,7 +201,7 @@ export function IntakeStep({ job, update, go }: StepProps) {
     >
       {job.unidentified && (
         <Banner tone="amber" icon={AlertTriangle} title="No asset ID">
-          Repair history can’t be checked, so a Rule §3.1 repeat-repair escalation can’t be detected. Identify the pump if at all possible.
+          Repair history can’t be checked, so a Rule 3.1 repeat-repair escalation can’t be detected. Identify the pump if at all possible.
         </Banner>
       )}
       <Card className="p-4 space-y-5">
@@ -266,7 +269,7 @@ function EscalationResult({ r, update, go }: { r: DiagnosticReport } & Pick<Step
       lead="Routine repair is suspended for this module."
       footer={<Button variant="danger" full onClick={() => { update({ outcome: 'escalated' }); go('close'); }}>Tag out and escalate <ChevronRight className="w-5 h-5" /></Button>}
     >
-      <Banner tone="red" icon={AlertOctagon} title={`Rule §3.1 · ${e.repair_count_12m} ${e.subsystem} repairs in 12 months`}>
+      <Banner tone="red" icon={AlertOctagon} title={`Rule 3.1 · ${e.repair_count_12m} ${e.subsystem} repairs in 12 months`}>
         Repeated repairs on the same subsystem point to a shared root cause. Do not recalibrate or replace parts. A supervisor must sign off.
       </Banner>
       <SectionTitle>Repairs counted</SectionTitle>
@@ -310,7 +313,7 @@ export function DiagnoseStep({ job, update, go }: StepProps) {
           <div className="h-2 rounded-full bg-slate-100 overflow-hidden"><div className="h-full bg-emerald-500 rounded-full" style={{ width: `${top.likelihood_percent}%` }} /></div>
           <div className="flex flex-wrap gap-2">
             <Chip>{top.count} matching work orders</Chip>
-            {d.matchingFaultTree && <Chip tone="blue"><BookOpen className="w-3.5 h-3.5" /> Guide §{d.matchingFaultTree.id} (synthetic)</Chip>}
+            {d.matchingFaultTree && <Chip tone="blue"><BookOpen className="w-3.5 h-3.5" /> Guide section {d.matchingFaultTree.id}</Chip>}
           </div>
           {top.adjustment_rationale && <p className="text-[14px] text-slate-600">{top.adjustment_rationale}</p>}
         </Card>
@@ -514,7 +517,7 @@ export function VerifyStep({ job, update, go }: StepProps) {
 const OUTCOME_COPY: Record<Outcome, { title: string; body: string; tone: 'green' | 'red' }> = {
   returned: { title: 'Returned to service', body: 'Repair verified. Remove the tag-out and return the pump to rotation.', tone: 'green' },
   tagged_out: { title: 'Kept tagged out', body: 'The fault is not resolved. The pump must not return to patient use.', tone: 'red' },
-  escalated: { title: 'Escalated under Rule §3.1', body: 'Tag the pump out and hand it to the Clinical Engineering Supervisor for sign-off.', tone: 'red' },
+  escalated: { title: 'Escalated under Rule 3.1', body: 'Tag the pump out and hand it to the Clinical Engineering Supervisor for sign-off.', tone: 'red' },
 };
 
 export function CloseStep({ job, update, onFinish }: StepProps & { onFinish: () => void }) {
@@ -586,6 +589,8 @@ export function CloseStep({ job, update, onFinish }: StepProps & { onFinish: () 
       <Card className="p-4 space-y-3">
         {job.savedAt ? (
           <p className="flex items-center gap-2 text-[15px] font-semibold text-emerald-700"><CheckCircle2 className="w-5 h-5" /> Saved to your History</p>
+        ) : !user && isNativeApp ? (
+          <p className="text-[15px] text-slate-600">{NATIVE_SIGN_IN_NOTE}</p>
         ) : (
           <>
             <p className="text-[15px] text-slate-700">{user ? 'Save this job to your History so it follows you across devices.' : 'Sign in to save this job to your History.'}</p>

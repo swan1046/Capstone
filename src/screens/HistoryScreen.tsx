@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { ChevronRight, LogOut, Trash2 } from 'lucide-react';
 import { Button, Card, Chip, SectionTitle } from '../ui/kit.tsx';
 import { useAuth } from '../contexts/AuthContext.tsx';
+import { isNativeApp } from '../lib/platform.ts';
+import { NATIVE_SIGN_IN_NOTE } from '../job/steps.tsx';
 import { SavedBenchSession, deleteBenchSession, deleteDiagnosticCase, subscribeBenchSessions } from '../services/userDataService.ts';
 
 function outcomeChip(summary: string) {
@@ -30,8 +32,14 @@ export function HistoryScreen() {
     return (
       <Card className="p-6 text-center max-w-md mx-auto">
         <h2 className="text-[20px] font-bold">Your bench jobs</h2>
-        <p className="text-[15px] text-slate-600 mt-1 mb-4">Sign in to save jobs and see them on any iPhone or iPad.</p>
-        <Button full onClick={() => signIn().catch(() => undefined)}>Sign in with Google</Button>
+        {isNativeApp ? (
+          <p className="text-[15px] text-slate-600 mt-1">{NATIVE_SIGN_IN_NOTE}</p>
+        ) : (
+          <>
+            <p className="text-[15px] text-slate-600 mt-1 mb-4">Sign in to save jobs and see them on any iPhone or iPad.</p>
+            <Button full onClick={() => signIn().catch(() => undefined)}>Sign in with Google</Button>
+          </>
+        )}
       </Card>
     );
   }

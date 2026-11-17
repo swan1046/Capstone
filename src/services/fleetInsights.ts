@@ -8,7 +8,7 @@ export interface AttentionItem {
   assetId: string;
   facility: string;
   firmware: string;
-  escalation: boolean; // Rule §3.1: 3+ Pressure / Occlusion repairs in 12 months
+  escalation: boolean; // Rule 3.1: 3+ Pressure / Occlusion repairs in 12 months
   calibrationTrap: boolean; // a repair that did not hold (first_time_fix = N)
   repairs12m: number;
   latestWO: WorkOrder;

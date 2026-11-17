@@ -57,7 +57,7 @@ export const GENERAL_SAFETY_RULES: string[] = [
   'Never bypass or disable an alarm to complete a test.',
   'Cheapest, fastest checks first: inspect, clean, reproduce with a new dedicated set, then calibrate, then replace.',
   'After any repair, run the post-repair tests listed for that fault, then the full PVT and electrical safety.',
-  'Rule §3.1 (Recurring Subsystem): Check module history. 3 or more repairs on the same subsystem in 12 months → escalate for root-cause review or replacement. Door, bezel, and latch repairs count toward the Pressure / Occlusion subsystem.',
+  'Rule 3.1 (Recurring Subsystem): Check module history. 3 or more repairs on the same subsystem in 12 months → escalate for root-cause review or replacement. Door, bezel, and latch repairs count toward the Pressure / Occlusion subsystem.',
   'Escalate for repeated failure after part replacement, suspected internal fluid ingress, or any malfunction that may have contributed to patient harm (follow facility adverse-event policy; preserve the module and set).',
 ];
 

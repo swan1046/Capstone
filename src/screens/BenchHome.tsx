@@ -44,7 +44,7 @@ export function BenchHome({ activeJob, onStart, onResume }: { activeJob: Job | n
             subtitle={`${q.facility} · last visit ${q.latestWO.date_reported}${q.latestWO.error_code === 'NONE' ? ', no code' : ` (${q.latestWO.error_code})`}`}
             right={
               <span className="flex items-center gap-2">
-                {q.escalation ? <Chip tone="red"><AlertOctagon className="w-3.5 h-3.5" /> Rule §3.1</Chip> : <Chip tone="amber">Repeat repair</Chip>}
+                {q.escalation ? <Chip tone="red"><AlertOctagon className="w-3.5 h-3.5" /> Rule 3.1</Chip> : <Chip tone="amber">Repeat repair</Chip>}
                 <ChevronRight className="w-5 h-5 text-slate-400" />
               </span>
             }

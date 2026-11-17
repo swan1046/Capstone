@@ -12,7 +12,7 @@ export function FleetScreen({ onStart }: { onStart: (assetId: string) => void })
 
   const tiles = [
     { label: 'Need attention', value: f.attention.length, note: `of ${f.total} pumps`, tone: 'text-slate-900' },
-    { label: 'Rule §3.1 escalations', value: f.escalations, note: '3+ repairs in 12 months', tone: 'text-red-600' },
+    { label: 'Rule 3.1 escalations', value: f.escalations, note: '3+ repairs in 12 months', tone: 'text-red-600' },
     { label: 'Repairs that didn’t hold', value: f.calibrationTraps, note: 'repeat repair needed', tone: 'text-amber-600' },
     { label: 'Annual PM due', value: f.pmDue, note: 'no PM in 11+ months', tone: 'text-slate-900' },
   ];
