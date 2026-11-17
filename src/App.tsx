@@ -1,173 +1,121 @@
-import React, { useState } from 'react';
-import { Header } from './components/Header.tsx';
-import { SafetyBanner } from './components/SafetyBanner.tsx';
-import { DiagnosticView } from './components/DiagnosticView.tsx';
-import { HomeView } from './components/HomeView.tsx';
-import { CalibrateVerifyView } from './components/CalibrateVerifyView.tsx';
-import { DeviceHistoryView } from './components/DeviceHistoryView.tsx';
-import { BenchHistoryView } from './components/BenchHistoryView.tsx';
-import { PartsCatalogView } from './components/PartsCatalogView.tsx';
-import { ServiceGuideDrawer } from './components/ServiceGuideDrawer.tsx';
-import { DiagnosticCaseInput, WorkOrder } from './types/index.ts';
+import React, { useEffect, useState } from 'react';
+import { BookOpen, ClipboardList, History, LayoutGrid } from 'lucide-react';
 import { AuthProvider } from './contexts/AuthContext.tsx';
+import { Job, loadJob, newJob, storeJob } from './job/jobModel.ts';
+import { JobFlow } from './job/JobFlow.tsx';
+import { BenchHome } from './screens/BenchHome.tsx';
+import { FleetScreen } from './screens/FleetScreen.tsx';
+import { HistoryScreen } from './screens/HistoryScreen.tsx';
+import { GuideScreen } from './screens/GuideScreen.tsx';
+
+type Tab = 'bench' | 'fleet' | 'history' | 'guide';
+
+const TABS: Array<{ id: Tab; label: string; title: string; icon: React.ComponentType<{ className?: string }> }> = [
+  { id: 'bench', label: 'Bench', title: 'Bench', icon: ClipboardList },
+  { id: 'fleet', label: 'Fleet', title: 'Fleet', icon: LayoutGrid },
+  { id: 'history', label: 'History', title: 'History', icon: History },
+  { id: 'guide', label: 'Guide', title: 'Service Guide', icon: BookOpen },
+];
 
 export default function App() {
   return (
     <AuthProvider>
-      <MainApp />
+      <Shell />
     </AuthProvider>
   );
 }
 
-function MainApp() {
-  const [activeTab, setActiveTab] = useState<string>('home');
-  const [presetCase, setPresetCase] = useState<DiagnosticCaseInput | null>(null);
-  const [diagnoseAssetId, setDiagnoseAssetId] = useState<string | null>('PM-1037');
+function Shell() {
+  const [tab, setTab] = useState<Tab>('bench');
+  const [job, setJobState] = useState<Job | null>(() => loadJob());
+  const [jobOpen, setJobOpen] = useState(false);
 
-  // Service Guide Drawer State
-  const [isServiceGuideOpen, setIsServiceGuideOpen] = useState<boolean>(false);
-  const [serviceGuideSectionId, setServiceGuideSectionId] = useState<string>('limits');
-
-  const handleOpenServiceGuide = (target?: { sectionId?: string }) => {
-    if (target?.sectionId) {
-      setServiceGuideSectionId(target.sectionId);
-    }
-    setIsServiceGuideOpen(true);
+  const setJob = (j: Job | null) => {
+    setJobState(j);
+    storeJob(j);
   };
 
-  const handleSelectCasePreset = (preset: DiagnosticCaseInput) => {
-    setPresetCase(preset);
-    setDiagnoseAssetId(preset.assetId && preset.assetId !== 'not provided' ? preset.assetId : null);
-    setActiveTab('diagnostics');
+  const startJob = (assetId?: string) => {
+    if (job && !job.savedAt && (job.pump || job.report) && !window.confirm('Discard the job in progress and start a new one?')) return;
+    setJob(newJob(assetId));
+    setJobOpen(true);
+    setTab('bench');
   };
 
-  const handleSwitchToTriageWithCase = (preset: DiagnosticCaseInput) => {
-    setPresetCase(preset);
-    setDiagnoseAssetId(preset.assetId && preset.assetId !== 'not provided' ? preset.assetId : null);
-    setActiveTab('diagnostics');
-  };
+  // The job screen covers the whole display; stop the page behind it from scrolling.
+  useEffect(() => {
+    document.body.style.overflow = jobOpen ? 'hidden' : '';
+  }, [jobOpen]);
 
-  const handleSelectAssetForDiagnosis = (assetCase: DiagnosticCaseInput) => {
-    setPresetCase(assetCase);
-    setDiagnoseAssetId(assetCase.assetId && assetCase.assetId !== 'not provided' ? assetCase.assetId : null);
-    setActiveTab('diagnostics');
-  };
-
-  const handleLoadWorkOrderIntoDiagnosis = (wo: WorkOrder) => {
-    setPresetCase({
-      model: wo.device_model,
-      firmware: wo.firmware_version,
-      errorCode: wo.error_code,
-      reportedProblem: wo.reported_problem,
-      assetId: wo.asset_id,
-      facility: wo.facility,
-      technicianNotes: wo.tech_findings,
-    });
-    setDiagnoseAssetId(wo.asset_id);
-    setActiveTab('diagnostics');
-  };
-
-  const handleNewCase = () => {
-    setPresetCase({
-      model: '8100',
-      firmware: '9.14.0-sim',
-      errorCode: 'NONE',
-      reportedProblem: '',
-      assetId: 'not provided',
-      technicianNotes: '',
-    });
-    setDiagnoseAssetId(null);
-    setActiveTab('diagnostics');
-  };
+  const current = TABS.find((t) => t.id === tab)!;
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans selection:bg-emerald-500/20">
-      {/* Universal BMET Top Bar - Exactly 5 Navigation Tabs */}
-      <Header
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        onNewCase={handleNewCase}
-      />
-
-      {/* Amber Tag-out Protocol / Safety Mandate Banner */}
-      <SafetyBanner
-        currentAssetId={diagnoseAssetId}
-        isDiagnoseView={activeTab === 'diagnostics'}
-      />
-
-      {/* Main Content Viewport */}
-      <main className="flex-1">
-        {activeTab === 'home' && (
-          <HomeView
-            onNavigateTab={setActiveTab}
-            onSelectCasePreset={handleSelectCasePreset}
-            onSwitchToTriageWithCase={handleSwitchToTriageWithCase}
-            onOpenServiceGuide={handleOpenServiceGuide}
-          />
-        )}
-
-        {activeTab === 'diagnostics' && (
-          <DiagnosticView
-            presetCase={presetCase}
-            onClearPreset={() => setPresetCase(null)}
-            onOpenServiceGuide={handleOpenServiceGuide}
-            onAssetChange={(assetId) => setDiagnoseAssetId(assetId)}
-            onNavigateTab={setActiveTab}
-          />
-        )}
-
-        {activeTab === 'calibrate' && (
-          <CalibrateVerifyView
-            onNavigateTab={setActiveTab}
-            onOpenServiceGuide={handleOpenServiceGuide}
-            initialAssetId={diagnoseAssetId || 'PM-1035'}
-          />
-        )}
-
-        {activeTab === 'bench-history' && (
-          <BenchHistoryView
-            onNavigateTab={setActiveTab}
-            onSelectCasePreset={handleSelectCasePreset}
-          />
-        )}
-
-        {activeTab === 'history' && (
-          <DeviceHistoryView
-            onSelectAssetForDiagnosis={handleSelectAssetForDiagnosis}
-            onLoadWorkOrderIntoDiagnosis={handleLoadWorkOrderIntoDiagnosis}
-          />
-        )}
-
-        {activeTab === 'parts' && <PartsCatalogView />}
-      </main>
-
-      {/* Slide-over Service Guide Drawer */}
-      <ServiceGuideDrawer
-        isOpen={isServiceGuideOpen}
-        onClose={() => setIsServiceGuideOpen(false)}
-        initialSectionId={serviceGuideSectionId}
-      />
-
-      {/* Anti-Slop Footer matching Stitch 1 & 2 */}
-      <footer className="bg-slate-900 text-slate-400 border-t border-slate-800 text-xs py-3.5 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-slate-200">Fault Finder</span>
-            <span>|</span>
-            <span className="text-slate-400">
-              Synthetic data. Not affiliated with or endorsed by BD.
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3 text-2xs text-slate-500 font-mono">
-            <span>Ground truth: repair_history.csv · service_manual_sim.json</span>
-            <span className="flex items-center gap-1 text-emerald-400 font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              Fleet Live (160 Modules Active)
-            </span>
-          </div>
+    <div className="min-h-dvh bg-[#f2f2f7] text-slate-900 md:flex">
+      {/* iPad: sidebar */}
+      <aside className="hidden md:flex md:flex-col w-60 shrink-0 border-r border-slate-200 bg-white/70 pt-[env(safe-area-inset-top)] sticky top-0 h-dvh">
+        <div className="px-5 py-5">
+          <p className="text-[20px] font-bold">Fault Finder</p>
+          <p className="text-[13px] text-slate-500">Alaris Pump Module 8100</p>
         </div>
-      </footer>
+        <nav className="px-3 space-y-1 flex-1" aria-label="Main">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              onClick={() => setTab(t.id)}
+              aria-current={tab === t.id ? 'page' : undefined}
+              className={`w-full min-h-12 px-3 rounded-xl flex items-center gap-3 text-[16px] font-medium cursor-pointer ${tab === t.id ? 'bg-emerald-50 text-emerald-800' : 'text-slate-700 active:bg-slate-100'}`}
+            >
+              <t.icon className="w-5 h-5" /> {t.label}
+            </button>
+          ))}
+        </nav>
+        <p className="px-5 pb-5 text-[12px] text-slate-400">Concept prototype · synthetic data · not for clinical use</p>
+      </aside>
+
+      <div className="flex-1 min-w-0 flex flex-col">
+        <header className="md:hidden sticky top-0 z-10 bg-[#f2f2f7]/90 backdrop-blur pt-[env(safe-area-inset-top)]">
+          <div className="px-4 pt-3 pb-2">
+            <p className="text-[12px] text-slate-500">Fault Finder · Alaris 8100 · synthetic data</p>
+            <h1 className="text-[30px] font-bold leading-tight">{current.title}</h1>
+          </div>
+        </header>
+        <main className="flex-1 px-4 md:px-8 pt-2 md:pt-8 pb-28 md:pb-10 max-w-4xl w-full">
+          <h1 className="hidden md:block text-[30px] font-bold mb-5">{current.title}</h1>
+          {tab === 'bench' && <BenchHome activeJob={job} onStart={startJob} onResume={() => setJobOpen(true)} />}
+          {tab === 'fleet' && <FleetScreen onStart={startJob} />}
+          {tab === 'history' && <HistoryScreen />}
+          {tab === 'guide' && <GuideScreen />}
+        </main>
+      </div>
+
+      {/* iPhone: bottom tab bar */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-20 bg-white/90 backdrop-blur border-t border-slate-200 pb-[env(safe-area-inset-bottom)]" aria-label="Main">
+        <div className="grid grid-cols-4">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              onClick={() => setTab(t.id)}
+              aria-current={tab === t.id ? 'page' : undefined}
+              className={`min-h-14 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium cursor-pointer ${tab === t.id ? 'text-emerald-700' : 'text-slate-500'}`}
+            >
+              <t.icon className="w-6 h-6" />
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </nav>
+
+      {job && jobOpen && (
+        <JobFlow
+          job={job}
+          setJob={(j) => setJob(j)}
+          onExit={() => setJobOpen(false)}
+          onFinish={() => {
+            setJob(null);
+            setJobOpen(false);
+          }}
+        />
+      )}
     </div>
   );
 }

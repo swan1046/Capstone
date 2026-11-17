@@ -1,0 +1,599 @@
+import React, { useMemo, useState } from 'react';
+import {
+  AlertOctagon,
+  AlertTriangle,
+  BookOpen,
+  Check,
+  CheckCircle2,
+  ChevronRight,
+  ClipboardList,
+  Cable,
+  Loader2,
+  PackageSearch,
+  RotateCcw,
+  Search,
+  ShieldCheck,
+  Unplug,
+  X,
+} from 'lucide-react';
+import { Banner, Button, Card, Chip, Field, Row, SectionTitle, Sheet, Toggle2, UsbIllustration, inputClass } from '../ui/kit.tsx';
+import { Job, Outcome, PVT_CHECKS, StepId, isEscalated, isTriage, pvtStatus } from './jobModel.ts';
+import { errorCodes, getPartByNumber, runDiagnosis } from '../services/diagnosticEngine.ts';
+import { findPump, pumpFromManualEntry, readPumpOverUsb, searchPumps } from '../services/usbDevice.ts';
+import { getFleetSummary } from '../services/fleetInsights.ts';
+import { DiagnosticReport, TriageReport, Asset } from '../types/index.ts';
+import { useAuth } from '../contexts/AuthContext.tsx';
+import { saveDiagnosticCaseWithSession } from '../services/userDataService.ts';
+
+export interface StepProps {
+  job: Job;
+  /** Pass a function when the patch depends on the job, so quick taps build on the latest state. */
+  update: (patch: Partial<Job> | ((latest: Job) => Partial<Job>)) => void;
+  go: (step: StepId) => void;
+}
+
+/** Content area plus a sticky action bar pinned to the bottom of the screen. */
+export function StepLayout({ title, lead, footer, children }: { title: string; lead?: string; footer: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <>
+      <div className="px-4 md:px-8 pt-5 pb-32 max-w-2xl w-full mx-auto">
+        <h1 className="text-[26px] leading-tight font-bold text-slate-900">{title}</h1>
+        {lead && <p className="text-[15px] text-slate-600 mt-1.5 mb-5">{lead}</p>}
+        {!lead && <div className="mb-5" />}
+        <div className="space-y-4">{children}</div>
+      </div>
+      <div className="sticky bottom-0 mt-auto bg-gradient-to-t from-[#f2f2f7] via-[#f2f2f7] to-[#f2f2f7]/0 pt-6 px-4 md:px-8 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="max-w-2xl mx-auto flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">{footer}</div>
+      </div>
+    </>
+  );
+}
+
+const resetDownstream: Partial<Job> = { report: null, stepResults: {}, pvt: {}, pressurePsi: '', weightGrams: '', outcome: undefined, savedAt: undefined };
+
+// ---------------------------------------------------------------- 1. Connect
+
+export function ConnectStep({ job, update, go }: StepProps) {
+  const [connecting, setConnecting] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const matches = useMemo(() => searchPumps(query), [query]);
+  const target = job.targetAssetId ? findPump(job.targetAssetId) : undefined;
+
+  const connect = async (asset: Asset) => {
+    setPickerOpen(false);
+    setConnecting(true);
+    const pump = await readPumpOverUsb(asset);
+    setConnecting(false);
+    update({ ...resetDownstream, pump, unidentified: false, errorCode: pump.eventLog[0]?.code || 'NONE' });
+  };
+
+  const useManual = (asset: Asset) => {
+    setQuery('');
+    update({ ...resetDownstream, pump: pumpFromManualEntry(asset), unidentified: false, errorCode: 'NONE' });
+  };
+
+  if (job.pump) {
+    const p = job.pump;
+    return (
+      <StepLayout
+        title={p.method === 'usb' ? 'Pump connected' : 'Pump identified'}
+        lead={p.method === 'usb' ? 'Identity and event log were read from the module over USB-C.' : 'Entered by hand. The device event log is only available over USB-C.'}
+        footer={<Button full onClick={() => go('intake')}>Continue to intake <ChevronRight className="w-5 h-5" /></Button>}
+      >
+        <Card>
+          <div className="flex items-center gap-3 px-4 pt-4 pb-3">
+            <div className={`w-11 h-11 rounded-full flex items-center justify-center ${p.method === 'usb' ? 'bg-emerald-100' : 'bg-slate-100'}`}>
+              {p.method === 'usb' ? <Cable className="w-6 h-6 text-emerald-700" /> : <ClipboardList className="w-6 h-6 text-slate-600" />}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-[20px] font-bold font-mono">{p.assetId}</p>
+              <p className="text-[13px] text-slate-500">{p.method === 'usb' ? 'USB-C link active (simulated)' : 'Manual entry'}</p>
+            </div>
+            <Button variant="ghost" onClick={() => update({ ...resetDownstream, pump: null, errorCode: 'NONE' })}>
+              <Unplug className="w-4 h-4" /> {p.method === 'usb' ? 'Disconnect' : 'Change'}
+            </Button>
+          </div>
+          <div className="border-t border-slate-100">
+            <Row title="Serial number" right={<span className="font-mono text-[14px] text-slate-700">{p.serialNumber}</span>} />
+            <Row title="Firmware" right={<span className="font-mono text-[14px] text-slate-700">{p.firmware}</span>} />
+            <Row title="Facility" right={<span className="text-[14px] text-slate-700 text-right">{p.facility}</span>} />
+            <Row title="PC Unit channel" right={<span className="text-[14px] text-slate-700">{p.channel}</span>} />
+          </div>
+        </Card>
+        {p.method === 'usb' && (
+          <>
+            <SectionTitle>Recent device events</SectionTitle>
+            <Card>
+              {p.eventLog.length === 0 && <Row title="No events logged" subtitle="The module has no stored fault events." />}
+              {p.eventLog.map((e, i) => (
+                <Row key={i} title={<span><span className="font-mono">{e.code}</span> · {e.name}</span>} subtitle={e.date} right={i === 0 ? <Chip tone="amber">Latest</Chip> : undefined} />
+              ))}
+            </Card>
+          </>
+        )}
+      </StepLayout>
+    );
+  }
+
+  return (
+    <StepLayout
+      title="Connect the pump"
+      lead={target ? `Plug ${target.asset_id} into this iPhone or iPad with a USB-C cable.` : 'Plug the pump module into this iPhone or iPad with a USB-C cable.'}
+      footer={
+        <Button full disabled={connecting} onClick={() => (target ? connect(target) : setPickerOpen(true))}>
+          {connecting ? <><Loader2 className="w-5 h-5 animate-spin" /> Reading pump over USB-C…</> : <><Cable className="w-5 h-5" /> Connect pump</>}
+        </Button>
+      }
+    >
+      <Card className="p-5 flex flex-col items-center text-center gap-3">
+        <UsbIllustration connected={connecting} />
+        <p className="text-[14px] text-slate-600 max-w-sm">
+          Fault Finder reads the asset ID, firmware and recent fault events from the module, so nothing has to be typed.
+        </p>
+        <Chip tone="slate">Prototype: the USB-C link is simulated with synthetic pumps</Chip>
+      </Card>
+
+      <SectionTitle>No cable?</SectionTitle>
+      <Card className="p-4 space-y-3">
+        <Field label="Enter the asset ID or serial number">
+          <div className="relative">
+            <Search className="w-5 h-5 text-slate-400 absolute left-3 top-3.5" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. PM-1037" autoCapitalize="characters" className={`${inputClass} pl-10 font-mono`} />
+          </div>
+        </Field>
+        {query.trim() && (
+          <div className="rounded-xl border border-slate-200 overflow-hidden">
+            {matches.length === 0 && <Row title="No pump with that ID in the registry" />}
+            {matches.map((a) => (
+              <Row key={a.asset_id} onClick={() => useManual(a)} title={<span className="font-mono">{a.asset_id}</span>} subtitle={`${a.serial_number} · ${a.facility}`} right={<ChevronRight className="w-5 h-5 text-slate-400" />} />
+            ))}
+          </div>
+        )}
+        <button onClick={() => { update({ ...resetDownstream, pump: null, unidentified: true, errorCode: 'NONE' }); go('intake'); }} className="text-[14px] text-slate-500 underline underline-offset-2 min-h-11 cursor-pointer">
+          The pump has no readable ID — continue without one
+        </button>
+      </Card>
+
+      <Sheet open={pickerOpen} title="Simulated USB-C link" onClose={() => setPickerOpen(false)}>
+        <div className="overflow-y-auto p-4 space-y-3">
+          <p className="text-[14px] text-slate-600">In the real app the pump identifies itself. For this prototype, choose which synthetic pump is on the bench.</p>
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search asset ID" className={`${inputClass} font-mono`} />
+          <Card>
+            {(query.trim() ? matches : getFleetSummary().attention.slice(0, 8).map((i) => findPump(i.assetId)!).filter(Boolean)).map((a) => (
+              <Row key={a.asset_id} onClick={() => connect(a)} title={<span className="font-mono">{a.asset_id}</span>} subtitle={a.facility} right={<ChevronRight className="w-5 h-5 text-slate-400" />} />
+            ))}
+          </Card>
+        </div>
+      </Sheet>
+    </StepLayout>
+  );
+}
+
+// ---------------------------------------------------------------- 2. Intake
+
+const QUICK_REPORTS = ['Check IV set alarm, no restriction', 'Pump not working, pulled from room', 'Door will not latch', 'Air-in-line alarm with a primed set'];
+
+export function IntakeStep({ job, update, go }: StepProps) {
+  const latest = job.pump?.eventLog[0];
+  const run = () => {
+    const report = runDiagnosis({
+      model: '8100',
+      firmware: job.pump?.firmware || 'not provided',
+      errorCode: job.errorCode || 'NONE',
+      reportedProblem: job.reportedProblem.trim() || 'not provided',
+      assetId: job.pump?.assetId || 'not provided',
+      facility: job.pump?.facility,
+      technicianNotes: job.benchNotes,
+    });
+    update({ ...resetDownstream, report });
+    go('diagnose');
+  };
+
+  return (
+    <StepLayout
+      title="What was reported?"
+      lead="Capture the clinical report before opening the pump."
+      footer={<Button full onClick={run}>Run diagnosis <ChevronRight className="w-5 h-5" /></Button>}
+    >
+      {job.unidentified && (
+        <Banner tone="amber" icon={AlertTriangle} title="No asset ID">
+          Repair history can’t be checked, so a Rule §3.1 repeat-repair escalation can’t be detected. Identify the pump if at all possible.
+        </Banner>
+      )}
+      <Card className="p-4 space-y-5">
+        <Field label="Event code on the pump" hint={latest ? <>Latest on device: <b className="font-mono">{latest.code}</b></> : undefined}>
+          <select value={job.errorCode} onChange={(e) => update({ errorCode: e.target.value })} className={inputClass}>
+            <option value="NONE">No code shown</option>
+            {errorCodes.filter((c) => c.error_code !== 'NONE').map((c) => (
+              <option key={c.error_code} value={c.error_code}>{c.error_code} · {c.name}</option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Problem reported by the clinical floor">
+          <textarea value={job.reportedProblem} onChange={(e) => update({ reportedProblem: e.target.value })} rows={3} maxLength={500} placeholder="What the nurse wrote on the tag" className={`${inputClass} py-3`} />
+        </Field>
+        <div className="flex flex-wrap gap-2 -mt-2">
+          {QUICK_REPORTS.map((q) => (
+            <button key={q} onClick={() => update({ reportedProblem: q })} className="min-h-10 px-3 rounded-full bg-slate-100 text-[13px] text-slate-700 active:bg-slate-200 cursor-pointer">{q}</button>
+          ))}
+        </div>
+        <Field label="Your bench observations" hint="Optional">
+          <textarea value={job.benchNotes} onChange={(e) => update({ benchNotes: e.target.value })} rows={2} maxLength={500} placeholder="e.g. bezel cracked near latch" className={`${inputClass} py-3`} />
+        </Field>
+      </Card>
+    </StepLayout>
+  );
+}
+
+// ---------------------------------------------------------------- 3. Diagnose
+
+function TriageResult({ r, go }: { r: TriageReport; go: StepProps['go'] }) {
+  return (
+    <StepLayout title="Need more information" lead="The report is too vague to rank causes safely." footer={<Button full onClick={() => go('intake')}><RotateCcw className="w-5 h-5" /> Update intake and re-run</Button>}>
+      <Banner tone="amber" icon={AlertTriangle} title="Triage mode: no cause or part is suggested yet">{r.nextStepInstruction}</Banner>
+      <SectionTitle>Quick checks first</SectionTitle>
+      <Card>
+        {r.intakeChecklist.map((c) => (
+          <Row key={c.step} leading={<span className="w-7 h-7 rounded-full bg-slate-100 text-[13px] font-bold flex items-center justify-center shrink-0">{c.step}</span>} title={c.title} subtitle={c.instruction} right={<Chip>{c.timeEstimate}</Chip>} />
+        ))}
+      </Card>
+      {r.clinicalQuestions.length > 0 && (
+        <>
+          <SectionTitle>Ask the clinical unit</SectionTitle>
+          <Card className="p-4">
+            <ul className="list-disc pl-5 space-y-1.5 text-[15px] text-slate-800">{r.clinicalQuestions.map((q) => <li key={q}>{q}</li>)}</ul>
+          </Card>
+        </>
+      )}
+      {r.commonCausesWhenNone.length > 0 && (
+        <>
+          <SectionTitle>Most common causes with no code</SectionTitle>
+          <Card>
+            {r.commonCausesWhenNone.slice(0, 4).map((c) => <Row key={c.root_cause} title={c.root_cause} subtitle={c.quickCheck} right={<Chip>{c.percent}%</Chip>} />)}
+          </Card>
+        </>
+      )}
+    </StepLayout>
+  );
+}
+
+function EscalationResult({ r, update, go }: { r: DiagnosticReport } & Pick<StepProps, 'update' | 'go'>) {
+  const e = r.escalation;
+  return (
+    <StepLayout
+      title="Stop: escalate this pump"
+      lead="Routine repair is suspended for this module."
+      footer={<Button variant="danger" full onClick={() => { update({ outcome: 'escalated' }); go('close'); }}>Tag out and escalate <ChevronRight className="w-5 h-5" /></Button>}
+    >
+      <Banner tone="red" icon={AlertOctagon} title={`Rule §3.1 · ${e.repair_count_12m} ${e.subsystem} repairs in 12 months`}>
+        Repeated repairs on the same subsystem point to a shared root cause. Do not recalibrate or replace parts. A supervisor must sign off.
+      </Banner>
+      <SectionTitle>Repairs counted</SectionTitle>
+      <Card>
+        {e.repairs.map((w) => (
+          <Row key={w.work_order_id} title={<span><span className="font-mono">{w.work_order_id}</span> · {w.failed_component}</span>} subtitle={`${w.date_reported} · ${w.error_code} · ${w.repair_action || w.root_cause}`} />
+        ))}
+      </Card>
+      <SectionTitle>What to do</SectionTitle>
+      <Card className="p-4">
+        <ol className="list-decimal pl-5 space-y-2 text-[15px] text-slate-800">{r.topCauseActionPlan.repair_steps.slice(1).map((s) => <li key={s}>{s}</li>)}</ol>
+      </Card>
+    </StepLayout>
+  );
+}
+
+export function DiagnoseStep({ job, update, go }: StepProps) {
+  const r = job.report;
+  if (!r) return null;
+  if (isTriage(r)) return <TriageResult r={r} go={go} />;
+  const d = r as DiagnosticReport;
+  if (isEscalated(d)) return <EscalationResult r={d} update={update} go={go} />;
+
+  const rankings = (d.assetAdjustedRankings?.length ? d.assetAdjustedRankings : d.rankings).slice(0, 4);
+  const [top, ...rest] = rankings;
+  return (
+    <StepLayout title="Likely causes" lead="Ranked from this pump’s history and the fleet’s repair records." footer={<Button full onClick={() => go('repair')}>Start repair checks <ChevronRight className="w-5 h-5" /></Button>}>
+      <Banner tone="amber" icon={ShieldCheck} title="Keep this pump tagged out">It stays out of service until the repair is done and every PVT check passes.</Banner>
+      {d.intakeConflict?.hasConflict && <Banner tone="amber" icon={AlertTriangle} title="The code and the report don’t match">{d.intakeConflict.message}</Banner>}
+
+      {top && (
+        <Card className="p-4 space-y-3">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[13px] font-semibold text-emerald-700 uppercase tracking-wide">Most likely</p>
+              <p className="text-[19px] font-bold text-slate-900 leading-snug mt-0.5">{top.root_cause}</p>
+              <p className="text-[14px] text-slate-600 mt-0.5">Failed component: {top.failed_component}</p>
+            </div>
+            <span className="text-[28px] font-bold text-slate-900 tabular-nums">{top.likelihood_percent}%</span>
+          </div>
+          <div className="h-2 rounded-full bg-slate-100 overflow-hidden"><div className="h-full bg-emerald-500 rounded-full" style={{ width: `${top.likelihood_percent}%` }} /></div>
+          <div className="flex flex-wrap gap-2">
+            <Chip>{top.count} matching work orders</Chip>
+            {d.matchingFaultTree && <Chip tone="blue"><BookOpen className="w-3.5 h-3.5" /> Guide §{d.matchingFaultTree.id} (synthetic)</Chip>}
+          </div>
+          {top.adjustment_rationale && <p className="text-[14px] text-slate-600">{top.adjustment_rationale}</p>}
+        </Card>
+      )}
+      {rest.length > 0 && (
+        <Card>
+          {rest.map((c) => <Row key={c.root_cause} title={c.root_cause} subtitle={`${c.failed_component} · ${c.count} work orders`} right={<span className="text-[15px] font-semibold tabular-nums text-slate-700">{c.likelihood_percent}%</span>} />)}
+        </Card>
+      )}
+
+      {d.potentialSavings?.message && <Banner tone="green" icon={CheckCircle2} title="Try this before ordering parts">{d.potentialSavings.message}</Banner>}
+
+      {d.misdiagnosisTraps.length > 0 && (
+        <details className="group bg-white rounded-2xl border border-slate-200/80">
+          <summary className="list-none flex items-center justify-between px-4 min-h-14 cursor-pointer">
+            <span className="text-[15px] font-semibold text-slate-900 flex items-center gap-2"><AlertTriangle className="w-5 h-5 text-amber-500" /> Known traps for this fault ({d.misdiagnosisTraps.length})</span>
+            <ChevronRight className="w-5 h-5 text-slate-400 group-open:rotate-90 transition-transform" />
+          </summary>
+          <div className="px-4 pb-4 space-y-3">
+            {d.misdiagnosisTraps.map((t) => (
+              <div key={t.trap_name} className="border-t border-slate-100 pt-3">
+                <p className="text-[15px] font-semibold text-slate-900">{t.trap_name}</p>
+                <p className="text-[14px] text-slate-600 mt-1">{t.prevention_rule}</p>
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
+    </StepLayout>
+  );
+}
+
+// ---------------------------------------------------------------- 4. Repair
+
+const COST_LABEL: Record<string, { text: string; tone: 'green' | 'blue' | 'amber' }> = {
+  free: { text: 'No cost', tone: 'green' },
+  low: { text: 'Low cost', tone: 'green' },
+  calibration: { text: 'Calibration', tone: 'blue' },
+  hardware: { text: 'Part needed', tone: 'amber' },
+};
+
+export function RepairStep({ job, update, go }: StepProps) {
+  const d = job.report as DiagnosticReport;
+  const steps = d.diagnosticSteps;
+  const fixedAt = steps.find((s) => job.stepResults[s.step_number] === 'fixed')?.step_number;
+  const current = fixedAt ? undefined : steps.find((s) => !job.stepResults[s.step_number]);
+  const allFailed = !fixedAt && !current;
+  const part = d.topCauseActionPlan.parts[0] || d.topCauseActionPlan.nextPartIfFails;
+  const partInfo = part ? getPartByNumber(part.part_number) : undefined;
+
+  const setResult = (n: number, v?: 'fixed' | 'not_fixed') => {
+    const next: Job['stepResults'] = {};
+    for (const s of steps) {
+      if (s.step_number < n && job.stepResults[s.step_number]) next[s.step_number] = job.stepResults[s.step_number];
+    }
+    if (v) next[n] = v;
+    update({ stepResults: next, pvt: {}, pressurePsi: '', weightGrams: '', outcome: undefined, savedAt: undefined });
+  };
+
+  return (
+    <StepLayout
+      title="Repair checks"
+      lead="Work top to bottom. Checks start with the cheapest and least invasive."
+      footer={
+        allFailed ? (
+          <Button variant="danger" full onClick={() => { update({ outcome: 'tagged_out' }); go('close'); }}>Keep tagged out and close job</Button>
+        ) : (
+          <Button full disabled={!fixedAt} onClick={() => go('verify')}>Continue to PVT <ChevronRight className="w-5 h-5" /></Button>
+        )
+      }
+    >
+      {allFailed && <Banner tone="red" icon={AlertOctagon} title="No check fixed the fault">Keep the pump tagged out and refer it for supervisor review or depot repair.</Banner>}
+      {steps.map((s) => {
+        const result = job.stepResults[s.step_number];
+        const isCurrent = current?.step_number === s.step_number;
+        const notNeeded = !!fixedAt && s.step_number > fixedAt;
+        const cost = COST_LABEL[s.cost_tier];
+        return (
+          <Card key={s.step_number} className={`p-4 ${isCurrent ? 'ring-2 ring-emerald-500 border-transparent' : ''} ${notNeeded ? 'opacity-50' : ''}`}>
+            <div className="flex items-start gap-3">
+              <span className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-[14px] font-bold ${result === 'fixed' ? 'bg-emerald-600 text-white' : result === 'not_fixed' ? 'bg-slate-200 text-slate-600' : isCurrent ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}`}>
+                {result === 'fixed' ? <Check className="w-4 h-4" /> : result === 'not_fixed' ? <X className="w-4 h-4" /> : s.step_number}
+              </span>
+              <div className="flex-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-[16px] font-semibold text-slate-900">{s.title}</p>
+                  {cost && <Chip tone={cost.tone}>{cost.text}</Chip>}
+                  {result === 'fixed' && <Chip tone="green">Fixed it</Chip>}
+                  {result === 'not_fixed' && <Chip>Still failing</Chip>}
+                  {notNeeded && <Chip>Not needed</Chip>}
+                </div>
+                {(isCurrent || !result) && !notNeeded && (
+                  <>
+                    <p className="text-[15px] text-slate-700 mt-2 leading-relaxed">{s.instruction}</p>
+                    {s.threshold_spec && <p className="text-[14px] mt-2"><span className="font-semibold">Spec: </span>{s.threshold_spec}</p>}
+                    {s.type === 'replace' && part && (
+                      <div className="mt-3 rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center gap-3">
+                        <PackageSearch className="w-5 h-5 text-slate-500 shrink-0" />
+                        <div className="text-[14px]">
+                          <p className="font-semibold"><span className="font-mono">{part.part_number}</span> · {part.description}</p>
+                          <p className="text-slate-600">{partInfo ? `${partInfo.in_stock_qty} in stock · ${partInfo.lead_time_days}-day lead time · $${partInfo.unit_cost_usd}` : 'Stock unknown'}</p>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+                {isCurrent && (
+                  <div className="grid grid-cols-2 gap-2 mt-4">
+                    <Button variant="secondary" onClick={() => setResult(s.step_number, 'not_fixed')}>Still failing</Button>
+                    <Button onClick={() => setResult(s.step_number, 'fixed')}>Fixed it</Button>
+                  </div>
+                )}
+                {result && (
+                  <button onClick={() => setResult(s.step_number)} className="text-[14px] text-emerald-700 font-medium mt-2 min-h-10 cursor-pointer">Change answer</button>
+                )}
+              </div>
+            </div>
+          </Card>
+        );
+      })}
+    </StepLayout>
+  );
+}
+
+// ---------------------------------------------------------------- 5. Verify
+
+export function VerifyStep({ job, update, go }: StepProps) {
+  const st = pvtStatus(job);
+  const finish = (outcome: Outcome) => { update({ outcome }); go('close'); };
+
+  const setNumeric = (key: string, field: 'pressurePsi' | 'weightGrams', raw: string, min: number, max: number) => {
+    const v = parseFloat(raw);
+    update((latest) => {
+      const pvt = { ...latest.pvt };
+      if (raw.trim() === '' || isNaN(v)) delete pvt[key];
+      else pvt[key] = v >= min && v <= max ? 'pass' : 'fail';
+      return { [field]: raw, pvt, outcome: undefined, savedAt: undefined } as Partial<Job>;
+    });
+  };
+
+  return (
+    <StepLayout
+      title="Performance verification"
+      lead="The pump stays tagged out until every check passes."
+      footer={
+        st.failed ? (
+          <>
+            <Button variant="secondary" onClick={() => go('repair')}>Back to repair</Button>
+            <Button variant="danger" onClick={() => finish('tagged_out')}>Keep tagged out</Button>
+          </>
+        ) : (
+          <Button full disabled={!st.allPassed} onClick={() => finish('returned')}>
+            {st.allPassed ? <>Return to service <ChevronRight className="w-5 h-5" /></> : `${st.done} of ${st.total} checks recorded`}
+          </Button>
+        )
+      }
+    >
+      <Card>
+        {PVT_CHECKS.map((c) => {
+          const res = job.pvt[c.key];
+          return (
+            <div key={c.key} className="px-4 py-3.5 border-b border-slate-100 last:border-0">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-[15px] font-semibold text-slate-900">{c.label}</p>
+                  <p className="text-[13px] text-slate-500">{c.spec}</p>
+                </div>
+                {!c.numeric && (
+                  <Toggle2 value={res} onChange={(v) => update((latest) => ({ pvt: { ...latest.pvt, [c.key]: v }, outcome: undefined, savedAt: undefined }))} options={[{ value: 'pass', label: 'Pass', tone: 'green' }, { value: 'fail', label: 'Fail', tone: 'red' }]} />
+                )}
+              </div>
+              {c.numeric && (
+                <div className="flex items-center gap-3 mt-2.5">
+                  <div className="relative w-40">
+                    <input
+                      inputMode="decimal"
+                      value={job[c.numeric.field]}
+                      onChange={(e) => setNumeric(c.key, c.numeric!.field, e.target.value, c.numeric!.min, c.numeric!.max)}
+                      placeholder="Reading"
+                      aria-label={`${c.label} reading in ${c.numeric.unit}`}
+                      className={`${inputClass} pr-12 font-mono`}
+                    />
+                    <span className="absolute right-3.5 top-3.5 text-[14px] text-slate-500">{c.numeric.unit}</span>
+                  </div>
+                  {res === 'pass' && <Chip tone="green"><Check className="w-3.5 h-3.5" /> In limits</Chip>}
+                  {res === 'fail' && <Chip tone="red"><X className="w-3.5 h-3.5" /> Out of limits ({c.numeric.min}–{c.numeric.max})</Chip>}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </Card>
+      {st.failed && <Banner tone="red" icon={AlertOctagon} title="PVT failed">Do not return this pump to service. Go back to repair, or keep it tagged out and close the job.</Banner>}
+      {st.allPassed && <Banner tone="green" icon={CheckCircle2} title="All checks passed">The pump can return to service.</Banner>}
+    </StepLayout>
+  );
+}
+
+// ---------------------------------------------------------------- 6. Close
+
+const OUTCOME_COPY: Record<Outcome, { title: string; body: string; tone: 'green' | 'red' }> = {
+  returned: { title: 'Returned to service', body: 'Repair verified. Remove the tag-out and return the pump to rotation.', tone: 'green' },
+  tagged_out: { title: 'Kept tagged out', body: 'The fault is not resolved. The pump must not return to patient use.', tone: 'red' },
+  escalated: { title: 'Escalated under Rule §3.1', body: 'Tag the pump out and hand it to the Clinical Engineering Supervisor for sign-off.', tone: 'red' },
+};
+
+export function CloseStep({ job, update, onFinish }: StepProps & { onFinish: () => void }) {
+  const { user, userProfile, signIn } = useAuth();
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const outcome = job.outcome || 'tagged_out';
+  const copy = OUTCOME_COPY[outcome];
+  const d = job.report && !isTriage(job.report) ? (job.report as DiagnosticReport) : null;
+  const topCause = d ? (d.assetAdjustedRankings?.[0] || d.rankings[0])?.root_cause || '' : '';
+  const checks = d ? d.diagnosticSteps.filter((s) => job.stepResults[s.step_number]) : [];
+  const st = pvtStatus(job);
+  const assetLabel = job.pump?.assetId || 'Unidentified module';
+
+  const save = async () => {
+    if (!user) return signIn().catch(() => setError('Sign-in was cancelled.'));
+    setSaving(true);
+    setError('');
+    try {
+      const cleared = [
+        ...checks.map((s) => `Check ${s.step_number}: ${s.title} (${job.stepResults[s.step_number] === 'fixed' ? 'fixed' : 'still failing'})`),
+        ...PVT_CHECKS.filter((c) => job.pvt[c.key]).map((c) => `PVT ${c.label}: ${job.pvt[c.key]}`),
+      ].slice(0, 20);
+      const summary = `${copy.title}. Connected via ${job.pump?.method === 'usb' ? 'USB-C' : job.pump ? 'manual entry' : 'no ID'}. PVT ${st.done}/${st.total} recorded${st.failed ? ', failed' : st.allPassed ? ', all passed' : ''}.`;
+      await saveDiagnosticCaseWithSession(
+        user.uid,
+        {
+          assetId: assetLabel,
+          serialNumber: job.pump?.serialNumber || '',
+          firmware: job.pump?.firmware || '',
+          errorCode: job.errorCode,
+          reportedProblem: job.reportedProblem,
+          technicianNotes: job.benchNotes,
+          topCause: topCause.slice(0, 250),
+          isEscalation: outcome === 'escalated',
+          clearedTests: cleared,
+        },
+        {
+          date: new Date().toISOString(),
+          jobTitle: userProfile?.displayName ? `${userProfile.displayName} (BMET)`.slice(0, 128) : 'Biomedical Equipment Technician',
+          questionsGenerated: job.report && isTriage(job.report) ? job.report.clinicalQuestions : [],
+          questionsSummary: summary,
+          assetId: assetLabel,
+          errorCode: job.errorCode,
+          reportedProblem: job.reportedProblem,
+          topCause: topCause.slice(0, 250),
+          notes: summary + (job.benchNotes ? ` Bench notes: ${job.benchNotes}` : ''),
+        }
+      );
+      update({ savedAt: new Date().toISOString() });
+    } catch {
+      setError('Could not save. Check your connection and try again.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <StepLayout title="Close out" footer={<Button full variant={job.savedAt ? 'primary' : 'secondary'} onClick={onFinish}>{job.savedAt ? 'Start next job' : 'Finish without saving'}</Button>}>
+      <Banner tone={copy.tone} icon={copy.tone === 'green' ? CheckCircle2 : AlertOctagon} title={copy.title}>{copy.body}</Banner>
+      <Card>
+        <Row title="Pump" right={<span className="font-mono text-[14px]">{assetLabel}</span>} />
+        <Row title="Event code" right={<span className="font-mono text-[14px]">{job.errorCode}</span>} />
+        <Row title="Reported" subtitle={job.reportedProblem || 'Not provided'} />
+        {topCause && <Row title="Most likely cause" subtitle={topCause} />}
+        {checks.length > 0 && <Row title="Checks done" right={<span className="text-[14px]">{checks.length}</span>} />}
+        {outcome !== 'escalated' && <Row title="PVT" right={<span className="text-[14px]">{st.allPassed ? 'All passed' : st.failed ? 'Failed' : `${st.done} of ${st.total}`}</span>} />}
+      </Card>
+      <Card className="p-4 space-y-3">
+        {job.savedAt ? (
+          <p className="flex items-center gap-2 text-[15px] font-semibold text-emerald-700"><CheckCircle2 className="w-5 h-5" /> Saved to your History</p>
+        ) : (
+          <>
+            <p className="text-[15px] text-slate-700">{user ? 'Save this job to your History so it follows you across devices.' : 'Sign in to save this job to your History.'}</p>
+            <Button full disabled={saving} onClick={save}>{saving ? <Loader2 className="w-5 h-5 animate-spin" /> : null}{user ? 'Save to History' : 'Sign in with Google'}</Button>
+            {error && <p className="text-[14px] text-red-700">{error}</p>}
+          </>
+        )}
+      </Card>
+    </StepLayout>
+  );
+}

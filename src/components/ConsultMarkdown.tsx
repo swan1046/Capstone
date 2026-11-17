@@ -15,19 +15,19 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
     const token = match[0];
     if (token.startsWith('**')) {
       out.push(
-        <strong key={`${keyPrefix}-b${i++}`} className="font-semibold text-slate-50">
+        <strong key={`${keyPrefix}-b${i++}`} className="font-semibold">
           {token.slice(2, -2)}
         </strong>
       );
     } else if (token.startsWith('*')) {
       out.push(
-        <em key={`${keyPrefix}-i${i++}`} className="italic text-slate-300">
+        <em key={`${keyPrefix}-i${i++}`} className="italic">
           {token.slice(1, -1)}
         </em>
       );
     } else {
       out.push(
-        <code key={`${keyPrefix}-c${i++}`} className="font-mono px-1 rounded bg-slate-800 text-emerald-300">
+        <code key={`${keyPrefix}-c${i++}`} className="font-mono px-1 rounded bg-black/10">
           {token.slice(1, -1)}
         </code>
       );
@@ -89,13 +89,13 @@ export default function ConsultMarkdown({ text }: { text: string }) {
     } else if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) {
       flushPara();
       flushList();
-      blocks.push(<hr key={`hr${blocks.length}`} className="my-2 border-slate-700" />);
+      blocks.push(<hr key={`hr${blocks.length}`} className="my-2 border-current opacity-20" />);
     } else if (heading) {
       flushPara();
       flushList();
       const k = `h${blocks.length}`;
       blocks.push(
-        <p key={k} className="mt-2 mb-1 font-semibold text-slate-50">
+        <p key={k} className="mt-2 mb-1 font-semibold">
           {renderInline(heading[1].replace(/\*\*/g, ''), k)}
         </p>
       );
