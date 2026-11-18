@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { Card, Chip, Row, SectionTitle } from '../ui/kit.tsx';
 import { getFleetSummary } from '../services/fleetInsights.ts';
+import { Term } from '../ui/Term.tsx';
 
 type Filter = 'all' | 'escalation' | 'trap';
 
@@ -12,7 +13,7 @@ export function FleetScreen({ onStart }: { onStart: (assetId: string) => void })
 
   const tiles = [
     { label: 'Need attention', value: f.attention.length, note: `of ${f.total} pumps`, tone: 'text-slate-900' },
-    { label: 'Rule 3.1 escalations', value: f.escalations, note: '3+ repairs in 12 months', tone: 'text-red-600' },
+    { label: <><Term k="rule31" /> escalations</>, value: f.escalations, note: '3+ repairs in 12 months', tone: 'text-red-600' },
     { label: 'Repairs that didn’t hold', value: f.calibrationTraps, note: 'repeat repair needed', tone: 'text-amber-600' },
     { label: 'Annual PM due', value: f.pmDue, note: 'no PM in 11+ months', tone: 'text-slate-900' },
   ];
@@ -21,7 +22,7 @@ export function FleetScreen({ onStart }: { onStart: (assetId: string) => void })
     <div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {tiles.map((t) => (
-          <Card key={t.label} className="p-4">
+          <Card key={t.note} className="p-4">
             <p className="text-[13px] text-slate-500 leading-tight">{t.label}</p>
             <p className={`text-[30px] font-bold tabular-nums mt-1 ${t.tone}`}>{t.value}</p>
             <p className="text-[12px] text-slate-500">{t.note}</p>

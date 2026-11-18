@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { BookOpen, ClipboardList, History, LayoutGrid } from 'lucide-react';
+import { BookOpen, CheckCircle2, ClipboardList, History, LayoutGrid } from 'lucide-react';
 import { AuthProvider } from './contexts/AuthContext.tsx';
-import { Job, loadJob, newJob, storeJob } from './job/jobModel.ts';
+import { Job, STEPS, loadJob, newJob, storeJob } from './job/jobModel.ts';
 import { JobFlow } from './job/JobFlow.tsx';
 import { BenchHome } from './screens/BenchHome.tsx';
 import { FleetScreen } from './screens/FleetScreen.tsx';
@@ -29,6 +29,24 @@ function Shell() {
   const [tab, setTab] = useState<Tab>('bench');
   const [job, setJobState] = useState<Job | null>(() => loadJob());
   const [jobOpen, setJobOpen] = useState(false);
+  const [toast, setToast] = useState<{ title: string; body: string } | null>(null);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = window.setTimeout(() => setToast(null), 4500);
+    return () => window.clearTimeout(t);
+  }, [toast]);
+
+  // Leaving a job keeps it on this device; say so, so nobody worries their work is lost.
+  const leaveJob = () => {
+    setJobOpen(false);
+    if (!job) return;
+    const step = STEPS.find((s) => s.id === job.current)?.label;
+    setToast({
+      title: 'Job saved',
+      body: job.savedAt ? 'It is in your History. Tap Resume job to keep going.' : `Saved on this device. Tap Resume job to pick up at ${step}.`,
+    });
+  };
 
   const setJob = (j: Job | null) => {
     setJobState(j);
@@ -109,12 +127,27 @@ function Shell() {
         <JobFlow
           job={job}
           setJob={(j) => setJob(j)}
-          onExit={() => setJobOpen(false)}
+          onExit={leaveJob}
           onFinish={() => {
             setJob(null);
             setJobOpen(false);
           }}
         />
+      )}
+
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed z-50 inset-x-4 md:inset-x-auto md:right-8 md:w-[380px] bottom-[calc(4.5rem+env(safe-area-inset-bottom))] md:bottom-8 rounded-2xl bg-slate-900 text-white shadow-2xl p-4 flex gap-3"
+          onClick={() => setToast(null)}
+        >
+          <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0" />
+          <div className="min-w-0">
+            <p className="text-[15px] font-semibold">{toast.title}</p>
+            <p className="text-[14px] text-slate-300">{toast.body}</p>
+          </div>
+        </div>
       )}
     </div>
   );

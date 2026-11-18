@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertOctagon, Cable, ChevronRight, Keyboard, PlayCircle, RotateCcw } from 'lucide-react';
+import { AlertOctagon, Cable, CheckCircle2, ChevronRight, Keyboard, PlayCircle, RotateCcw } from 'lucide-react';
 import { Button, Card, Chip, Row, SectionTitle, UsbIllustration } from '../ui/kit.tsx';
 import { Job, STEPS } from '../job/jobModel.ts';
 import { getFleetSummary } from '../services/fleetInsights.ts';
@@ -15,6 +15,7 @@ export function BenchHome({ activeJob, onStart, onResume }: { activeJob: Job | n
           <p className="text-[13px] font-semibold uppercase tracking-wide text-emerald-700">Job in progress</p>
           <p className={`text-[22px] font-bold mt-1 ${activeJob.pump ? 'font-mono' : ''}`}>{activeJob.pump?.assetId || (activeJob.unidentified ? 'Unidentified pump' : 'New bench job')}</p>
           <p className="text-[15px] text-slate-600">Next: {stepLabel}</p>
+          <p className="text-[13px] text-emerald-700 mt-1 flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4" /> Saved on this device</p>
           <div className="flex flex-col sm:flex-row gap-2 mt-4">
             <Button onClick={onResume} className="sm:flex-1"><PlayCircle className="w-5 h-5" /> Resume job</Button>
             <Button variant="secondary" onClick={() => onStart()}><RotateCcw className="w-5 h-5" /> Start over</Button>

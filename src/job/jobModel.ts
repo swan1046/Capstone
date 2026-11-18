@@ -1,17 +1,21 @@
 import { ConnectedPump } from '../services/usbDevice.ts';
 import { DiagnosticReport, TriageReport } from '../types/index.ts';
 import { GUIDE_SPECS } from '../data/troubleshootingGuide.ts';
+import type { GlossaryKey } from '../data/glossary.ts';
 
 export type StepId = 'connect' | 'intake' | 'diagnose' | 'repair' | 'verify' | 'close';
 
 export const STEPS: Array<{ id: StepId; label: string; hint: string }> = [
-  { id: 'connect', label: 'Connect', hint: 'Plug in the pump' },
-  { id: 'intake', label: 'Intake', hint: 'What was reported' },
-  { id: 'diagnose', label: 'Diagnose', hint: 'Likely causes' },
-  { id: 'repair', label: 'Repair', hint: 'Ordered checks' },
-  { id: 'verify', label: 'Verify', hint: 'PVT before release' },
-  { id: 'close', label: 'Close out', hint: 'Outcome and save' },
+  { id: 'connect', label: 'Connect pump', hint: 'Plug in or enter the ID' },
+  { id: 'intake', label: 'Describe problem', hint: 'Event code and report' },
+  { id: 'diagnose', label: 'Diagnose', hint: 'See likely causes' },
+  { id: 'repair', label: 'Repair', hint: 'Work through the checks' },
+  { id: 'verify', label: 'Verify (PVT)', hint: 'Safety tests before release' },
+  { id: 'close', label: 'Close out', hint: 'Record outcome and save' },
 ];
+
+/** The step after this one, for "Next:" labels. */
+export const nextStepLabel = (id: StepId) => STEPS[STEPS.findIndex((s) => s.id === id) + 1]?.label;
 
 export type StepResult = 'fixed' | 'not_fixed';
 export type PvtResult = 'pass' | 'fail';
@@ -61,17 +65,18 @@ export interface PvtCheck {
   key: string;
   label: string;
   spec: string;
+  term?: GlossaryKey;
   numeric?: { unit: string; min: number; max: number; field: 'pressurePsi' | 'weightGrams' };
 }
 
 export const PVT_CHECKS: PvtCheck[] = [
-  { key: 'rate', label: 'Rate accuracy (gravimetric)', spec: GUIDE_SPECS[0].spec, numeric: { unit: 'g', min: 9.5, max: 10.5, field: 'weightGrams' } },
-  { key: 'pressure', label: 'Patient-side occlusion pressure', spec: GUIDE_SPECS[1].spec, numeric: { unit: 'psi', min: 7.5, max: 10.5, field: 'pressurePsi' } },
-  { key: 'fluid', label: 'Fluid-side occlusion', spec: GUIDE_SPECS[2].spec },
-  { key: 'air', label: 'Air-in-line sensor', spec: GUIDE_SPECS[3].spec },
-  { key: 'door', label: 'Door ajar / Flo-Stop sensors', spec: GUIDE_SPECS[4].spec },
-  { key: 'functional', label: 'Display, alarm, keypad, IUI connectors', spec: GUIDE_SPECS[5].spec },
-  { key: 'electrical', label: 'Electrical safety', spec: GUIDE_SPECS[6].spec },
+  { key: 'rate', term: 'gravimetric', label: 'Rate accuracy (gravimetric)', spec: GUIDE_SPECS[0].spec, numeric: { unit: 'g', min: 9.5, max: 10.5, field: 'weightGrams' } },
+  { key: 'pressure', term: 'occlusion', label: 'Patient-side occlusion pressure', spec: GUIDE_SPECS[1].spec, numeric: { unit: 'psi', min: 7.5, max: 10.5, field: 'pressurePsi' } },
+  { key: 'fluid', term: 'occlusion', label: 'Fluid-side occlusion', spec: GUIDE_SPECS[2].spec },
+  { key: 'air', term: 'airInLine', label: 'Air-in-line sensor', spec: GUIDE_SPECS[3].spec },
+  { key: 'door', term: 'floStop', label: 'Door ajar / Flo-Stop sensors', spec: GUIDE_SPECS[4].spec },
+  { key: 'functional', term: 'iui', label: 'Display, alarm, keypad, IUI connectors', spec: GUIDE_SPECS[5].spec },
+  { key: 'electrical', term: 'electrical', label: 'Electrical safety', spec: GUIDE_SPECS[6].spec },
 ];
 
 export function pvtStatus(job: Job): { done: number; total: number; failed: boolean; allPassed: boolean } {

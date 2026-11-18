@@ -41,7 +41,7 @@ export function JobFlow({ job, setJob, onExit, onFinish }: { job: Job; setJob: (
               {job.pump?.method === 'usb' && <Cable className="w-4 h-4 text-emerald-600" aria-label="Connected over USB-C" />}
               {job.pump?.assetId || (job.unidentified ? 'Unidentified pump' : 'New bench job')}
             </p>
-            <p className="text-[12px] text-slate-500 lg:hidden">Step {index + 1} of {STEPS.length} · {STEPS[index].label}</p>
+            <p className="text-[12px] text-slate-500 lg:hidden">{STEPS[index].label}</p>
           </div>
           <button
             onClick={() => setConsultOpen(true)}

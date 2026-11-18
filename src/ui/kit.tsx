@@ -65,7 +65,7 @@ export function Banner({
 }: {
   tone: Tone;
   icon: React.ComponentType<{ className?: string }>;
-  title: string;
+  title: React.ReactNode;
   children?: React.ReactNode;
 }) {
   const t = toneStyles[tone];
@@ -123,7 +123,7 @@ export function Row({
   );
 }
 
-export function Field({ label, hint, children }: { label: string; hint?: React.ReactNode; children: React.ReactNode }) {
+export function Field({ label, hint, children }: { label: React.ReactNode; hint?: React.ReactNode; children: React.ReactNode }) {
   return (
     <label className="block">
       <span className="flex items-baseline justify-between gap-2 mb-1.5">

@@ -17,7 +17,8 @@ import {
   X,
 } from 'lucide-react';
 import { Banner, Button, Card, Chip, Field, Row, SectionTitle, Sheet, Toggle2, UsbIllustration, inputClass } from '../ui/kit.tsx';
-import { Job, Outcome, PVT_CHECKS, StepId, isEscalated, isTriage, pvtStatus } from './jobModel.ts';
+import { Job, Outcome, PVT_CHECKS, STEPS, StepId, isEscalated, isTriage, nextStepLabel, pvtStatus } from './jobModel.ts';
+import { InfoTip, Term } from '../ui/Term.tsx';
 import { isNativeApp } from '../lib/platform.ts';
 
 export const NATIVE_SIGN_IN_NOTE = 'Saving to History needs Google sign-in, which is not set up in the iPhone app yet. Use the web version to save jobs.';
@@ -36,16 +37,20 @@ export interface StepProps {
 }
 
 /** Content area plus a sticky action bar pinned to the bottom of the screen. */
-export function StepLayout({ title, lead, footer, children }: { title: string; lead?: string; footer: React.ReactNode; children: React.ReactNode }) {
+export function StepLayout({ step, next: nextOverride, title, lead, note, footer, children }: { step: StepId; next?: string; title: string; lead?: React.ReactNode; note?: React.ReactNode; footer: React.ReactNode; children: React.ReactNode }) {
+  const n = STEPS.findIndex((s) => s.id === step) + 1;
+  const next = nextOverride ?? nextStepLabel(step);
   return (
     <>
       <div className="px-4 md:px-8 pt-5 pb-32 max-w-2xl w-full mx-auto">
+        <p className="text-[13px] font-semibold text-emerald-700 mb-1">Step {n} of {STEPS.length}{next ? ` · Next: ${next}` : ' · Last step'}</p>
         <h1 className="text-[26px] leading-tight font-bold text-slate-900">{title}</h1>
         {lead && <p className="text-[15px] text-slate-600 mt-1.5 mb-5">{lead}</p>}
         {!lead && <div className="mb-5" />}
         <div className="space-y-4">{children}</div>
       </div>
       <div className="sticky bottom-0 mt-auto bg-gradient-to-t from-[#f2f2f7] via-[#f2f2f7] to-[#f2f2f7]/0 pt-6 px-4 md:px-8 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        {note && <p className="max-w-2xl mx-auto mb-2 rounded-xl bg-white border border-slate-200 px-3 py-2 text-[14px] leading-snug text-slate-700 shadow-sm">{note}</p>}
         <div className="max-w-2xl mx-auto flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">{footer}</div>
       </div>
     </>
@@ -80,9 +85,10 @@ export function ConnectStep({ job, update, go }: StepProps) {
     const p = job.pump;
     return (
       <StepLayout
+        step="connect"
         title={p.method === 'usb' ? 'Pump connected' : 'Pump identified'}
         lead={p.method === 'usb' ? 'Identity and event log were read from the module over USB-C.' : 'Entered by hand. The device event log is only available over USB-C.'}
-        footer={<Button full onClick={() => go('intake')}>Continue to intake <ChevronRight className="w-5 h-5" /></Button>}
+        footer={<Button full onClick={() => go('intake')}>Next: Describe the problem <ChevronRight className="w-5 h-5" /></Button>}
       >
         <Card>
           <div className="flex items-center gap-3 px-4 pt-4 pb-3">
@@ -99,14 +105,14 @@ export function ConnectStep({ job, update, go }: StepProps) {
           </div>
           <div className="border-t border-slate-100">
             <Row title="Serial number" right={<span className="font-mono text-[14px] text-slate-700">{p.serialNumber}</span>} />
-            <Row title="Firmware" right={<span className="font-mono text-[14px] text-slate-700">{p.firmware}</span>} />
+            <Row title={<Term k="firmware" />} right={<span className="font-mono text-[14px] text-slate-700">{p.firmware}</span>} />
             <Row title="Facility" right={<span className="text-[14px] text-slate-700 text-right">{p.facility}</span>} />
-            <Row title="PC Unit channel" right={<span className="text-[14px] text-slate-700">{p.channel}</span>} />
+            <Row title={<Term k="channel" />} right={<span className="text-[14px] text-slate-700">{p.channel}</span>} />
           </div>
         </Card>
         {p.method === 'usb' && (
           <>
-            <SectionTitle>Recent device events</SectionTitle>
+            <SectionTitle>Recent device <Term k="eventCode">events</Term></SectionTitle>
             <Card>
               {p.eventLog.length === 0 && <Row title="No events logged" subtitle="The module has no stored fault events." />}
               {p.eventLog.map((e, i) => (
@@ -121,6 +127,7 @@ export function ConnectStep({ job, update, go }: StepProps) {
 
   return (
     <StepLayout
+      step="connect"
       title="Connect the pump"
       lead={target ? `Plug ${target.asset_id} into this iPhone or iPad with a USB-C cable.` : 'Plug the pump module into this iPhone or iPad with a USB-C cable.'}
       footer={
@@ -139,7 +146,7 @@ export function ConnectStep({ job, update, go }: StepProps) {
 
       <SectionTitle>No cable?</SectionTitle>
       <Card className="p-4 space-y-3">
-        <Field label="Enter the asset ID or serial number">
+        <Field label={<>Enter the <Term k="assetId">asset ID</Term> or serial number</>}>
           <div className="relative">
             <Search className="w-5 h-5 text-slate-400 absolute left-3 top-3.5" />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. PM-1037" autoCapitalize="characters" className={`${inputClass} pl-10 font-mono`} />
@@ -195,17 +202,18 @@ export function IntakeStep({ job, update, go }: StepProps) {
 
   return (
     <StepLayout
-      title="What was reported?"
-      lead="Capture the clinical report before opening the pump."
-      footer={<Button full onClick={run}>Run diagnosis <ChevronRight className="w-5 h-5" /></Button>}
+      step="intake"
+      title="Describe the problem"
+      lead="Record what the clinical floor reported before you open the pump."
+      footer={<Button full onClick={run}>Next: Diagnose this pump <ChevronRight className="w-5 h-5" /></Button>}
     >
       {job.unidentified && (
         <Banner tone="amber" icon={AlertTriangle} title="No asset ID">
-          Repair history can’t be checked, so a Rule 3.1 repeat-repair escalation can’t be detected. Identify the pump if at all possible.
+          Repair history can’t be checked, so a <Term k="rule31" /> repeat-repair escalation can’t be detected. Identify the pump if at all possible.
         </Banner>
       )}
       <Card className="p-4 space-y-5">
-        <Field label="Event code on the pump" hint={latest ? <>Latest on device: <b className="font-mono">{latest.code}</b></> : undefined}>
+        <Field label={<><Term k="eventCode" /> on the pump</>} hint={latest ? <>Latest on device: <b className="font-mono">{latest.code}</b></> : undefined}>
           <select value={job.errorCode} onChange={(e) => update({ errorCode: e.target.value })} className={inputClass}>
             <option value="NONE">No code shown</option>
             {errorCodes.filter((c) => c.error_code !== 'NONE').map((c) => (
@@ -233,8 +241,8 @@ export function IntakeStep({ job, update, go }: StepProps) {
 
 function TriageResult({ r, go }: { r: TriageReport; go: StepProps['go'] }) {
   return (
-    <StepLayout title="Need more information" lead="The report is too vague to rank causes safely." footer={<Button full onClick={() => go('intake')}><RotateCcw className="w-5 h-5" /> Update intake and re-run</Button>}>
-      <Banner tone="amber" icon={AlertTriangle} title="Triage mode: no cause or part is suggested yet">{r.nextStepInstruction}</Banner>
+    <StepLayout step="diagnose" next="Describe problem (re-run)" title="Need more information" lead="The report is too vague to rank causes safely." note="Do the checks below, then add what you found to the problem description." footer={<Button full onClick={() => go('intake')}><RotateCcw className="w-5 h-5" /> Back: Update the problem and re-run</Button>}>
+      <Banner tone="amber" icon={AlertTriangle} title={<><Term k="triage">Triage mode</Term>: no cause or part is suggested yet</>}>{r.nextStepInstruction}</Banner>
       <SectionTitle>Quick checks first</SectionTitle>
       <Card>
         {r.intakeChecklist.map((c) => (
@@ -265,14 +273,17 @@ function EscalationResult({ r, update, go }: { r: DiagnosticReport } & Pick<Step
   const e = r.escalation;
   return (
     <StepLayout
+      step="diagnose"
+      next="Close out"
       title="Stop: escalate this pump"
-      lead="Routine repair is suspended for this module."
+      lead={<>Routine repair is suspended for this module. Repair and Verify are skipped.</>}
+      note={<>Next: <Term k="tagOut">tag the pump out</Term> and close the job for supervisor review.</>}
       footer={<Button variant="danger" full onClick={() => { update({ outcome: 'escalated' }); go('close'); }}>Tag out and escalate <ChevronRight className="w-5 h-5" /></Button>}
     >
-      <Banner tone="red" icon={AlertOctagon} title={`Rule 3.1 · ${e.repair_count_12m} ${e.subsystem} repairs in 12 months`}>
+      <Banner tone="red" icon={AlertOctagon} title={<><Term k="rule31" /> · {e.repair_count_12m} {e.subsystem} repairs in 12 months</>}>
         Repeated repairs on the same subsystem point to a shared root cause. Do not recalibrate or replace parts. A supervisor must sign off.
       </Banner>
-      <SectionTitle>Repairs counted</SectionTitle>
+      <SectionTitle>Repairs counted (<Term k="workOrder">work orders</Term>)</SectionTitle>
       <Card>
         {e.repairs.map((w) => (
           <Row key={w.work_order_id} title={<span><span className="font-mono">{w.work_order_id}</span> · {w.failed_component}</span>} subtitle={`${w.date_reported} · ${w.error_code} · ${w.repair_action || w.root_cause}`} />
@@ -296,23 +307,23 @@ export function DiagnoseStep({ job, update, go }: StepProps) {
   const rankings = (d.assetAdjustedRankings?.length ? d.assetAdjustedRankings : d.rankings).slice(0, 4);
   const [top, ...rest] = rankings;
   return (
-    <StepLayout title="Likely causes" lead="Ranked from this pump’s history and the fleet’s repair records." footer={<Button full onClick={() => go('repair')}>Start repair checks <ChevronRight className="w-5 h-5" /></Button>}>
-      <Banner tone="amber" icon={ShieldCheck} title="Keep this pump tagged out">It stays out of service until the repair is done and every PVT check passes.</Banner>
+    <StepLayout step="diagnose" title="Likely causes" lead="Ranked from this pump’s history and the fleet’s repair records." footer={<Button full onClick={() => go('repair')}>Next: Start repair checks <ChevronRight className="w-5 h-5" /></Button>}>
+      <Banner tone="amber" icon={ShieldCheck} title={<>Keep this pump <Term k="tagOut">tagged out</Term></>}>It stays out of service until the repair is done and every <Term k="pvt" /> check passes.</Banner>
       {d.intakeConflict?.hasConflict && <Banner tone="amber" icon={AlertTriangle} title="The code and the report don’t match">{d.intakeConflict.message}</Banner>}
 
       {top && (
         <Card className="p-4 space-y-3">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[13px] font-semibold text-emerald-700 uppercase tracking-wide">Most likely</p>
+              <p className="text-[13px] font-semibold text-emerald-700 uppercase tracking-wide">Most likely <Term k="rootCause">cause</Term></p>
               <p className="text-[19px] font-bold text-slate-900 leading-snug mt-0.5">{top.root_cause}</p>
-              <p className="text-[14px] text-slate-600 mt-0.5">Failed component: {top.failed_component}</p>
+              <p className="text-[14px] text-slate-600 mt-0.5"><Term k="failedComponent" />: {top.failed_component}</p>
             </div>
             <span className="text-[28px] font-bold text-slate-900 tabular-nums">{top.likelihood_percent}%</span>
           </div>
           <div className="h-2 rounded-full bg-slate-100 overflow-hidden"><div className="h-full bg-emerald-500 rounded-full" style={{ width: `${top.likelihood_percent}%` }} /></div>
           <div className="flex flex-wrap gap-2">
-            <Chip>{top.count} matching work orders</Chip>
+            <Chip>{top.count} matching <Term k="workOrder">work orders</Term></Chip>
             {d.matchingFaultTree && <Chip tone="blue"><BookOpen className="w-3.5 h-3.5" /> Guide section {d.matchingFaultTree.id}</Chip>}
           </div>
           {top.adjustment_rationale && <p className="text-[14px] text-slate-600">{top.adjustment_rationale}</p>}
@@ -329,7 +340,7 @@ export function DiagnoseStep({ job, update, go }: StepProps) {
       {d.misdiagnosisTraps.length > 0 && (
         <details className="group bg-white rounded-2xl border border-slate-200/80">
           <summary className="list-none flex items-center justify-between px-4 min-h-14 cursor-pointer">
-            <span className="text-[15px] font-semibold text-slate-900 flex items-center gap-2"><AlertTriangle className="w-5 h-5 text-amber-500" /> Known traps for this fault ({d.misdiagnosisTraps.length})</span>
+            <span className="text-[15px] font-semibold text-slate-900 flex items-center gap-2"><AlertTriangle className="w-5 h-5 text-amber-500" /> <Term k="trap">Known traps</Term> for this fault ({d.misdiagnosisTraps.length})</span>
             <ChevronRight className="w-5 h-5 text-slate-400 group-open:rotate-90 transition-transform" />
           </summary>
           <div className="px-4 pb-4 space-y-3">
@@ -375,13 +386,15 @@ export function RepairStep({ job, update, go }: StepProps) {
 
   return (
     <StepLayout
+      step="repair"
       title="Repair checks"
       lead="Work top to bottom. Checks start with the cheapest and least invasive."
+      note={allFailed ? undefined : fixedAt ? undefined : 'To continue, tap “Fixed it” on the check that cleared the fault. If none do, mark each one “Still failing”.'}
       footer={
         allFailed ? (
           <Button variant="danger" full onClick={() => { update({ outcome: 'tagged_out' }); go('close'); }}>Keep tagged out and close job</Button>
         ) : (
-          <Button full disabled={!fixedAt} onClick={() => go('verify')}>Continue to PVT <ChevronRight className="w-5 h-5" /></Button>
+          <Button full disabled={!fixedAt} onClick={() => go('verify')}>Next: Verify the repair (PVT) <ChevronRight className="w-5 h-5" /></Button>
         )
       }
     >
@@ -456,8 +469,10 @@ export function VerifyStep({ job, update, go }: StepProps) {
 
   return (
     <StepLayout
-      title="Performance verification"
-      lead="The pump stays tagged out until every check passes."
+      step="verify"
+      title="Verify the repair (PVT)"
+      lead={<>Run each <Term k="pvt">performance verification</Term> test. The pump stays <Term k="tagOut">tagged out</Term> until every check passes.</>}
+      note={!st.failed && !st.allPassed ? `Record a result for all ${st.total} checks to continue.` : undefined}
       footer={
         st.failed ? (
           <>
@@ -478,7 +493,7 @@ export function VerifyStep({ job, update, go }: StepProps) {
             <div key={c.key} className="px-4 py-3.5 border-b border-slate-100 last:border-0">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-[15px] font-semibold text-slate-900">{c.label}</p>
+                  <p className="text-[15px] font-semibold text-slate-900">{c.label}{c.term && <> <InfoTip k={c.term} /></>}</p>
                   <p className="text-[13px] text-slate-500">{c.spec}</p>
                 </div>
                 {!c.numeric && (
@@ -576,7 +591,7 @@ export function CloseStep({ job, update, onFinish }: StepProps & { onFinish: () 
   };
 
   return (
-    <StepLayout title="Close out" footer={<Button full variant={job.savedAt ? 'primary' : 'secondary'} onClick={onFinish}>{job.savedAt ? 'Start next job' : 'Finish without saving'}</Button>}>
+    <StepLayout step="close" title="Close out" footer={<Button full variant={job.savedAt ? 'primary' : 'secondary'} onClick={onFinish}>{job.savedAt ? 'Start next job' : 'Finish without saving'}</Button>}>
       <Banner tone={copy.tone} icon={copy.tone === 'green' ? CheckCircle2 : AlertOctagon} title={copy.title}>{copy.body}</Banner>
       <Card>
         <Row title="Pump" right={<span className="font-mono text-[14px]">{assetLabel}</span>} />
@@ -584,7 +599,7 @@ export function CloseStep({ job, update, onFinish }: StepProps & { onFinish: () 
         <Row title="Reported" subtitle={job.reportedProblem || 'Not provided'} />
         {topCause && <Row title="Most likely cause" subtitle={topCause} />}
         {checks.length > 0 && <Row title="Checks done" right={<span className="text-[14px]">{checks.length}</span>} />}
-        {outcome !== 'escalated' && <Row title="PVT" right={<span className="text-[14px]">{st.allPassed ? 'All passed' : st.failed ? 'Failed' : `${st.done} of ${st.total}`}</span>} />}
+        {outcome !== 'escalated' && <Row title={<Term k="pvt" />} right={<span className="text-[14px]">{st.allPassed ? 'All passed' : st.failed ? 'Failed' : `${st.done} of ${st.total}`}</span>} />}
       </Card>
       <Card className="p-4 space-y-3">
         {job.savedAt ? (
