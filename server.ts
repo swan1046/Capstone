@@ -250,6 +250,10 @@ PVT TEST SESSIONS (pvt_test_records.csv):
 ${pvtText}`;
 }
 
+  const SPANISH_REPLY_INSTRUCTION =
+    'LANGUAGE: The technician is using the app in Spanish. Write your whole reply in clear, professional Spanish, even if the question or the evidence is in English. ' +
+    'Keep event codes (EV-112), part numbers (SYN-P-1030), asset IDs, work order IDs, firmware versions, rule numbers and all numeric limits and units exactly as written.';
+
   // Rejects malformed or oversized chat requests before any Gemini call is made.
   function validateChatRequest(body: any): string | null {
     if (!body || typeof body !== 'object') return 'request body must be JSON';
@@ -268,6 +272,7 @@ ${pvtText}`;
     for (const [name, list] of [['assetWorkOrders', assetWorkOrders], ['pvtRecords', pvtRecords]] as const) {
       if (list !== undefined && (!Array.isArray(list) || list.length > 200)) return `${name} must be a list of 200 items or fewer`;
     }
+    if (body.language !== undefined && body.language !== 'en' && body.language !== 'es') return 'language must be en or es';
     for (const field of ['assetId', 'serialNumber', 'firmware', 'errorCode', 'reportedProblem']) {
       const v = body[field];
       if (v !== undefined && (typeof v !== 'string' || v.length > 1000)) return `${field} must be text under 1,000 characters`;
@@ -287,6 +292,7 @@ ${pvtText}`;
         reportedProblem,
         assetWorkOrders,
         pvtRecords,
+        language,
       } = req.body;
 
       const validationError = validateChatRequest(req.body);
@@ -326,7 +332,8 @@ ${pvtText}`;
           },
         ],
         config: {
-          systemInstruction: CHAT_SYSTEM_INSTRUCTION,
+          // The app's language switch decides the reply language. The service-guide evidence stays in English.
+          systemInstruction: language === 'es' ? `${CHAT_SYSTEM_INSTRUCTION}\n\n${SPANISH_REPLY_INSTRUCTION}` : CHAT_SYSTEM_INSTRUCTION,
         },
       });
 

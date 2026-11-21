@@ -77,3 +77,79 @@ export const GLOSSARY = {
 } as const;
 
 export type GlossaryKey = keyof typeof GLOSSARY;
+
+// Spanish versions of the same explanations, shown when the app language is set to Spanish.
+export const GLOSSARY_ES: Record<GlossaryKey, { term: string; text: string }> = {
+  pvt: {
+    term: 'PVT',
+    text: 'Prueba de verificación de rendimiento. Un conjunto de pruebas de seguridad y precisión que la bomba debe aprobar antes de volver a usarse con un paciente.',
+  },
+  rule31: {
+    term: 'Regla 3.1',
+    text: 'Si la misma parte de una bomba se ha reparado 3 o más veces en 12 meses, detenga la reparación de rutina. Un supervisor debe revisar la bomba, porque la causa real probablemente sigue ahí.',
+  },
+  tagOut: {
+    term: 'Fuera de servicio',
+    text: 'La bomba se etiqueta como “no usar” y se mantiene fuera de la atención al paciente hasta que la reparación esté terminada y verificada.',
+  },
+  eventCode: {
+    term: 'Código de evento',
+    text: 'El código de alarma o falla que la bomba guarda cuando algo sale mal, por ejemplo EV-112 para una línea bloqueada del lado del paciente.',
+  },
+  assetId: {
+    term: 'ID de activo',
+    text: 'El número de inventario del hospital para esta bomba, impreso en su etiqueta (por ejemplo PM-1037). Se usa para consultar su historial de reparaciones.',
+  },
+  firmware: {
+    term: 'Firmware',
+    text: 'La versión de software que funciona dentro de la bomba. Algunas fallas solo ocurren en ciertas versiones.',
+  },
+  channel: {
+    term: 'Canal de la PC Unit',
+    text: 'La ranura (A a D) de la unidad de control principal a la que estaba conectado este módulo de bomba.',
+  },
+  workOrder: {
+    term: 'Orden de trabajo',
+    text: 'El registro de una reparación anterior: qué se reportó, qué se encontró y qué se hizo.',
+  },
+  rootCause: {
+    term: 'Causa raíz',
+    text: 'La razón de fondo de la falla, no solo la alarma que mostró la bomba.',
+  },
+  failedComponent: {
+    term: 'Componente averiado',
+    text: 'La pieza física que se encontró rota o desgastada cuando se reparó esta causa anteriormente.',
+  },
+  trap: {
+    term: 'Trampa conocida',
+    text: 'Una reparación equivocada común para esta falla, como recalibrar cuando en realidad una pieza está desgastada. La reparación parece funcionar, pero la falla vuelve.',
+  },
+  triage: {
+    term: 'Triaje',
+    text: 'El reporte todavía no tiene suficiente detalle para clasificar las causas. Haga las revisiones rápidas y las preguntas, y luego vuelva a ejecutar el diagnóstico.',
+  },
+  occlusion: {
+    term: 'Oclusión',
+    text: 'Un bloqueo en la línea IV. La bomba debe sonar una alarma cuando la línea está bloqueada, a la presión correcta.',
+  },
+  gravimetric: {
+    term: 'Precisión de flujo (gravimétrica)',
+    text: 'Pese el líquido que entrega la bomba durante un tiempo fijo para confirmar que bombea la cantidad que indica. En esta prueba, 10 mL deben pesar unos 10 g.',
+  },
+  airInLine: {
+    term: 'Sensor de aire en línea',
+    text: 'El sensor que detiene la bomba y activa una alarma si una burbuja de aire llega a la línea.',
+  },
+  floStop: {
+    term: 'Flo-Stop',
+    text: 'Una pinza del equipo IV que impide el flujo libre cuando se abre la puerta de la bomba. La bomba verifica que esté colocada.',
+  },
+  iui: {
+    term: 'Conectores IUI',
+    text: 'Los conectores a los lados del módulo que lo unen a la unidad de control y a otros módulos.',
+  },
+  electrical: {
+    term: 'Seguridad eléctrica',
+    text: 'Pruebas que confirman que ninguna corriente eléctrica peligrosa puede pasar de la bomba a un paciente o usuario.',
+  },
+};
