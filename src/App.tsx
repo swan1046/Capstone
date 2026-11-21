@@ -7,6 +7,7 @@ import { BenchHome } from './screens/BenchHome.tsx';
 import { FleetScreen } from './screens/FleetScreen.tsx';
 import { HistoryScreen } from './screens/HistoryScreen.tsx';
 import { GuideScreen } from './screens/GuideScreen.tsx';
+import { LanguageProvider, LanguageSwitch, useLang } from './i18n/LanguageContext.tsx';
 
 type Tab = 'bench' | 'fleet' | 'history' | 'guide';
 
@@ -19,13 +20,17 @@ const TABS: Array<{ id: Tab; label: string; title: string; icon: React.Component
 
 export default function App() {
   return (
-    <AuthProvider>
-      <Shell />
-    </AuthProvider>
+    <LanguageProvider>
+      <AuthProvider>
+        <Shell />
+      </AuthProvider>
+    </LanguageProvider>
   );
 }
 
 function Shell() {
+  const { t } = useLang();
+  const tr = t;
   const [tab, setTab] = useState<Tab>('bench');
   const [job, setJobState] = useState<Job | null>(() => loadJob());
   const [jobOpen, setJobOpen] = useState(false);
@@ -41,10 +46,10 @@ function Shell() {
   const leaveJob = () => {
     setJobOpen(false);
     if (!job) return;
-    const step = STEPS.find((s) => s.id === job.current)?.label;
+    const step = t(STEPS.find((s) => s.id === job.current)?.label || '');
     setToast({
-      title: 'Job saved',
-      body: job.savedAt ? 'It is in your History. Tap Resume job to keep going.' : `Saved on this device. Tap Resume job to pick up at ${step}.`,
+      title: t('Job saved'),
+      body: job.savedAt ? t('It is in your History. Tap Resume job to keep going.') : t('Saved on this device. Tap Resume job to pick up at {step}.', { step }),
     });
   };
 
@@ -54,7 +59,7 @@ function Shell() {
   };
 
   const startJob = (assetId?: string) => {
-    if (job && !job.savedAt && (job.pump || job.report) && !window.confirm('Discard the job in progress and start a new one?')) return;
+    if (job && !job.savedAt && (job.pump || job.report) && !window.confirm(t('Discard the job in progress and start a new one?'))) return;
     setJob(newJob(assetId));
     setJobOpen(true);
     setTab('bench');
@@ -73,7 +78,7 @@ function Shell() {
       <aside className="hidden md:flex md:flex-col w-60 shrink-0 border-r border-slate-200 bg-white/70 pt-[env(safe-area-inset-top)] sticky top-0 h-dvh">
         <div className="px-5 py-5">
           <p className="text-[20px] font-bold">Fault Finder</p>
-          <p className="text-[13px] text-slate-500">Alaris Pump Module 8100</p>
+          <p className="text-[13px] text-slate-500">{t('Alaris Pump Module 8100')}</p>
         </div>
         <nav className="px-3 space-y-1 flex-1" aria-label="Main">
           {TABS.map((t) => (
@@ -83,22 +88,24 @@ function Shell() {
               aria-current={tab === t.id ? 'page' : undefined}
               className={`w-full min-h-12 px-3 rounded-xl flex items-center gap-3 text-[16px] font-medium cursor-pointer ${tab === t.id ? 'bg-emerald-50 text-emerald-800' : 'text-slate-700 active:bg-slate-100'}`}
             >
-              <t.icon className="w-5 h-5" /> {t.label}
+              <t.icon className="w-5 h-5" /> {tr(t.label)}
             </button>
           ))}
         </nav>
-        <p className="px-5 pb-5 text-[12px] text-slate-400">Concept prototype · synthetic data · not for clinical use</p>
+        <div className="px-5 pb-3"><LanguageSwitch /></div>
+        <p className="px-5 pb-5 text-[12px] text-slate-400">{t('Concept prototype · synthetic data · not for clinical use')}</p>
       </aside>
 
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="md:hidden sticky top-0 z-10 bg-[#f2f2f7]/90 backdrop-blur pt-[env(safe-area-inset-top)]">
-          <div className="px-4 pt-3 pb-2">
-            <p className="text-[12px] text-slate-500">Fault Finder · Alaris 8100 · synthetic data</p>
-            <h1 className="text-[30px] font-bold leading-tight">{current.title}</h1>
+          <div className="relative px-4 pt-3 pb-2">
+            <p className="text-[12px] text-slate-500">{t('Fault Finder · Alaris 8100 · synthetic data')}</p>
+            <h1 className="text-[30px] font-bold leading-tight pr-24">{t(current.title)}</h1>
+            <LanguageSwitch className="absolute right-4 bottom-2" />
           </div>
         </header>
         <main className="flex-1 px-4 md:px-8 pt-2 md:pt-8 pb-28 md:pb-10 max-w-4xl w-full">
-          <h1 className="hidden md:block text-[30px] font-bold mb-5">{current.title}</h1>
+          <h1 className="hidden md:block text-[30px] font-bold mb-5">{t(current.title)}</h1>
           {tab === 'bench' && <BenchHome activeJob={job} onStart={startJob} onResume={() => setJobOpen(true)} />}
           {tab === 'fleet' && <FleetScreen onStart={startJob} />}
           {tab === 'history' && <HistoryScreen />}
@@ -117,7 +124,7 @@ function Shell() {
               className={`min-h-14 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium cursor-pointer ${tab === t.id ? 'text-emerald-700' : 'text-slate-500'}`}
             >
               <t.icon className="w-6 h-6" />
-              {t.label}
+              {tr(t.label)}
             </button>
           ))}
         </div>

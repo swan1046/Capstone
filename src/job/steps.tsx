@@ -20,6 +20,7 @@ import { Banner, Button, Card, Chip, Field, Row, SectionTitle, Sheet, Toggle2, U
 import { Job, Outcome, PVT_CHECKS, STEPS, StepId, isEscalated, isTriage, nextStepLabel, pvtStatus } from './jobModel.ts';
 import { InfoTip, Term } from '../ui/Term.tsx';
 import { isNativeApp } from '../lib/platform.ts';
+import { useLang } from '../i18n/LanguageContext.tsx';
 
 export const NATIVE_SIGN_IN_NOTE = 'Saving to History needs Google sign-in, which is not set up in the iPhone app yet. Use the web version to save jobs.';
 import { errorCodes, getPartByNumber, runDiagnosis } from '../services/diagnosticEngine.ts';
@@ -38,12 +39,13 @@ export interface StepProps {
 
 /** Content area plus a sticky action bar pinned to the bottom of the screen. */
 export function StepLayout({ step, next: nextOverride, title, lead, note, footer, children }: { step: StepId; next?: string; title: string; lead?: React.ReactNode; note?: React.ReactNode; footer: React.ReactNode; children: React.ReactNode }) {
+  const { t } = useLang();
   const n = STEPS.findIndex((s) => s.id === step) + 1;
   const next = nextOverride ?? nextStepLabel(step);
   return (
     <>
       <div className="px-4 md:px-8 pt-5 pb-32 max-w-2xl w-full mx-auto">
-        <p className="text-[13px] font-semibold text-emerald-700 mb-1">Step {n} of {STEPS.length}{next ? ` · Next: ${next}` : ' · Last step'}</p>
+        <p className="text-[13px] font-semibold text-emerald-700 mb-1">{t('Step {n} of {total}', { n, total: STEPS.length })}{next ? ` · ${t('Next: {step}', { step: t(next) })}` : ` · ${t('Last step')}`}</p>
         <h1 className="text-[26px] leading-tight font-bold text-slate-900">{title}</h1>
         {lead && <p className="text-[15px] text-slate-600 mt-1.5 mb-5">{lead}</p>}
         {!lead && <div className="mb-5" />}
@@ -62,6 +64,7 @@ const resetDownstream: Partial<Job> = { report: null, stepResults: {}, pvt: {}, 
 // ---------------------------------------------------------------- 1. Connect
 
 export function ConnectStep({ job, update, go }: StepProps) {
+  const { t, lang } = useLang();
   const [connecting, setConnecting] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -86,9 +89,9 @@ export function ConnectStep({ job, update, go }: StepProps) {
     return (
       <StepLayout
         step="connect"
-        title={p.method === 'usb' ? 'Pump connected' : 'Pump identified'}
-        lead={p.method === 'usb' ? 'Identity and event log were read from the module over USB-C.' : 'Entered by hand. The device event log is only available over USB-C.'}
-        footer={<Button full onClick={() => go('intake')}>Next: Describe the problem <ChevronRight className="w-5 h-5" /></Button>}
+        title={p.method === 'usb' ? t('Pump connected') : t('Pump identified')}
+        lead={p.method === 'usb' ? t('Identity and event log were read from the module over USB-C.') : t('Entered by hand. The device event log is only available over USB-C.')}
+        footer={<Button full onClick={() => go('intake')}>{t('Next: Describe the problem')} <ChevronRight className="w-5 h-5" /></Button>}
       >
         <Card>
           <div className="flex items-center gap-3 px-4 pt-4 pb-3">
@@ -97,26 +100,26 @@ export function ConnectStep({ job, update, go }: StepProps) {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-[20px] font-bold font-mono">{p.assetId}</p>
-              <p className="text-[13px] text-slate-500">{p.method === 'usb' ? 'USB-C link active (simulated)' : 'Manual entry'}</p>
+              <p className="text-[13px] text-slate-500">{p.method === 'usb' ? t('USB-C link active (simulated)') : t('Manual entry')}</p>
             </div>
             <Button variant="ghost" onClick={() => update({ ...resetDownstream, pump: null, errorCode: 'NONE' })}>
-              <Unplug className="w-4 h-4" /> {p.method === 'usb' ? 'Disconnect' : 'Change'}
+              <Unplug className="w-4 h-4" /> {p.method === 'usb' ? t('Disconnect') : t('Change')}
             </Button>
           </div>
           <div className="border-t border-slate-100">
-            <Row title="Serial number" right={<span className="font-mono text-[14px] text-slate-700">{p.serialNumber}</span>} />
+            <Row title={t('Serial number')} right={<span className="font-mono text-[14px] text-slate-700">{p.serialNumber}</span>} />
             <Row title={<Term k="firmware" />} right={<span className="font-mono text-[14px] text-slate-700">{p.firmware}</span>} />
-            <Row title="Facility" right={<span className="text-[14px] text-slate-700 text-right">{p.facility}</span>} />
+            <Row title={t('Facility')} right={<span className="text-[14px] text-slate-700 text-right">{p.facility}</span>} />
             <Row title={<Term k="channel" />} right={<span className="text-[14px] text-slate-700">{p.channel}</span>} />
           </div>
         </Card>
         {p.method === 'usb' && (
           <>
-            <SectionTitle>Recent device <Term k="eventCode">events</Term></SectionTitle>
+            <SectionTitle>{lang === 'es' ? <><Term k="eventCode">Eventos</Term> recientes del equipo</> : <>Recent device <Term k="eventCode">events</Term></>}</SectionTitle>
             <Card>
-              {p.eventLog.length === 0 && <Row title="No events logged" subtitle="The module has no stored fault events." />}
+              {p.eventLog.length === 0 && <Row title={t('No events logged')} subtitle={t('The module has no stored fault events.')} />}
               {p.eventLog.map((e, i) => (
-                <Row key={i} title={<span><span className="font-mono">{e.code}</span> · {e.name}</span>} subtitle={e.date} right={i === 0 ? <Chip tone="amber">Latest</Chip> : undefined} />
+                <Row key={i} title={<span><span className="font-mono">{e.code}</span> · {t(e.name)}</span>} subtitle={e.date} right={i === 0 ? <Chip tone="amber">{t('Latest')}</Chip> : undefined} />
               ))}
             </Card>
           </>
@@ -128,47 +131,47 @@ export function ConnectStep({ job, update, go }: StepProps) {
   return (
     <StepLayout
       step="connect"
-      title="Connect the pump"
-      lead={target ? `Plug ${target.asset_id} into this iPhone or iPad with a USB-C cable.` : 'Plug the pump module into this iPhone or iPad with a USB-C cable.'}
+      title={t('Connect the pump')}
+      lead={target ? t('Plug {pump} into this iPhone or iPad with a USB-C cable.', { pump: target.asset_id }) : t('Plug the pump module into this iPhone or iPad with a USB-C cable.')}
       footer={
         <Button full disabled={connecting} onClick={() => (target ? connect(target) : setPickerOpen(true))}>
-          {connecting ? <><Loader2 className="w-5 h-5 animate-spin" /> Reading pump over USB-C…</> : <><Cable className="w-5 h-5" /> Connect pump</>}
+          {connecting ? <><Loader2 className="w-5 h-5 animate-spin" /> {t('Reading pump over USB-C…')}</> : <><Cable className="w-5 h-5" /> {t('Connect pump')}</>}
         </Button>
       }
     >
       <Card className="p-5 flex flex-col items-center text-center gap-3">
         <UsbIllustration connected={connecting} />
         <p className="text-[14px] text-slate-600 max-w-sm">
-          Fault Finder reads the asset ID, firmware and recent fault events from the module, so nothing has to be typed.
+          {t('Fault Finder reads the asset ID, firmware and recent fault events from the module, so nothing has to be typed.')}
         </p>
-        <span className="inline-block rounded-lg bg-slate-100 px-2.5 py-1 text-[12px] font-semibold text-slate-700">Prototype: the USB-C link is simulated with synthetic pumps</span>
+        <span className="inline-block rounded-lg bg-slate-100 px-2.5 py-1 text-[12px] font-semibold text-slate-700">{t('Prototype: the USB-C link is simulated with synthetic pumps')}</span>
       </Card>
 
-      <SectionTitle>No cable?</SectionTitle>
+      <SectionTitle>{t('No cable?')}</SectionTitle>
       <Card className="p-4 space-y-3">
-        <Field label={<>Enter the <Term k="assetId">asset ID</Term> or serial number</>}>
+        <Field label={lang === 'es' ? <>Escriba el <Term k="assetId">ID de activo</Term> o el número de serie</> : <>Enter the <Term k="assetId">asset ID</Term> or serial number</>}>
           <div className="relative">
             <Search className="w-5 h-5 text-slate-400 absolute left-3 top-3.5" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. PM-1037" autoCapitalize="characters" className={`${inputClass} pl-10 font-mono`} />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('e.g. PM-1037')} autoCapitalize="characters" className={`${inputClass} pl-10 font-mono`} />
           </div>
         </Field>
         {query.trim() && (
           <div className="rounded-xl border border-slate-200 overflow-hidden">
-            {matches.length === 0 && <Row title="No pump with that ID in the registry" />}
+            {matches.length === 0 && <Row title={t('No pump with that ID in the registry')} />}
             {matches.map((a) => (
               <Row key={a.asset_id} onClick={() => useManual(a)} title={<span className="font-mono">{a.asset_id}</span>} subtitle={`${a.serial_number} · ${a.facility}`} right={<ChevronRight className="w-5 h-5 text-slate-400" />} />
             ))}
           </div>
         )}
         <button onClick={() => { update({ ...resetDownstream, pump: null, unidentified: true, errorCode: 'NONE' }); go('intake'); }} className="text-[14px] text-slate-500 underline underline-offset-2 min-h-11 cursor-pointer">
-          The pump has no readable ID — continue without one
+          {t('The pump has no readable ID — continue without one')}
         </button>
       </Card>
 
-      <Sheet open={pickerOpen} title="Simulated USB-C link" onClose={() => setPickerOpen(false)}>
+      <Sheet open={pickerOpen} title={t('Simulated USB-C link')} onClose={() => setPickerOpen(false)}>
         <div className="overflow-y-auto p-4 space-y-3">
-          <p className="text-[14px] text-slate-600">In the real app the pump identifies itself. For this prototype, choose which synthetic pump is on the bench.</p>
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search asset ID" className={`${inputClass} font-mono`} />
+          <p className="text-[14px] text-slate-600">{t('In the real app the pump identifies itself. For this prototype, choose which synthetic pump is on the bench.')}</p>
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('Search asset ID')} className={`${inputClass} font-mono`} />
           <Card>
             {(query.trim() ? matches : getFleetSummary().attention.slice(0, 8).map((i) => findPump(i.assetId)!).filter(Boolean)).map((a) => (
               <Row key={a.asset_id} onClick={() => connect(a)} title={<span className="font-mono">{a.asset_id}</span>} subtitle={a.facility} right={<ChevronRight className="w-5 h-5 text-slate-400" />} />
@@ -185,6 +188,7 @@ export function ConnectStep({ job, update, go }: StepProps) {
 const QUICK_REPORTS = ['Check IV set alarm, no restriction', 'Pump not working, pulled from room', 'Door will not latch', 'Air-in-line alarm with a primed set'];
 
 export function IntakeStep({ job, update, go }: StepProps) {
+  const { t, lang } = useLang();
   const latest = job.pump?.eventLog[0];
   const run = () => {
     const report = runDiagnosis({
@@ -203,34 +207,38 @@ export function IntakeStep({ job, update, go }: StepProps) {
   return (
     <StepLayout
       step="intake"
-      title="Describe the problem"
-      lead="Record what the clinical floor reported before you open the pump."
-      footer={<Button full onClick={run}>Next: Diagnose this pump <ChevronRight className="w-5 h-5" /></Button>}
+      title={t('Describe the problem')}
+      lead={t('Record what the clinical floor reported before you open the pump.')}
+      footer={<Button full onClick={run}>{t('Next: Diagnose this pump')} <ChevronRight className="w-5 h-5" /></Button>}
     >
       {job.unidentified && (
-        <Banner tone="amber" icon={AlertTriangle} title="No asset ID">
-          Repair history can’t be checked, so a <Term k="rule31" /> repeat-repair escalation can’t be detected. Identify the pump if at all possible.
+        <Banner tone="amber" icon={AlertTriangle} title={t('No asset ID')}>
+          {lang === 'es' ? (
+            <>No se puede revisar el historial de reparaciones, así que no se puede detectar una escalación por reparación repetida según la <Term k="rule31" />. Identifique la bomba si es posible.</>
+          ) : (
+            <>Repair history can’t be checked, so a <Term k="rule31" /> repeat-repair escalation can’t be detected. Identify the pump if at all possible.</>
+          )}
         </Banner>
       )}
       <Card className="p-4 space-y-5">
-        <Field label={<><Term k="eventCode" /> on the pump</>} hint={latest ? <>Latest on device: <b className="font-mono">{latest.code}</b></> : undefined}>
+        <Field label={lang === 'es' ? <><Term k="eventCode" /> en la bomba</> : <><Term k="eventCode" /> on the pump</>} hint={latest ? <>{t('Latest on device:')} <b className="font-mono">{latest.code}</b></> : undefined}>
           <select value={job.errorCode} onChange={(e) => update({ errorCode: e.target.value })} className={inputClass}>
-            <option value="NONE">No code shown</option>
+            <option value="NONE">{t('No code shown')}</option>
             {errorCodes.filter((c) => c.error_code !== 'NONE').map((c) => (
-              <option key={c.error_code} value={c.error_code}>{c.error_code} · {c.name}</option>
+              <option key={c.error_code} value={c.error_code}>{c.error_code} · {t(c.name)}</option>
             ))}
           </select>
         </Field>
-        <Field label="Problem reported by the clinical floor">
-          <textarea value={job.reportedProblem} onChange={(e) => update({ reportedProblem: e.target.value })} rows={3} maxLength={500} placeholder="What the nurse wrote on the tag" className={`${inputClass} py-3`} />
+        <Field label={t('Problem reported by the clinical floor')}>
+          <textarea value={job.reportedProblem} onChange={(e) => update({ reportedProblem: e.target.value })} rows={3} maxLength={500} placeholder={t('What the nurse wrote on the tag')} className={`${inputClass} py-3`} />
         </Field>
         <div className="flex flex-wrap gap-2 -mt-2">
           {QUICK_REPORTS.map((q) => (
-            <button key={q} onClick={() => update({ reportedProblem: q })} className="min-h-10 px-3 rounded-full bg-slate-100 text-[13px] text-slate-700 active:bg-slate-200 cursor-pointer">{q}</button>
+            <button key={q} onClick={() => update({ reportedProblem: q })} className="min-h-10 px-3 rounded-full bg-slate-100 text-[13px] text-slate-700 active:bg-slate-200 cursor-pointer">{t(q)}</button>
           ))}
         </div>
-        <Field label="Your bench observations" hint="Optional">
-          <textarea value={job.benchNotes} onChange={(e) => update({ benchNotes: e.target.value })} rows={2} maxLength={500} placeholder="e.g. bezel cracked near latch" className={`${inputClass} py-3`} />
+        <Field label={t('Your bench observations')} hint={t('Optional')}>
+          <textarea value={job.benchNotes} onChange={(e) => update({ benchNotes: e.target.value })} rows={2} maxLength={500} placeholder={t('e.g. bezel cracked near latch')} className={`${inputClass} py-3`} />
         </Field>
       </Card>
     </StepLayout>
@@ -240,28 +248,29 @@ export function IntakeStep({ job, update, go }: StepProps) {
 // ---------------------------------------------------------------- 3. Diagnose
 
 function TriageResult({ r, go }: { r: TriageReport; go: StepProps['go'] }) {
+  const { t, lang } = useLang();
   return (
-    <StepLayout step="diagnose" next="Describe problem (re-run)" title="Need more information" lead="The report is too vague to rank causes safely." note="Do the checks below, then add what you found to the problem description." footer={<Button full onClick={() => go('intake')}><RotateCcw className="w-5 h-5" /> Back: Update the problem and re-run</Button>}>
-      <Banner tone="amber" icon={AlertTriangle} title={<><Term k="triage">Triage mode</Term>: no cause or part is suggested yet</>}>{r.nextStepInstruction}</Banner>
-      <SectionTitle>Quick checks first</SectionTitle>
+    <StepLayout step="diagnose" next="Describe problem (re-run)" title={t('Need more information')} lead={t('The report is too vague to rank causes safely.')} note={t('Do the checks below, then add what you found to the problem description.')} footer={<Button full onClick={() => go('intake')}><RotateCcw className="w-5 h-5" /> {t('Back: Update the problem and re-run')}</Button>}>
+      <Banner tone="amber" icon={AlertTriangle} title={lang === 'es' ? <><Term k="triage">Modo de triaje</Term>: todavía no se sugiere ninguna causa ni pieza</> : <><Term k="triage">Triage mode</Term>: no cause or part is suggested yet</>}>{t(r.nextStepInstruction)}</Banner>
+      <SectionTitle>{t('Quick checks first')}</SectionTitle>
       <Card>
         {r.intakeChecklist.map((c) => (
-          <Row key={c.step} leading={<span className="w-7 h-7 rounded-full bg-slate-100 text-[13px] font-bold flex items-center justify-center shrink-0">{c.step}</span>} title={c.title} subtitle={c.instruction} right={<Chip>{c.timeEstimate}</Chip>} />
+          <Row key={c.step} leading={<span className="w-7 h-7 rounded-full bg-slate-100 text-[13px] font-bold flex items-center justify-center shrink-0">{c.step}</span>} title={t(c.title)} subtitle={t(c.instruction)} right={<Chip>{t(c.timeEstimate)}</Chip>} />
         ))}
       </Card>
       {r.clinicalQuestions.length > 0 && (
         <>
-          <SectionTitle>Ask the clinical unit</SectionTitle>
+          <SectionTitle>{t('Ask the clinical unit')}</SectionTitle>
           <Card className="p-4">
-            <ul className="list-disc pl-5 space-y-1.5 text-[15px] text-slate-800">{r.clinicalQuestions.map((q) => <li key={q}>{q}</li>)}</ul>
+            <ul className="list-disc pl-5 space-y-1.5 text-[15px] text-slate-800">{r.clinicalQuestions.map((q) => <li key={q}>{t(q)}</li>)}</ul>
           </Card>
         </>
       )}
       {r.commonCausesWhenNone.length > 0 && (
         <>
-          <SectionTitle>Most common causes with no code</SectionTitle>
+          <SectionTitle>{t('Most common causes with no code')}</SectionTitle>
           <Card>
-            {r.commonCausesWhenNone.slice(0, 4).map((c) => <Row key={c.root_cause} title={c.root_cause} subtitle={c.quickCheck} right={<Chip>{c.percent}%</Chip>} />)}
+            {r.commonCausesWhenNone.slice(0, 4).map((c) => <Row key={c.root_cause} title={t(c.root_cause)} subtitle={t(c.quickCheck)} right={<Chip>{c.percent}%</Chip>} />)}
           </Card>
         </>
       )}
@@ -270,34 +279,36 @@ function TriageResult({ r, go }: { r: TriageReport; go: StepProps['go'] }) {
 }
 
 function EscalationResult({ r, update, go }: { r: DiagnosticReport } & Pick<StepProps, 'update' | 'go'>) {
+  const { t, lang } = useLang();
   const e = r.escalation;
   return (
     <StepLayout
       step="diagnose"
       next="Close out"
-      title="Stop: escalate this pump"
-      lead={<>Routine repair is suspended for this module. Repair and Verify are skipped.</>}
-      note={<>Next: <Term k="tagOut">tag the pump out</Term> and close the job for supervisor review.</>}
-      footer={<Button variant="danger" full onClick={() => { update({ outcome: 'escalated' }); go('close'); }}>Tag out and escalate <ChevronRight className="w-5 h-5" /></Button>}
+      title={t('Stop: escalate this pump')}
+      lead={t('Routine repair is suspended for this module. Repair and Verify are skipped.')}
+      note={lang === 'es' ? <>Siguiente: <Term k="tagOut">etiquete la bomba fuera de servicio</Term> y cierre el trabajo para revisión del supervisor.</> : <>Next: <Term k="tagOut">tag the pump out</Term> and close the job for supervisor review.</>}
+      footer={<Button variant="danger" full onClick={() => { update({ outcome: 'escalated' }); go('close'); }}>{t('Tag out and escalate')} <ChevronRight className="w-5 h-5" /></Button>}
     >
-      <Banner tone="red" icon={AlertOctagon} title={<><Term k="rule31" /> · {e.repair_count_12m} {e.subsystem} repairs in 12 months</>}>
-        Repeated repairs on the same subsystem point to a shared root cause. Do not recalibrate or replace parts. A supervisor must sign off.
+      <Banner tone="red" icon={AlertOctagon} title={<><Term k="rule31" /> · {t('{n} {subsystem} repairs in 12 months', { n: e.repair_count_12m, subsystem: t(e.subsystem) })}</>}>
+        {t('Repeated repairs on the same subsystem point to a shared root cause. Do not recalibrate or replace parts. A supervisor must sign off.')}
       </Banner>
-      <SectionTitle>Repairs counted (<Term k="workOrder">work orders</Term>)</SectionTitle>
+      <SectionTitle>{t('Repairs counted')} (<Term k="workOrder">{t('work orders')}</Term>)</SectionTitle>
       <Card>
         {e.repairs.map((w) => (
-          <Row key={w.work_order_id} title={<span><span className="font-mono">{w.work_order_id}</span> · {w.failed_component}</span>} subtitle={`${w.date_reported} · ${w.error_code} · ${w.repair_action || w.root_cause}`} />
+          <Row key={w.work_order_id} title={<span><span className="font-mono">{w.work_order_id}</span> · {t(w.failed_component)}</span>} subtitle={`${w.date_reported} · ${w.error_code} · ${t(w.repair_action || w.root_cause)}`} />
         ))}
       </Card>
-      <SectionTitle>What to do</SectionTitle>
+      <SectionTitle>{t('What to do')}</SectionTitle>
       <Card className="p-4">
-        <ol className="list-decimal pl-5 space-y-2 text-[15px] text-slate-800">{r.topCauseActionPlan.repair_steps.slice(1).map((s) => <li key={s}>{s}</li>)}</ol>
+        <ol className="list-decimal pl-5 space-y-2 text-[15px] text-slate-800">{r.topCauseActionPlan.repair_steps.slice(1).map((s) => <li key={s}>{t(s)}</li>)}</ol>
       </Card>
     </StepLayout>
   );
 }
 
 export function DiagnoseStep({ job, update, go }: StepProps) {
+  const { t, lang } = useLang();
   const r = job.report;
   if (!r) return null;
   if (isTriage(r)) return <TriageResult r={r} go={go} />;
@@ -307,47 +318,51 @@ export function DiagnoseStep({ job, update, go }: StepProps) {
   const rankings = (d.assetAdjustedRankings?.length ? d.assetAdjustedRankings : d.rankings).slice(0, 4);
   const [top, ...rest] = rankings;
   return (
-    <StepLayout step="diagnose" title="Likely causes" lead="Ranked from this pump’s history and the fleet’s repair records." footer={<Button full onClick={() => go('repair')}>Next: Start repair checks <ChevronRight className="w-5 h-5" /></Button>}>
-      <Banner tone="amber" icon={ShieldCheck} title={<>Keep this pump <Term k="tagOut">tagged out</Term></>}>It stays out of service until the repair is done and every <Term k="pvt" /> check passes.</Banner>
-      {d.intakeConflict?.hasConflict && <Banner tone="amber" icon={AlertTriangle} title="The code and the report don’t match">{d.intakeConflict.message}</Banner>}
+    <StepLayout step="diagnose" title={t('Likely causes')} lead={t('Ranked from this pump’s history and the fleet’s repair records.')} footer={<Button full onClick={() => go('repair')}>{t('Next: Start repair checks')} <ChevronRight className="w-5 h-5" /></Button>}>
+      {lang === 'es' ? (
+        <Banner tone="amber" icon={ShieldCheck} title={<>Mantenga esta bomba <Term k="tagOut">fuera de servicio</Term></>}>Permanece fuera de servicio hasta terminar la reparación y aprobar cada prueba de <Term k="pvt" />.</Banner>
+      ) : (
+        <Banner tone="amber" icon={ShieldCheck} title={<>Keep this pump <Term k="tagOut">tagged out</Term></>}>It stays out of service until the repair is done and every <Term k="pvt" /> check passes.</Banner>
+      )}
+      {d.intakeConflict?.hasConflict && <Banner tone="amber" icon={AlertTriangle} title={t('The code and the report don’t match')}>{t(d.intakeConflict.message)}</Banner>}
 
       {top && (
         <Card className="p-4 space-y-3">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[13px] font-semibold text-emerald-700 uppercase tracking-wide">Most likely <Term k="rootCause">cause</Term></p>
-              <p className="text-[19px] font-bold text-slate-900 leading-snug mt-0.5">{top.root_cause}</p>
-              <p className="text-[14px] text-slate-600 mt-0.5"><Term k="failedComponent" />: {top.failed_component}</p>
+              <p className="text-[13px] font-semibold text-emerald-700 uppercase tracking-wide">{lang === 'es' ? <><Term k="rootCause">Causa</Term> más probable</> : <>Most likely <Term k="rootCause">cause</Term></>}</p>
+              <p className="text-[19px] font-bold text-slate-900 leading-snug mt-0.5">{t(top.root_cause)}</p>
+              <p className="text-[14px] text-slate-600 mt-0.5"><Term k="failedComponent" />: {t(top.failed_component)}</p>
             </div>
             <span className="text-[28px] font-bold text-slate-900 tabular-nums">{top.likelihood_percent}%</span>
           </div>
           <div className="h-2 rounded-full bg-slate-100 overflow-hidden"><div className="h-full bg-emerald-500 rounded-full" style={{ width: `${top.likelihood_percent}%` }} /></div>
           <div className="flex flex-wrap gap-2">
-            <Chip>{top.count} matching <Term k="workOrder">work orders</Term></Chip>
-            {d.matchingFaultTree && <Chip tone="blue"><BookOpen className="w-3.5 h-3.5" /> Guide section {d.matchingFaultTree.id}</Chip>}
+            <Chip>{lang === 'es' ? <>{top.count} <Term k="workOrder">órdenes de trabajo</Term> coincidentes</> : <>{top.count} matching <Term k="workOrder">work orders</Term></>}</Chip>
+            {d.matchingFaultTree && <Chip tone="blue"><BookOpen className="w-3.5 h-3.5" /> {t('Guide section {id}', { id: d.matchingFaultTree.id })}</Chip>}
           </div>
-          {top.adjustment_rationale && <p className="text-[14px] text-slate-600">{top.adjustment_rationale}</p>}
+          {top.adjustment_rationale && <p className="text-[14px] text-slate-600">{t(top.adjustment_rationale)}</p>}
         </Card>
       )}
       {rest.length > 0 && (
         <Card>
-          {rest.map((c) => <Row key={c.root_cause} title={c.root_cause} subtitle={`${c.failed_component} · ${c.count} work orders`} right={<span className="text-[15px] font-semibold tabular-nums text-slate-700">{c.likelihood_percent}%</span>} />)}
+          {rest.map((c) => <Row key={c.root_cause} title={t(c.root_cause)} subtitle={`${t(c.failed_component)} · ${t('{n} work orders', { n: c.count })}`} right={<span className="text-[15px] font-semibold tabular-nums text-slate-700">{c.likelihood_percent}%</span>} />)}
         </Card>
       )}
 
-      {d.potentialSavings?.message && <Banner tone="green" icon={CheckCircle2} title="Try this before ordering parts">{d.potentialSavings.message}</Banner>}
+      {d.potentialSavings?.message && <Banner tone="green" icon={CheckCircle2} title={t('Try this before ordering parts')}>{t(d.potentialSavings.message)}</Banner>}
 
       {d.misdiagnosisTraps.length > 0 && (
         <details className="group bg-white rounded-2xl border border-slate-200/80">
           <summary className="list-none flex items-center justify-between px-4 min-h-14 cursor-pointer">
-            <span className="text-[15px] font-semibold text-slate-900 flex items-center gap-2"><AlertTriangle className="w-5 h-5 text-amber-500" /> <Term k="trap">Known traps</Term> for this fault ({d.misdiagnosisTraps.length})</span>
+            <span className="text-[15px] font-semibold text-slate-900 flex items-center gap-2"><AlertTriangle className="w-5 h-5 text-amber-500" /> {lang === 'es' ? <><Term k="trap">Trampas conocidas</Term> para esta falla</> : <><Term k="trap">Known traps</Term> for this fault</>} ({d.misdiagnosisTraps.length})</span>
             <ChevronRight className="w-5 h-5 text-slate-400 group-open:rotate-90 transition-transform" />
           </summary>
           <div className="px-4 pb-4 space-y-3">
-            {d.misdiagnosisTraps.map((t) => (
-              <div key={t.trap_name} className="border-t border-slate-100 pt-3">
-                <p className="text-[15px] font-semibold text-slate-900">{t.trap_name}</p>
-                <p className="text-[14px] text-slate-600 mt-1">{t.prevention_rule}</p>
+            {d.misdiagnosisTraps.map((trap) => (
+              <div key={trap.trap_name} className="border-t border-slate-100 pt-3">
+                <p className="text-[15px] font-semibold text-slate-900">{t(trap.trap_name)}</p>
+                <p className="text-[14px] text-slate-600 mt-1">{t(trap.prevention_rule)}</p>
               </div>
             ))}
           </div>
@@ -367,6 +382,7 @@ const COST_LABEL: Record<string, { text: string; tone: 'green' | 'blue' | 'amber
 };
 
 export function RepairStep({ job, update, go }: StepProps) {
+  const { t } = useLang();
   const d = job.report as DiagnosticReport;
   const steps = d.diagnosticSteps;
   const fixedAt = steps.find((s) => job.stepResults[s.step_number] === 'fixed')?.step_number;
@@ -387,18 +403,18 @@ export function RepairStep({ job, update, go }: StepProps) {
   return (
     <StepLayout
       step="repair"
-      title="Repair checks"
-      lead="Work top to bottom. Checks start with the cheapest and least invasive."
-      note={allFailed ? undefined : fixedAt ? undefined : 'To continue, tap “Fixed it” on the check that cleared the fault. If none do, mark each one “Still failing”.'}
+      title={t('Repair checks')}
+      lead={t('Work top to bottom. Checks start with the cheapest and least invasive.')}
+      note={allFailed ? undefined : fixedAt ? undefined : t('To continue, tap “Fixed it” on the check that cleared the fault. If none do, mark each one “Still failing”.')}
       footer={
         allFailed ? (
-          <Button variant="danger" full onClick={() => { update({ outcome: 'tagged_out' }); go('close'); }}>Keep tagged out and close job</Button>
+          <Button variant="danger" full onClick={() => { update({ outcome: 'tagged_out' }); go('close'); }}>{t('Keep tagged out and close job')}</Button>
         ) : (
-          <Button full disabled={!fixedAt} onClick={() => go('verify')}>Next: Verify the repair (PVT) <ChevronRight className="w-5 h-5" /></Button>
+          <Button full disabled={!fixedAt} onClick={() => go('verify')}>{t('Next: Verify the repair (PVT)')} <ChevronRight className="w-5 h-5" /></Button>
         )
       }
     >
-      {allFailed && <Banner tone="red" icon={AlertOctagon} title="No check fixed the fault">Keep the pump tagged out and refer it for supervisor review or depot repair.</Banner>}
+      {allFailed && <Banner tone="red" icon={AlertOctagon} title={t('No check fixed the fault')}>{t('Keep the pump tagged out and refer it for supervisor review or depot repair.')}</Banner>}
       {steps.map((s) => {
         const result = job.stepResults[s.step_number];
         const isCurrent = current?.step_number === s.step_number;
@@ -412,22 +428,22 @@ export function RepairStep({ job, update, go }: StepProps) {
               </span>
               <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-[16px] font-semibold text-slate-900">{s.title}</p>
-                  {cost && <Chip tone={cost.tone}>{cost.text}</Chip>}
-                  {result === 'fixed' && <Chip tone="green">Fixed it</Chip>}
-                  {result === 'not_fixed' && <Chip>Still failing</Chip>}
-                  {notNeeded && <Chip>Not needed</Chip>}
+                  <p className="text-[16px] font-semibold text-slate-900">{t(s.title)}</p>
+                  {cost && <Chip tone={cost.tone}>{t(cost.text)}</Chip>}
+                  {result === 'fixed' && <Chip tone="green">{t('Fixed it')}</Chip>}
+                  {result === 'not_fixed' && <Chip>{t('Still failing')}</Chip>}
+                  {notNeeded && <Chip>{t('Not needed')}</Chip>}
                 </div>
                 {(isCurrent || !result) && !notNeeded && (
                   <>
-                    <p className="text-[15px] text-slate-700 mt-2 leading-relaxed">{s.instruction}</p>
-                    {s.threshold_spec && <p className="text-[14px] mt-2"><span className="font-semibold">Spec: </span>{s.threshold_spec}</p>}
+                    <p className="text-[15px] text-slate-700 mt-2 leading-relaxed">{t(s.instruction)}</p>
+                    {s.threshold_spec && <p className="text-[14px] mt-2"><span className="font-semibold">{t('Spec:')} </span>{t(s.threshold_spec)}</p>}
                     {s.type === 'replace' && part && (
                       <div className="mt-3 rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center gap-3">
                         <PackageSearch className="w-5 h-5 text-slate-500 shrink-0" />
                         <div className="text-[14px]">
-                          <p className="font-semibold"><span className="font-mono">{part.part_number}</span> · {part.description}</p>
-                          <p className="text-slate-600">{partInfo ? `${partInfo.in_stock_qty} in stock · ${partInfo.lead_time_days}-day lead time · $${partInfo.unit_cost_usd}` : 'Stock unknown'}</p>
+                          <p className="font-semibold"><span className="font-mono">{part.part_number}</span> · {t(part.description)}</p>
+                          <p className="text-slate-600">{partInfo ? `${t('{n} in stock', { n: partInfo.in_stock_qty })} · ${t('{n}-day lead time', { n: partInfo.lead_time_days })} · $${partInfo.unit_cost_usd}` : t('Stock unknown')}</p>
                         </div>
                       </div>
                     )}
@@ -435,12 +451,12 @@ export function RepairStep({ job, update, go }: StepProps) {
                 )}
                 {isCurrent && (
                   <div className="grid grid-cols-2 gap-2 mt-4">
-                    <Button variant="secondary" onClick={() => setResult(s.step_number, 'not_fixed')}>Still failing</Button>
-                    <Button onClick={() => setResult(s.step_number, 'fixed')}>Fixed it</Button>
+                    <Button variant="secondary" onClick={() => setResult(s.step_number, 'not_fixed')}>{t('Still failing')}</Button>
+                    <Button onClick={() => setResult(s.step_number, 'fixed')}>{t('Fixed it')}</Button>
                   </div>
                 )}
                 {result && (
-                  <button onClick={() => setResult(s.step_number)} className="text-[14px] text-emerald-700 font-medium mt-2 min-h-10 cursor-pointer">Change answer</button>
+                  <button onClick={() => setResult(s.step_number)} className="text-[14px] text-emerald-700 font-medium mt-2 min-h-10 cursor-pointer">{t('Change answer')}</button>
                 )}
               </div>
             </div>
@@ -454,6 +470,7 @@ export function RepairStep({ job, update, go }: StepProps) {
 // ---------------------------------------------------------------- 5. Verify
 
 export function VerifyStep({ job, update, go }: StepProps) {
+  const { t, lang } = useLang();
   const st = pvtStatus(job);
   const finish = (outcome: Outcome) => { update({ outcome }); go('close'); };
 
@@ -470,18 +487,18 @@ export function VerifyStep({ job, update, go }: StepProps) {
   return (
     <StepLayout
       step="verify"
-      title="Verify the repair (PVT)"
-      lead={<>Run each <Term k="pvt">performance verification</Term> test. The pump stays <Term k="tagOut">tagged out</Term> until every check passes.</>}
-      note={!st.failed && !st.allPassed ? `Record a result for all ${st.total} checks to continue.` : undefined}
+      title={t('Verify the repair (PVT)')}
+      lead={lang === 'es' ? <>Haga cada prueba de <Term k="pvt">verificación de rendimiento</Term>. La bomba sigue <Term k="tagOut">fuera de servicio</Term> hasta que se aprueben todas las pruebas.</> : <>Run each <Term k="pvt">performance verification</Term> test. The pump stays <Term k="tagOut">tagged out</Term> until every check passes.</>}
+      note={!st.failed && !st.allPassed ? t('Record a result for all {n} checks to continue.', { n: st.total }) : undefined}
       footer={
         st.failed ? (
           <>
-            <Button variant="secondary" onClick={() => go('repair')}>Back to repair</Button>
-            <Button variant="danger" onClick={() => finish('tagged_out')}>Keep tagged out</Button>
+            <Button variant="secondary" onClick={() => go('repair')}>{t('Back to repair')}</Button>
+            <Button variant="danger" onClick={() => finish('tagged_out')}>{t('Keep tagged out')}</Button>
           </>
         ) : (
           <Button full disabled={!st.allPassed} onClick={() => finish('returned')}>
-            {st.allPassed ? <>Return to service <ChevronRight className="w-5 h-5" /></> : `${st.done} of ${st.total} checks recorded`}
+            {st.allPassed ? <>{t('Return to service')} <ChevronRight className="w-5 h-5" /></> : t('{done} of {total} checks recorded', { done: st.done, total: st.total })}
           </Button>
         )
       }
@@ -493,11 +510,11 @@ export function VerifyStep({ job, update, go }: StepProps) {
             <div key={c.key} className="px-4 py-3.5 border-b border-slate-100 last:border-0">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-[15px] font-semibold text-slate-900">{c.label}{c.term && <> <InfoTip k={c.term} /></>}</p>
-                  <p className="text-[13px] text-slate-500">{c.spec}</p>
+                  <p className="text-[15px] font-semibold text-slate-900">{t(c.label)}{c.term && <> <InfoTip k={c.term} /></>}</p>
+                  <p className="text-[13px] text-slate-500">{t(c.spec)}</p>
                 </div>
                 {!c.numeric && (
-                  <Toggle2 value={res} onChange={(v) => update((latest) => ({ pvt: { ...latest.pvt, [c.key]: v }, outcome: undefined, savedAt: undefined }))} options={[{ value: 'pass', label: 'Pass', tone: 'green' }, { value: 'fail', label: 'Fail', tone: 'red' }]} />
+                  <Toggle2 value={res} onChange={(v) => update((latest) => ({ pvt: { ...latest.pvt, [c.key]: v }, outcome: undefined, savedAt: undefined }))} options={[{ value: 'pass', label: t('Pass'), tone: 'green' }, { value: 'fail', label: t('Fail'), tone: 'red' }]} />
                 )}
               </div>
               {c.numeric && (
@@ -507,22 +524,22 @@ export function VerifyStep({ job, update, go }: StepProps) {
                       inputMode="decimal"
                       value={job[c.numeric.field]}
                       onChange={(e) => setNumeric(c.key, c.numeric!.field, e.target.value, c.numeric!.min, c.numeric!.max)}
-                      placeholder="Reading"
-                      aria-label={`${c.label} reading in ${c.numeric.unit}`}
+                      placeholder={t('Reading')}
+                      aria-label={t('{check} reading in {unit}', { check: t(c.label), unit: c.numeric.unit })}
                       className={`${inputClass} pr-12 font-mono`}
                     />
                     <span className="absolute right-3.5 top-3.5 text-[14px] text-slate-500">{c.numeric.unit}</span>
                   </div>
-                  {res === 'pass' && <Chip tone="green"><Check className="w-3.5 h-3.5" /> In limits</Chip>}
-                  {res === 'fail' && <Chip tone="red"><X className="w-3.5 h-3.5" /> Out of limits ({c.numeric.min}–{c.numeric.max})</Chip>}
+                  {res === 'pass' && <Chip tone="green"><Check className="w-3.5 h-3.5" /> {t('In limits')}</Chip>}
+                  {res === 'fail' && <Chip tone="red"><X className="w-3.5 h-3.5" /> {t('Out of limits')} ({c.numeric.min}–{c.numeric.max})</Chip>}
                 </div>
               )}
             </div>
           );
         })}
       </Card>
-      {st.failed && <Banner tone="red" icon={AlertOctagon} title="PVT failed">Do not return this pump to service. Go back to repair, or keep it tagged out and close the job.</Banner>}
-      {st.allPassed && <Banner tone="green" icon={CheckCircle2} title="All checks passed">The pump can return to service.</Banner>}
+      {st.failed && <Banner tone="red" icon={AlertOctagon} title={t('PVT failed')}>{t('Do not return this pump to service. Go back to repair, or keep it tagged out and close the job.')}</Banner>}
+      {st.allPassed && <Banner tone="green" icon={CheckCircle2} title={t('All checks passed')}>{t('The pump can return to service.')}</Banner>}
     </StepLayout>
   );
 }
@@ -537,6 +554,7 @@ const OUTCOME_COPY: Record<Outcome, { title: string; body: string; tone: 'green'
 
 export function CloseStep({ job, update, onFinish }: StepProps & { onFinish: () => void }) {
   const { user, userProfile, signIn } = useAuth();
+  const { t } = useLang();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const outcome = job.outcome || 'tagged_out';
@@ -545,10 +563,11 @@ export function CloseStep({ job, update, onFinish }: StepProps & { onFinish: () 
   const topCause = d ? (d.assetAdjustedRankings?.[0] || d.rankings[0])?.root_cause || '' : '';
   const checks = d ? d.diagnosticSteps.filter((s) => job.stepResults[s.step_number]) : [];
   const st = pvtStatus(job);
+  // The saved record stays in English so History reads the same whichever language saved it.
   const assetLabel = job.pump?.assetId || 'Unidentified module';
 
   const save = async () => {
-    if (!user) return signIn().catch(() => setError('Sign-in was cancelled.'));
+    if (!user) return signIn().catch(() => setError(t('Sign-in was cancelled.')));
     setSaving(true);
     setError('');
     try {
@@ -584,32 +603,32 @@ export function CloseStep({ job, update, onFinish }: StepProps & { onFinish: () 
       );
       update({ savedAt: new Date().toISOString() });
     } catch {
-      setError('Could not save. Check your connection and try again.');
+      setError(t('Could not save. Check your connection and try again.'));
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <StepLayout step="close" title="Close out" footer={<Button full variant={job.savedAt ? 'primary' : 'secondary'} onClick={onFinish}>{job.savedAt ? 'Start next job' : 'Finish without saving'}</Button>}>
-      <Banner tone={copy.tone} icon={copy.tone === 'green' ? CheckCircle2 : AlertOctagon} title={copy.title}>{copy.body}</Banner>
+    <StepLayout step="close" title={t('Close out')} footer={<Button full variant={job.savedAt ? 'primary' : 'secondary'} onClick={onFinish}>{job.savedAt ? t('Start next job') : t('Finish without saving')}</Button>}>
+      <Banner tone={copy.tone} icon={copy.tone === 'green' ? CheckCircle2 : AlertOctagon} title={t(copy.title)}>{t(copy.body)}</Banner>
       <Card>
-        <Row title="Pump" right={<span className="font-mono text-[14px]">{assetLabel}</span>} />
-        <Row title="Event code" right={<span className="font-mono text-[14px]">{job.errorCode}</span>} />
-        <Row title="Reported" subtitle={job.reportedProblem || 'Not provided'} />
-        {topCause && <Row title="Most likely cause" subtitle={topCause} />}
-        {checks.length > 0 && <Row title="Checks done" right={<span className="text-[14px]">{checks.length}</span>} />}
-        {outcome !== 'escalated' && <Row title={<Term k="pvt" />} right={<span className="text-[14px]">{st.allPassed ? 'All passed' : st.failed ? 'Failed' : `${st.done} of ${st.total}`}</span>} />}
+        <Row title={t('Pump')} right={<span className="font-mono text-[14px]">{t(assetLabel)}</span>} />
+        <Row title={t('Event code')} right={<span className="font-mono text-[14px]">{job.errorCode}</span>} />
+        <Row title={t('Reported')} subtitle={job.reportedProblem || t('Not provided')} />
+        {topCause && <Row title={t('Most likely cause')} subtitle={t(topCause)} />}
+        {checks.length > 0 && <Row title={t('Checks done')} right={<span className="text-[14px]">{checks.length}</span>} />}
+        {outcome !== 'escalated' && <Row title={<Term k="pvt" />} right={<span className="text-[14px]">{st.allPassed ? t('All passed') : st.failed ? t('Failed') : t('{done} of {total}', { done: st.done, total: st.total })}</span>} />}
       </Card>
       <Card className="p-4 space-y-3">
         {job.savedAt ? (
-          <p className="flex items-center gap-2 text-[15px] font-semibold text-emerald-700"><CheckCircle2 className="w-5 h-5" /> Saved to your History</p>
+          <p className="flex items-center gap-2 text-[15px] font-semibold text-emerald-700"><CheckCircle2 className="w-5 h-5" /> {t('Saved to your History')}</p>
         ) : !user && isNativeApp ? (
-          <p className="text-[15px] text-slate-600">{NATIVE_SIGN_IN_NOTE}</p>
+          <p className="text-[15px] text-slate-600">{t(NATIVE_SIGN_IN_NOTE)}</p>
         ) : (
           <>
-            <p className="text-[15px] text-slate-700">{user ? 'Save this job to your History so it follows you across devices.' : 'Sign in to save this job to your History.'}</p>
-            <Button full disabled={saving} onClick={save}>{saving ? <Loader2 className="w-5 h-5 animate-spin" /> : null}{user ? 'Save to History' : 'Sign in with Google'}</Button>
+            <p className="text-[15px] text-slate-700">{user ? t('Save this job to your History so it follows you across devices.') : t('Sign in to save this job to your History.')}</p>
+            <Button full disabled={saving} onClick={save}>{saving ? <Loader2 className="w-5 h-5 animate-spin" /> : null}{user ? t('Save to History') : t('Sign in with Google')}</Button>
             {error && <p className="text-[14px] text-red-700">{error}</p>}
           </>
         )}

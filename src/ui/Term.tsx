@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Info } from 'lucide-react';
-import { GLOSSARY, GlossaryKey } from '../data/glossary.ts';
+import { GLOSSARY, GLOSSARY_ES, GlossaryKey } from '../data/glossary.ts';
+import { Lang, useLang } from '../i18n/LanguageContext.tsx';
+
+const entry = (k: GlossaryKey, lang: Lang) => (lang === 'es' ? GLOSSARY_ES[k] : GLOSSARY[k]);
 
 // Tap-to-explain tooltip. Hover tooltips don't exist on iPhone/iPad, so terms open on tap
 // (and on hover/focus with a mouse). Tapping anywhere else, scrolling or Escape closes it.
@@ -37,7 +40,8 @@ function useTip() {
 }
 
 function Bubble({ k, rect }: { k: GlossaryKey; rect: DOMRect }) {
-  const g = GLOSSARY[k];
+  const { lang } = useLang();
+  const g = entry(k, lang);
   const width = Math.min(300, window.innerWidth - 32);
   const left = Math.max(16, Math.min(rect.left + rect.width / 2 - width / 2, window.innerWidth - width - 16));
   const below = rect.bottom + 180 < window.innerHeight;
@@ -58,6 +62,8 @@ function Bubble({ k, rect }: { k: GlossaryKey; rect: DOMRect }) {
 /** Inline term with a dotted underline. Children default to the glossary's term name. */
 export function Term({ k, children }: { k: GlossaryKey; children?: React.ReactNode }) {
   const { ref, rect, toggle } = useTip();
+  const { lang, t } = useLang();
+  const g = entry(k, lang);
   return (
     <>
       <button
@@ -66,10 +72,10 @@ export function Term({ k, children }: { k: GlossaryKey; children?: React.ReactNo
         onClick={toggle}
         onPointerDown={(e) => e.stopPropagation()}
         aria-expanded={!!rect}
-        aria-label={`${typeof children === 'string' ? children : GLOSSARY[k].term}: what does this mean?`}
+        aria-label={t('{term}: what does this mean?', { term: typeof children === 'string' ? children : g.term })}
         className="inline underline decoration-dotted decoration-2 decoration-current/50 underline-offset-[3px] cursor-help [text-transform:inherit] [letter-spacing:inherit]"
       >
-        {children ?? GLOSSARY[k].term}
+        {children ?? g.term}
       </button>
       {rect && <Bubble k={k} rect={rect} />}
     </>
@@ -79,6 +85,7 @@ export function Term({ k, children }: { k: GlossaryKey; children?: React.ReactNo
 /** Small (i) button for labels that come from data and can't be underlined inline. */
 export function InfoTip({ k }: { k: GlossaryKey }) {
   const { ref, rect, toggle } = useTip();
+  const { lang, t } = useLang();
   return (
     <>
       <button
@@ -87,7 +94,7 @@ export function InfoTip({ k }: { k: GlossaryKey }) {
         onClick={toggle}
         onPointerDown={(e) => e.stopPropagation()}
         aria-expanded={!!rect}
-        aria-label={`What is ${GLOSSARY[k].term}?`}
+        aria-label={t('What is {term}?', { term: entry(k, lang).term })}
         className="inline-flex align-middle items-center justify-center w-7 h-7 -my-1.5 rounded-full text-slate-400 active:bg-slate-100 cursor-help"
       >
         <Info className="w-4 h-4" />

@@ -1,5 +1,6 @@
 import React from 'react';
 import { X } from 'lucide-react';
+import { useLang } from '../i18n/LanguageContext.tsx';
 
 // Small set of touch-first building blocks shared by every screen.
 // Tap targets are at least 44pt tall, per Apple's Human Interface Guidelines.
@@ -183,6 +184,7 @@ export function Sheet({
   onClose: () => void;
   children: React.ReactNode;
 }) {
+  const { t } = useLang();
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end md:items-stretch md:justify-end" role="dialog" aria-modal="true" aria-label={title}>
@@ -190,7 +192,7 @@ export function Sheet({
       <div className="relative w-full md:w-[420px] h-[85dvh] md:h-full bg-white rounded-t-3xl md:rounded-none shadow-2xl flex flex-col">
         <div className="flex items-center justify-between px-4 h-14 border-b border-slate-200 shrink-0">
           <h2 className="text-[17px] font-semibold">{title}</h2>
-          <button onClick={onClose} aria-label="Close" className="w-11 h-11 -mr-2 rounded-full flex items-center justify-center active:bg-slate-100 cursor-pointer">
+          <button onClick={onClose} aria-label={t('Close')} className="w-11 h-11 -mr-2 rounded-full flex items-center justify-center active:bg-slate-100 cursor-pointer">
             <X className="w-5 h-5 text-slate-500" />
           </button>
         </div>
@@ -201,8 +203,9 @@ export function Sheet({
 }
 
 export function UsbIllustration({ connected }: { connected?: boolean }) {
+  const { t } = useLang();
   return (
-    <svg viewBox="0 0 320 120" className="w-full max-w-[320px] h-auto" role="img" aria-label="Tablet connected to an infusion pump module by a USB-C cable">
+    <svg viewBox="0 0 320 120" className="w-full max-w-[320px] h-auto" role="img" aria-label={t('Tablet connected to an infusion pump module by a USB-C cable')}>
       <rect x="8" y="14" width="96" height="92" rx="12" fill="#fff" stroke="#94a3b8" strokeWidth="2" />
       <rect x="18" y="24" width="76" height="66" rx="4" fill="#ecfdf5" />
       <circle cx="56" cy="98" r="3" fill="#94a3b8" />

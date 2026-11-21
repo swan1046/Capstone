@@ -7,6 +7,7 @@ import pvtRecordsData from '../data/pvtRecords.json';
 import { PvtRecord } from '../types/index.ts';
 import { ConnectedPump } from '../services/usbDevice.ts';
 import { apiUrl, isNativeApp } from '../lib/platform.ts';
+import { useLang } from '../i18n/LanguageContext.tsx';
 
 const pvtRecords = pvtRecordsData as unknown as PvtRecord[];
 
@@ -32,6 +33,7 @@ export function ConsultSheet({
   errorCode: string;
   reportedProblem: string;
 }) {
+  const { t, lang } = useLang();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -60,7 +62,7 @@ export function ConsultSheet({
     add({ sender: 'user', content: q });
     setInput('');
     setLoading(true);
-    const failNote = 'No AI answer was generated. The diagnosis and checks in this job are unaffected; use the Guide tab for limits and procedures.';
+    const failNote = t('No AI answer was generated. The diagnosis and checks in this job are unaffected; use the Guide tab for limits and procedures.');
     try {
       const res = await fetch(apiUrl('/api/chat'), {
         method: 'POST',
@@ -68,6 +70,7 @@ export function ConsultSheet({
         body: JSON.stringify({
           message: q,
           history,
+          language: lang, // Consult replies in the language the app is showing
           assetId: assetId || 'not provided',
           serialNumber: pump?.serialNumber || 'not provided',
           firmware: pump?.firmware || 'not provided',
@@ -80,28 +83,28 @@ export function ConsultSheet({
       if (mySession !== session.current) return;
       const data = await res.json().catch(() => ({}));
       if (res.ok && typeof data.reply === 'string' && data.reply.trim()) add({ sender: 'assistant', content: data.reply });
-      else add({ sender: 'assistant', isError: true, content: `Consult is unavailable${data.error ? `: ${data.error}` : ''}. ${failNote}` });
+      else add({ sender: 'assistant', isError: true, content: `${t('Consult is unavailable')}${data.error ? `: ${t(data.error)}` : ''}. ${failNote}` });
     } catch {
       if (mySession !== session.current) return;
-      add({ sender: 'assistant', isError: true, content: `Consult could not reach the server.${isNativeApp ? ' Check that the Fault Finder server is running on your Mac and that this iPhone is on the same Wi-Fi.' : ''} ${failNote}` });
+      add({ sender: 'assistant', isError: true, content: `${t('Consult could not reach the server.')}${isNativeApp ? ` ${t('Check that the Fault Finder server is running on your Mac and that this iPhone is on the same Wi-Fi.')}` : ''} ${failNote}` });
     } finally {
       if (mySession === session.current) setLoading(false);
     }
   };
 
   return (
-    <Sheet open={open} title="Ask Consult" onClose={onClose}>
+    <Sheet open={open} title={t('Ask Consult')} onClose={onClose}>
       <div className="px-4 py-2.5 bg-violet-50 border-b border-violet-100 text-[13px] text-violet-900 flex gap-2">
         <Sparkles className="w-4 h-4 shrink-0 mt-0.5" />
-        <span>AI explanation only. It cannot change the ranked causes or the safety rules.{assetId && <> Context: <b>{assetId}</b>, {errorCode}.</>}</span>
+        <span>{t('AI explanation only. It cannot change the ranked causes or the safety rules.')}{assetId && <> {t('Context:')} <b>{assetId}</b>, {errorCode}.</>}</span>
       </div>
       <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-3">
         {messages.length === 0 && (
           <div className="space-y-2">
-            <p className="text-[14px] text-slate-500">Ask about limits, procedures or this pump’s history. Try:</p>
+            <p className="text-[14px] text-slate-500">{t('Ask about limits, procedures or this pump’s history. Try:')}</p>
             {SUGGESTIONS.map((s) => (
-              <button key={s} onClick={() => send(s)} className="block w-full text-left min-h-11 px-3.5 py-2.5 rounded-xl bg-slate-100 text-[14px] text-slate-800 active:bg-slate-200 cursor-pointer">
-                {s}
+              <button key={s} onClick={() => send(t(s))} className="block w-full text-left min-h-11 px-3.5 py-2.5 rounded-xl bg-slate-100 text-[14px] text-slate-800 active:bg-slate-200 cursor-pointer">
+                {t(s)}
               </button>
             ))}
           </div>
@@ -121,7 +124,7 @@ export function ConsultSheet({
             </div>
           </div>
         ))}
-        {loading && <div className="text-[14px] text-slate-500 px-1">Consult is reviewing the service guide and this pump’s history…</div>}
+        {loading && <div className="text-[14px] text-slate-500 px-1">{t('Consult is reviewing the service guide and this pump’s history…')}</div>}
         <div ref={endRef} />
       </div>
       <form
@@ -134,11 +137,11 @@ export function ConsultSheet({
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask a question"
+          placeholder={t('Ask a question')}
           maxLength={2000}
           className="flex-1 min-h-12 rounded-full border border-slate-300 px-4 text-[16px] focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
         />
-        <button type="submit" disabled={!input.trim() || loading} aria-label="Send" className="w-12 h-12 rounded-full bg-emerald-600 disabled:bg-slate-300 text-white flex items-center justify-center cursor-pointer">
+        <button type="submit" disabled={!input.trim() || loading} aria-label={t('Send')} className="w-12 h-12 rounded-full bg-emerald-600 disabled:bg-slate-300 text-white flex items-center justify-center cursor-pointer">
           <Send className="w-5 h-5" />
         </button>
       </form>
