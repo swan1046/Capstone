@@ -11,7 +11,8 @@
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "ios": "VITE_API_BASE=http://$(ipconfig getifaddr en0 || ipconfig getifaddr en1):3000 vite build && cap sync ios",
-    "ios:open": "cap open ios"
+    "ios:open": "cap open ios",
+    "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "@capacitor/core": "^8.6.2",

@@ -15,7 +15,7 @@ export function FleetScreen({ onStart }: { onStart: (assetId: string) => void })
 
   const tiles = [
     { id: 'attention', label: t('Need attention'), value: f.attention.length, note: t('of {total} pumps', { total: f.total }), tone: 'text-slate-900' },
-    { id: 'escalations', label: lang === 'es' ? <>{t('Escalations')} <Term k="rule31" /></> : <><Term k="rule31" /> escalations</>, value: f.escalations, note: t('3+ repairs in 12 months'), tone: 'text-red-600' },
+    { id: 'escalations', label: lang === 'es' ? <><Term k="rule31" />: revisión del supervisor</> : <><Term k="rule31" /> escalations</>, value: f.escalations, note: t('3+ repairs in 12 months'), tone: 'text-red-600' },
     { id: 'traps', label: t('Repairs that didn’t hold'), value: f.calibrationTraps, note: t('repeat repair needed'), tone: 'text-amber-600' },
     { id: 'pm', label: t('Annual PM due'), value: f.pmDue, note: t('no PM in 11+ months'), tone: 'text-slate-900' },
   ];
