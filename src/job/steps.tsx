@@ -115,7 +115,7 @@ export function ConnectStep({ job, update, go }: StepProps) {
         </Card>
         {p.method === 'usb' && (
           <>
-            <SectionTitle>{lang === 'es' ? <><Term k="eventCode">Eventos</Term> recientes del equipo</> : <>Recent device <Term k="eventCode">events</Term></>}</SectionTitle>
+            <SectionTitle>{lang === 'es' ? <><Term k="eventCode">Eventos</Term> recientes del dispositivo</> : <>Recent device <Term k="eventCode">events</Term></>}</SectionTitle>
             <Card>
               {p.eventLog.length === 0 && <Row title={t('No events logged')} subtitle={t('The module has no stored fault events.')} />}
               {p.eventLog.map((e, i) => (
@@ -214,7 +214,7 @@ export function IntakeStep({ job, update, go }: StepProps) {
       {job.unidentified && (
         <Banner tone="amber" icon={AlertTriangle} title={t('No asset ID')}>
           {lang === 'es' ? (
-            <>No se puede revisar el historial de reparaciones, así que no se puede detectar una escalación por reparación repetida según la <Term k="rule31" />. Identifique la bomba si es posible.</>
+            <>No se puede revisar el historial de reparaciones, así que no se puede detectar si la <Term k="rule31" /> exige revisión del supervisor por reparación repetida. Identifique la bomba si es posible.</>
           ) : (
             <>Repair history can’t be checked, so a <Term k="rule31" /> repeat-repair escalation can’t be detected. Identify the pump if at all possible.</>
           )}
@@ -287,13 +287,13 @@ function EscalationResult({ r, update, go }: { r: DiagnosticReport } & Pick<Step
       next="Close out"
       title={t('Stop: escalate this pump')}
       lead={t('Routine repair is suspended for this module. Repair and Verify are skipped.')}
-      note={lang === 'es' ? <>Siguiente: <Term k="tagOut">etiquete la bomba fuera de servicio</Term> y cierre el trabajo para revisión del supervisor.</> : <>Next: <Term k="tagOut">tag the pump out</Term> and close the job for supervisor review.</>}
+      note={lang === 'es' ? <>Siguiente: <Term k="tagOut">ponga la bomba fuera de servicio</Term> y cierre el trabajo.</> : <>Next: <Term k="tagOut">tag the pump out</Term> and close the job for supervisor review.</>}
       footer={<Button variant="danger" full onClick={() => { update({ outcome: 'escalated' }); go('close'); }}>{t('Tag out and escalate')} <ChevronRight className="w-5 h-5" /></Button>}
     >
       <Banner tone="red" icon={AlertOctagon} title={<><Term k="rule31" /> · {t('{n} {subsystem} repairs in 12 months', { n: e.repair_count_12m, subsystem: t(e.subsystem) })}</>}>
         {t('Repeated repairs on the same subsystem point to a shared root cause. Do not recalibrate or replace parts. A supervisor must sign off.')}
       </Banner>
-      <SectionTitle>{t('Repairs counted')} (<Term k="workOrder">{t('work orders')}</Term>)</SectionTitle>
+      <SectionTitle>{t('Repairs counted')} <span className="whitespace-nowrap">(<Term k="workOrder">{t('work orders')}</Term>)</span></SectionTitle>
       <Card>
         {e.repairs.map((w) => (
           <Row key={w.work_order_id} title={<span><span className="font-mono">{w.work_order_id}</span> · {t(w.failed_component)}</span>} subtitle={`${w.date_reported} · ${w.error_code} · ${t(w.repair_action || w.root_cause)}`} />
@@ -508,8 +508,9 @@ export function VerifyStep({ job, update, go }: StepProps) {
           const res = job.pvt[c.key];
           return (
             <div key={c.key} className="px-4 py-3.5 border-b border-slate-100 last:border-0">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
+              {/* Wraps the Pass/Fail toggle under the label on narrow phones, so long (Spanish) test names keep their width */}
+              <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+                <div className="min-w-0 flex-1 basis-32">
                   <p className="text-[15px] font-semibold text-slate-900">{t(c.label)}{c.term && <> <InfoTip k={c.term} /></>}</p>
                   <p className="text-[13px] text-slate-500">{t(c.spec)}</p>
                 </div>
@@ -518,7 +519,7 @@ export function VerifyStep({ job, update, go }: StepProps) {
                 )}
               </div>
               {c.numeric && (
-                <div className="flex items-center gap-3 mt-2.5">
+                <div className="flex flex-wrap items-center gap-3 mt-2.5">
                   <div className="relative w-40">
                     <input
                       inputMode="decimal"

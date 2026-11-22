@@ -53,7 +53,11 @@ function Bubble({ k, rect }: { k: GlossaryKey; rect: DOMRect }) {
       style={style}
       className="fixed z-[60] block rounded-xl bg-slate-900 text-white p-3 text-left shadow-xl normal-case tracking-normal font-normal"
     >
-      <span className="block text-[14px] font-semibold mb-0.5">{g.term}</span>
+      <span className="block text-[14px] font-semibold mb-0.5">
+        {g.term}
+        {/* Spanish entries name the English OEM term, the one in service manuals and the CMMS */}
+        {'en' in g && g.en && <span className="font-normal text-slate-300"> · EN: {g.en}</span>}
+      </span>
       <span className="block text-[14px] leading-snug text-slate-200">{g.text}</span>
     </span>
   );

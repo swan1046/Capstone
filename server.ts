@@ -3,6 +3,7 @@ import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI } from '@google/genai';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { terminologyForPrompt } from './src/i18n/terminology.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -252,7 +253,13 @@ ${pvtText}`;
 
   const SPANISH_REPLY_INSTRUCTION =
     'LANGUAGE: The technician is using the app in Spanish. Write your whole reply in clear, professional Spanish, even if the question or the evidence is in English. ' +
-    'Keep event codes (EV-112), part numbers (SYN-P-1030), asset IDs, work order IDs, firmware versions, rule numbers and all numeric limits and units exactly as written.';
+    'Keep event codes (EV-112), part numbers (SYN-P-1030), asset IDs, work order IDs, firmware versions, rule numbers and all numeric limits and units exactly as written.\n\n' +
+    'TERMINOLOGY: Use only the approved Spanish terms below, the same ones the app screens use. The first time a term appears in your reply, ' +
+    'write the Spanish term followed by the English term in parentheses, e.g. "oclusión del lado del paciente (patient-side occlusion)"; ' +
+    'technicians document repairs in English and read English OEM manuals. Use "equipo" only for the administration set. ' +
+    'For escalation, state the action ("envíe la bomba a revisión del supervisor") instead of "escalar". ' +
+    'Write neutral professional Spanish, not regional slang. If a term is not on the list, keep the English term rather than inventing a translation.\n' +
+    terminologyForPrompt();
 
   // Rejects malformed or oversized chat requests before any Gemini call is made.
   function validateChatRequest(body: any): string | null {
