@@ -51,11 +51,11 @@ export const ES: Record<string, string> = {
   // ------------------------------------------------------------------ Fleet
   'Need attention': 'Requieren atención',
   'of {total} pumps': 'de {total} bombas',
-  Escalations: 'Escalaciones',
+  Escalations: 'Revisión del supervisor',
   '3+ repairs in 12 months': '3+ reparaciones en 12 meses',
   'Repairs that didn’t hold': 'Reparaciones que no duraron',
   'repeat repair needed': 'se necesita repetir la reparación',
-  'Annual PM due': 'MP anual pendiente',
+  'Annual PM due': 'MP anual pendiente (PM)',
   'no PM in 11+ months': 'sin MP en 11+ meses',
   'Pumps needing attention': 'Bombas que requieren atención',
   All: 'Todas',
@@ -79,7 +79,7 @@ export const ES: Record<string, string> = {
   'Reported:': 'Reportado:',
   Delete: 'Eliminar',
   'Returned to service': 'Devuelta al servicio',
-  Escalated: 'Escalada',
+  Escalated: 'Enviada al supervisor',
   'Tagged out': 'Fuera de servicio',
   Saved: 'Guardado',
   'Saving to History needs Google sign-in, which is not set up in the iPhone app yet. Use the web version to save jobs.':
@@ -104,7 +104,7 @@ export const ES: Record<string, string> = {
   'Connected over USB-C': 'Conectada por USB-C',
   Consult: 'Consultar',
   'Job steps': 'Pasos del trabajo',
-  'Skipped (escalated)': 'Omitido (escalada)',
+  'Skipped (escalated)': 'Omitido (enviada al supervisor)',
   'Connect pump': 'Conectar bomba',
   'Plug in or enter the ID': 'Conecte o escriba el ID',
   'Describe problem': 'Describir problema',
@@ -125,7 +125,7 @@ export const ES: Record<string, string> = {
   'Pump connected': 'Bomba conectada',
   'Pump identified': 'Bomba identificada',
   'Identity and event log were read from the module over USB-C.': 'La identidad y el registro de eventos se leyeron del módulo por USB-C.',
-  'Entered by hand. The device event log is only available over USB-C.': 'Ingresado a mano. El registro de eventos del equipo solo está disponible por USB-C.',
+  'Entered by hand. The device event log is only available over USB-C.': 'Ingresado a mano. El registro de eventos del dispositivo solo está disponible por USB-C.',
   'Next: Describe the problem': 'Siguiente: Describir el problema',
   'USB-C link active (simulated)': 'Enlace USB-C activo (simulado)',
   'Manual entry': 'Ingreso manual',
@@ -154,20 +154,20 @@ export const ES: Record<string, string> = {
 
   // 2. Intake
   'Describe the problem': 'Describa el problema',
-  'Record what the clinical floor reported before you open the pump.': 'Anote lo que reportó el área clínica antes de abrir la bomba.',
+  'Record what the clinical floor reported before you open the pump.': 'Anote lo que reportó la unidad clínica antes de abrir la bomba.',
   'Next: Diagnose this pump': 'Siguiente: Diagnosticar esta bomba',
   'No asset ID': 'Sin ID de activo',
-  'Latest on device:': 'Más reciente en el equipo:',
+  'Latest on device:': 'Más reciente en el dispositivo:',
   'No code shown': 'No se muestra código',
-  'Problem reported by the clinical floor': 'Problema reportado por el área clínica',
+  'Problem reported by the clinical floor': 'Problema reportado por la unidad clínica',
   'What the nurse wrote on the tag': 'Lo que escribió la enfermera en la etiqueta',
   'Your bench observations': 'Sus observaciones en el banco',
   Optional: 'Opcional',
   'e.g. bezel cracked near latch': 'p. ej. bisel agrietado cerca del pestillo',
-  'Check IV set alarm, no restriction': 'Alarma de revisar equipo IV, sin restricción',
+  'Check IV set alarm, no restriction': 'Alarma de revisar equipo IV (Check IV set), sin restricción',
   'Pump not working, pulled from room': 'La bomba no funciona, retirada de la habitación',
   'Door will not latch': 'La puerta no cierra',
-  'Air-in-line alarm with a primed set': 'Alarma de aire en línea con un equipo purgado',
+  'Air-in-line alarm with a primed set': 'Alarma de aire en línea con un equipo de administración purgado',
 
   // 3. Diagnose
   'Need more information': 'Se necesita más información',
@@ -177,9 +177,9 @@ export const ES: Record<string, string> = {
   'Quick checks first': 'Primero, revisiones rápidas',
   'Ask the clinical unit': 'Pregunte a la unidad clínica',
   'Most common causes with no code': 'Causas más comunes sin código',
-  'Stop: escalate this pump': 'Alto: escale esta bomba',
+  'Stop: escalate this pump': 'Alto: envíe a revisión del supervisor',
   'Routine repair is suspended for this module. Repair and Verify are skipped.': 'La reparación de rutina está suspendida para este módulo. Se omiten Reparar y Verificar.',
-  'Tag out and escalate': 'Poner fuera de servicio y escalar',
+  'Tag out and escalate': 'Poner fuera de servicio y enviar al supervisor',
   '{n} {subsystem} repairs in 12 months': '{n} reparaciones de {subsystem} en 12 meses',
   'Repeated repairs on the same subsystem point to a shared root cause. Do not recalibrate or replace parts. A supervisor must sign off.':
     'Las reparaciones repetidas en el mismo subsistema apuntan a una causa raíz común. No recalibre ni reemplace piezas. Un supervisor debe aprobarlo.',
@@ -232,17 +232,17 @@ export const ES: Record<string, string> = {
     'No devuelva esta bomba al servicio. Vuelva a reparar, o manténgala fuera de servicio y cierre el trabajo.',
   'All checks passed': 'Todas las pruebas aprobadas',
   'The pump can return to service.': 'La bomba puede volver al servicio.',
-  'Rate accuracy (gravimetric)': 'Precisión de flujo (gravimétrica)',
-  'Patient-side occlusion pressure': 'Presión de oclusión del lado del paciente',
-  'Fluid-side occlusion': 'Oclusión del lado del líquido',
-  'Air-in-line sensor': 'Sensor de aire en línea',
+  'Rate accuracy (gravimetric)': 'Precisión de flujo (rate accuracy, gravimétrica)',
+  'Patient-side occlusion pressure': 'Presión de oclusión del lado del paciente (patient-side)',
+  'Fluid-side occlusion': 'Oclusión del lado de la fuente (fluid-side)',
+  'Air-in-line sensor': 'Sensor de aire en línea (Air-in-Line, AIL)',
   'Door ajar / Flo-Stop sensors': 'Sensores de puerta abierta / Flo-Stop',
   'Display, alarm, keypad, IUI connectors': 'Pantalla, alarma, teclado, conectores IUI',
   'Electrical safety': 'Seguridad eléctrica',
 
   // 6. Close
   'Kept tagged out': 'Se mantiene fuera de servicio',
-  'Escalated under Rule 3.1': 'Escalada según la Regla 3.1',
+  'Escalated under Rule 3.1': 'Enviada al supervisor según la Regla 3.1',
   'Repair verified. Remove the tag-out and return the pump to rotation.': 'Reparación verificada. Retire la etiqueta de fuera de servicio y devuelva la bomba a la rotación.',
   'The fault is not resolved. The pump must not return to patient use.': 'La falla no está resuelta. La bomba no debe volver a usarse con pacientes.',
   'Tag the pump out and hand it to the Clinical Engineering Supervisor for sign-off.': 'Ponga la bomba fuera de servicio y entréguela al Supervisor de Ingeniería Clínica para su aprobación.',
@@ -270,7 +270,7 @@ export const ES: Record<string, string> = {
   'Context:': 'Contexto:',
   'Ask about limits, procedures or this pump’s history. Try:': 'Pregunte sobre límites, procedimientos o el historial de esta bomba. Pruebe:',
   'What is the patient-side occlusion limit?': '¿Cuál es el límite de oclusión del lado del paciente?',
-  'When does Rule 3.1 escalation apply?': '¿Cuándo aplica la escalación de la Regla 3.1?',
+  'When does Rule 3.1 escalation apply?': '¿Cuándo exige la Regla 3.1 la revisión del supervisor?',
   'Summarize this pump’s repair history': 'Resuma el historial de reparaciones de esta bomba',
   'Consult is reviewing the service guide and this pump’s history…': 'Consult está revisando la guía de servicio y el historial de esta bomba…',
   'Ask a question': 'Haga una pregunta',
@@ -285,9 +285,9 @@ export const ES: Record<string, string> = {
   'the AI service did not return an answer': 'el servicio de IA no devolvió una respuesta',
 
   // ------------------------------------------------------------------ Event codes, subsystems, repair actions
-  'Check IV set': 'Revisar equipo IV',
-  'Patient-side occlusion': 'Oclusión del lado del paciente',
-  'Air in line': 'Aire en línea',
+  'Check IV set': 'Revisar equipo IV (Check IV set)',
+  'Patient-side occlusion': 'Oclusión del lado del paciente (patient-side)',
+  'Air in line': 'Aire en línea (Air-in-Line)',
   'Door open': 'Puerta abierta',
   'Channel communication': 'Comunicación del canal',
   'Pressure sensor out of range': 'Sensor de presión fuera de rango',
@@ -302,22 +302,22 @@ export const ES: Record<string, string> = {
   'No action required': 'No requiere acción',
 
   // ------------------------------------------------------------------ Root causes and components
-  'Patient-side pressure sensor drift': 'Deriva del sensor de presión del lado del paciente',
-  'Patient-side pressure sensor failure': 'Falla del sensor de presión del lado del paciente',
-  'Fluid-side pressure sensor drift': 'Deriva del sensor de presión del lado del líquido',
+  'Patient-side pressure sensor drift': 'Deriva del sensor de presión del lado del paciente (patient-side)',
+  'Patient-side pressure sensor failure': 'Falla del sensor de presión del lado del paciente (patient-side)',
+  'Fluid-side pressure sensor drift': 'Deriva del sensor de presión del lado de la fuente (fluid-side)',
   'Module latch binding': 'Pestillo del módulo trabado',
   'Display failure': 'Falla de pantalla',
   'Keypad wear': 'Desgaste del teclado',
   'IUI connector corrosion': 'Corrosión del conector IUI',
   'Physical damage - bezel / door': 'Daño físico - bisel / puerta',
-  'Air-in-line sensor contamination': 'Contaminación del sensor de aire en línea',
+  'Air-in-line sensor contamination': 'Contaminación del sensor de aire en línea (AIL)',
   'Door sensor wear': 'Desgaste del sensor de puerta',
   'Pumping mechanism wear': 'Desgaste del mecanismo de bombeo',
-  'No fault found - set / use related': 'No se encontró falla - relacionado con el equipo o el uso',
+  'No fault found - set / use related': 'No se encontró falla - relacionado con el equipo de administración o el uso',
   'Chassis frame deflection / recurring platen compression fatigue': 'Deformación del chasis / fatiga recurrente por compresión de la platina',
   'Component failure (demoted)': 'Falla de componente (degradada)',
-  'Pressure sensor (patient-side)': 'Sensor de presión (lado del paciente)',
-  'Pressure sensor (fluid-side)': 'Sensor de presión (lado del líquido)',
+  'Pressure sensor (patient-side)': 'Sensor de presión (lado del paciente, patient-side)',
+  'Pressure sensor (fluid-side)': 'Sensor de presión (lado de la fuente, fluid-side)',
   Keypad: 'Teclado',
   'IUI connector': 'Conector IUI',
   Display: 'Pantalla',
@@ -327,7 +327,7 @@ export const ES: Record<string, string> = {
   'Door ajar / Flo-Stop sensor': 'Sensor de puerta abierta / Flo-Stop',
   None: 'Ninguno',
   Component: 'Componente',
-  'Chassis / Bezel Assembly (Escalation)': 'Chasis / ensamble del bisel (escalación)',
+  'Chassis / Bezel Assembly (Escalation)': 'Chasis / ensamble del bisel (revisión del supervisor)',
 
   // ------------------------------------------------------------------ Parts
   'ASSY BEZEL (synthetic)': 'ENSAMBLE DE BISEL (sintético)',
@@ -335,7 +335,7 @@ export const ES: Record<string, string> = {
   'DOOR SENSOR ASSY (synthetic)': 'ENSAMBLE DE SENSOR DE PUERTA (sintético)',
   'AIL SENSOR ASSY (synthetic)': 'ENSAMBLE DE SENSOR AIL (sintético)',
   'PRESSURE SENSOR, PATIENT-SIDE (synthetic)': 'SENSOR DE PRESIÓN, LADO DEL PACIENTE (sintético)',
-  'PRESSURE SENSOR, FLUID-SIDE (synthetic)': 'SENSOR DE PRESIÓN, LADO DEL LÍQUIDO (sintético)',
+  'PRESSURE SENSOR, FLUID-SIDE (synthetic)': 'SENSOR DE PRESIÓN, LADO DE LA FUENTE (sintético)',
   'PUMPING MECHANISM ASSY (synthetic)': 'ENSAMBLE DEL MECANISMO DE BOMBEO (sintético)',
   'IUI CONNECTOR KIT (synthetic)': 'KIT DE CONECTOR IUI (sintético)',
   'KEYPAD OVERLAY (synthetic)': 'CUBIERTA DEL TECLADO (sintético)',
@@ -350,10 +350,10 @@ export const ES: Record<string, string> = {
   // ------------------------------------------------------------------ Service guide: PVT limits
   'Rate accuracy (gravimetric), Initial / Final Weight (grams)': 'Precisión de flujo (gravimétrica), peso inicial / final (gramos)',
   '10.0 g ± 5%': '10.0 g ± 5%',
-  'Patient-side occlusion pressure, Initial / Final Pressure Reading (PSI)': 'Presión de oclusión del lado del paciente, lectura de presión inicial / final (PSI)',
-  'Alarm when the fluid-side line is clamped': 'Alarma cuando se pinza la línea del lado del líquido',
-  'Alarm when air passes the sensor; no alarm on a primed set': 'Alarma cuando el aire pasa por el sensor; sin alarma con un equipo purgado',
-  'Door-open alarm when the door opens; set cannot free-flow': 'Alarma de puerta abierta al abrir la puerta; el equipo no permite flujo libre',
+  'Patient-side occlusion pressure, Initial / Final Pressure Reading (PSI)': 'Presión de oclusión del lado del paciente (patient-side), lectura de presión inicial / final (PSI)',
+  'Alarm when the fluid-side line is clamped': 'Alarma cuando se pinza la línea del lado de la fuente',
+  'Alarm when air passes the sensor; no alarm on a primed set': 'Alarma cuando el aire pasa por el sensor; sin alarma con un equipo de administración purgado',
+  'Door-open alarm when the door opens; set cannot free-flow': 'Alarma de puerta abierta al abrir la puerta; el equipo de administración no permite flujo libre',
   'Display, alarm, keypad, channel ID / IUI connectors': 'Pantalla, alarma, teclado, ID de canal / conectores IUI',
   'Functional pass': 'Aprobación funcional',
   'Per facility policy': 'Según la política del centro',
@@ -365,25 +365,25 @@ export const ES: Record<string, string> = {
     'Ponga fuera de servicio cualquier módulo con sospecha de falla de administración, oclusión o detección hasta que se repare y apruebe la PVT completa.',
   'Never bypass or disable an alarm to complete a test.': 'Nunca omita ni desactive una alarma para completar una prueba.',
   'Cheapest, fastest checks first: inspect, clean, reproduce with a new dedicated set, then calibrate, then replace.':
-    'Primero las revisiones más baratas y rápidas: inspeccionar, limpiar, reproducir con un equipo dedicado nuevo, luego calibrar y luego reemplazar.',
+    'Primero las revisiones más baratas y rápidas: inspeccionar, limpiar, reproducir con un equipo de administración dedicado nuevo, luego calibrar y luego reemplazar.',
   'After any repair, run the post-repair tests listed for that fault, then the full PVT and electrical safety.':
     'Después de cualquier reparación, haga las pruebas posteriores indicadas para esa falla, y luego la PVT completa y la seguridad eléctrica.',
   'Rule 3.1 (Recurring Subsystem): Check module history. 3 or more repairs on the same subsystem in 12 months → escalate for root-cause review or replacement. Door, bezel, and latch repairs count toward the Pressure / Occlusion subsystem.':
-    'Regla 3.1 (Subsistema recurrente): Revise el historial del módulo. 3 o más reparaciones en el mismo subsistema en 12 meses → escale para revisión de causa raíz o reemplazo. Las reparaciones de puerta, bisel y pestillo cuentan para el subsistema de Presión / Oclusión.',
+    'Regla 3.1 (Subsistema recurrente): Revise el historial del módulo. 3 o más reparaciones en el mismo subsistema en 12 meses → envíe a revisión del supervisor para análisis de causa raíz o reemplazo. Las reparaciones de puerta, bisel y pestillo cuentan para el subsistema de Presión / Oclusión.',
   'Escalate for repeated failure after part replacement, suspected internal fluid ingress, or any malfunction that may have contributed to patient harm (follow facility adverse-event policy; preserve the module and set).':
-    'Escale si hay falla repetida después de reemplazar una pieza, sospecha de entrada de líquido al interior, o cualquier mal funcionamiento que pudo contribuir a un daño al paciente (siga la política de eventos adversos del centro; conserve el módulo y el equipo).',
+    'Envíe a revisión del supervisor si hay falla repetida después de reemplazar una pieza, sospecha de entrada de líquido al interior, o cualquier mal funcionamiento que pudo contribuir a un daño al paciente (siga la política de eventos adversos del centro; conserve el módulo y el equipo de administración).',
 
   // ------------------------------------------------------------------ Service guide: fault trees
   'Check IV set / patient-side occlusion alarm (EV-101, EV-112) or failed patient-side occlusion verification':
-    'Alarma de revisar equipo IV / oclusión del lado del paciente (EV-101, EV-112) o verificación de oclusión del lado del paciente fallida',
+    'Alarma de revisar equipo IV / oclusión del lado del paciente (Check IV set / patient-side occlusion; EV-101, EV-112) o verificación de oclusión del lado del paciente fallida',
   'Reproduce with a new dedicated administration set with all clamps open. Observe if alarm occurs under free delivery.':
     'Reproduzca con un equipo de administración dedicado nuevo con todas las pinzas abiertas. Observe si la alarma ocurre con administración libre.',
   'No alarm occurs → likely administration set or clinical use related; document "no fault found - set / use related".':
-    'No ocurre alarma → probablemente relacionado con el equipo de administración o el uso clínico; documente "no se encontró falla - relacionado con el equipo o el uso".',
+    'No ocurre alarma → probablemente relacionado con el equipo de administración o el uso clínico; documente "no se encontró falla - relacionado con el equipo de administración o el uso".',
   'Inspect the door, bezel, and module latch. Verify physical integrity, hinge alignment, and latch engagement.':
     'Inspeccione la puerta, el bisel y el pestillo del módulo. Verifique la integridad física, la alineación de la bisagra y el enganche del pestillo.',
   'Damage or cracking keeps set from properly seating against pressure sensors → See 4.4 to replace bezel (SYN-P-1001) or door (SYN-P-1002).':
-    'Un daño o grieta impide que el equipo asiente bien contra los sensores de presión → Vea 4.4 para reemplazar el bisel (SYN-P-1001) o la puerta (SYN-P-1002).',
+    'Un daño o grieta impide que el equipo de administración asiente bien contra los sensores de presión → Vea 4.4 para reemplazar el bisel (SYN-P-1001) o la puerta (SYN-P-1002).',
   'Run patient-side occlusion pressure accuracy verification using calibrated digital pressure gauge.':
     'Haga la verificación de precisión de presión de oclusión del lado del paciente con un manómetro digital calibrado.',
   'Within 9.0 ± 1.5 psi limit → no hardware fault. Out of limits → perform pressure calibration, then verify again.':
@@ -392,22 +392,22 @@ export const ES: Record<string, string> = {
     'Si sigue fuera de límites después de calibrar, o si el historial del activo documenta una calibración previa en los últimos meses, reemplace el sensor de presión del lado del paciente.',
   'Recalibrating a drifting sensor that fails again weeks later is a known misdiagnosis trap. Check history before recalibrating.':
     'Recalibrar un sensor con deriva que vuelve a fallar semanas después es una trampa de diagnóstico conocida. Revise el historial antes de recalibrar.',
-  'Patient-side occlusion pressure verification (9.0 ± 1.5 psi)': 'Verificación de presión de oclusión del lado del paciente (9.0 ± 1.5 psi)',
-  'Fluid-side occlusion test': 'Prueba de oclusión del lado del líquido',
+  'Patient-side occlusion pressure verification (9.0 ± 1.5 psi)': 'Verificación de presión de oclusión del lado del paciente (patient-side, 9.0 ± 1.5 psi)',
+  'Fluid-side occlusion test': 'Prueba de oclusión del lado de la fuente (fluid-side)',
   'Rate accuracy verification (gravimetric 10.0 g ± 5%)': 'Verificación de precisión de flujo (gravimétrica 10.0 g ± 5%)',
   'Electrical safety test': 'Prueba de seguridad eléctrica',
-  'Fluid-side occlusion alarm with clamps open (EV-118)': 'Alarma de oclusión del lado del líquido con las pinzas abiertas (EV-118)',
+  'Fluid-side occlusion alarm with clamps open (EV-118)': 'Alarma de oclusión del lado de la fuente (fluid-side occlusion) con las pinzas abiertas (EV-118)',
   'Check administration set for closed roller clamp, empty IV fluid container, or kinked line above the module (use error).':
     'Revise el equipo de administración: pinza de rodillo cerrada, envase de líquido IV vacío o línea doblada encima del módulo (error de uso).',
   'Kink or closed clamp found → resolve restriction and educate staff.': 'Se encontró un doblez o una pinza cerrada → elimine la restricción y capacite al personal.',
   'Run fluid-side occlusion test per procedure. Verify sensor response when fluid-side line is clamped.':
-    'Haga la prueba de oclusión del lado del líquido según el procedimiento. Verifique la respuesta del sensor al pinzar la línea del lado del líquido.',
+    'Haga la prueba de oclusión del lado de la fuente según el procedimiento. Verifique la respuesta del sensor al pinzar la línea del lado de la fuente.',
   'Fails test → perform pressure calibration; if it fails again → replace fluid-side pressure sensor SYN-P-1031.':
-    'Falla la prueba → haga la calibración de presión; si vuelve a fallar → reemplace el sensor de presión del lado del líquido SYN-P-1031.',
+    'Falla la prueba → haga la calibración de presión; si vuelve a fallar → reemplace el sensor de presión del lado de la fuente SYN-P-1031.',
   'Rate accuracy verification (gravimetric)': 'Verificación de precisión de flujo (gravimétrica)',
   'Suspected over/under infusion; failed rate accuracy': 'Sospecha de sobreinfusión o infrainfusión; precisión de flujo fallida',
   'Confirm a dedicated, undamaged administration set was properly loaded and primed.': 'Confirme que se cargó y purgó correctamente un equipo de administración dedicado y sin daños.',
-  'Set damaged or incorrect type → reload new dedicated set and re-verify.': 'Equipo dañado o de tipo incorrecto → cargue un equipo dedicado nuevo y vuelva a verificar.',
+  'Set damaged or incorrect type → reload new dedicated set and re-verify.': 'Equipo de administración dañado o de tipo incorrecto → cargue un equipo de administración dedicado nuevo y vuelva a verificar.',
   'Run gravimetric rate verification (target: 10.0 g ± 5%).': 'Haga la verificación gravimétrica de flujo (objetivo: 10.0 g ± 5%).',
   'Out of limits → perform rate calibration, then verify again.': 'Fuera de límites → haga la calibración de flujo y vuelva a verificar.',
   'If still out of limits after calibration, or if visible mechanism wear / finger deformation is observed, replace pumping mechanism.':
@@ -422,15 +422,15 @@ export const ES: Record<string, string> = {
   'Switch contacts or hall sensor defective → replace DOOR SENSOR ASSY (SYN-P-1010).': 'Contactos del interruptor o sensor Hall defectuosos → reemplace DOOR SENSOR ASSY (SYN-P-1010).',
   'Note: A damaged door often presents first as intermittent occlusion alarms due to incomplete platen compression.':
     'Nota: Una puerta dañada a menudo se manifiesta primero como alarmas de oclusión intermitentes por compresión incompleta de la platina.',
-  'Check set seating and platen alignment under closed door.': 'Revise el asentamiento del equipo y la alineación de la platina con la puerta cerrada.',
+  'Check set seating and platen alignment under closed door.': 'Revise el asentamiento del equipo de administración y la alineación de la platina con la puerta cerrada.',
   'Door ajar / Flo-Stop sensor test': 'Prueba del sensor de puerta abierta / Flo-Stop',
-  'Air-in-line alarms with no air visible (EV-124)': 'Alarmas de aire en línea sin aire visible (EV-124)',
+  'Air-in-line alarms with no air visible (EV-124)': 'Alarmas de aire en línea (Air-in-Line) sin aire visible (EV-124)',
   'Clean the air-in-line ultrasonic sensor channel thoroughly with approved hospital cleaner and lint-free swab (dried medication/fluid residue is the most common cause).':
     'Limpie a fondo el canal del sensor ultrasónico de aire en línea con un limpiador hospitalario aprobado y un hisopo sin pelusa (los residuos secos de medicamento o líquido son la causa más común).',
-  'Retest with primed set. If clear → return to service with no part required.': 'Vuelva a probar con un equipo purgado. Si no hay alarma → devuelva al servicio sin necesidad de piezas.',
+  'Retest with primed set. If clear → return to service with no part required.': 'Vuelva a probar con un equipo de administración purgado. Si no hay alarma → devuelva al servicio sin necesidad de piezas.',
   'If still alarming with clean primed tubing, replace air-in-line sensor assembly.': 'Si sigue con alarma con el tubo limpio y purgado, reemplace el ensamble del sensor de aire en línea.',
   'Transducer failure or internal crystal cracking → replace AIL SENSOR ASSY (SYN-P-1020).': 'Falla del transductor o cristal interno agrietado → reemplace AIL SENSOR ASSY (SYN-P-1020).',
-  'Air-in-line sensor test (alarm on air, silent on primed set)': 'Prueba del sensor de aire en línea (alarma con aire, sin alarma con equipo purgado)',
+  'Air-in-line sensor test (alarm on air, silent on primed set)': 'Prueba del sensor de aire en línea (Air-in-Line): alarma con aire, sin alarma con equipo de administración purgado',
   'Module not recognized by PC Unit / channel error (EV-140)': 'La PC Unit no reconoce el módulo / error de canal (EV-140)',
   'Inspect both left and right IUI connectors for corrosion, bent pins, or fluid residue. Clean contacts if light residue.':
     'Inspeccione los conectores IUI izquierdo y derecho en busca de corrosión, pines doblados o residuos de líquido. Limpie los contactos si hay poco residuo.',
@@ -453,15 +453,15 @@ export const ES: Record<string, string> = {
   'Mechanical latch engagement test': 'Prueba de enganche mecánico del pestillo',
 
   // ------------------------------------------------------------------ Diagnostic engine: repair checks
-  'Reproduce with New Dedicated Set': 'Reproducir con un equipo dedicado nuevo',
+  'Reproduce with New Dedicated Set': 'Reproducir con un equipo de administración dedicado nuevo',
   'Inspect Door, Bezel & Latch Assembly': 'Inspeccionar el ensamble de puerta, bisel y pestillo',
-  'Patient-Side Occlusion Pressure Verification': 'Verificación de presión de oclusión del lado del paciente',
+  'Patient-Side Occlusion Pressure Verification': 'Verificación de presión de oclusión del lado del paciente (patient-side)',
   'Evaluate Sensor Drift vs Replacement (Misdiagnosis Trap)': 'Evaluar deriva del sensor frente a reemplazo (trampa de diagnóstico)',
   'Check Fluid Path & Container Clamps': 'Revisar la vía del líquido y las pinzas del envase',
-  'Fluid-Side Occlusion Test Protocol': 'Protocolo de prueba de oclusión del lado del líquido',
-  'Replace Fluid-Side Pressure Sensor': 'Reemplazar el sensor de presión del lado del líquido',
-  'Clean Air-In-Line Sensor Channel First': 'Limpiar primero el canal del sensor de aire en línea',
-  'Replace Air-In-Line Sensor Assembly': 'Reemplazar el ensamble del sensor de aire en línea',
+  'Fluid-Side Occlusion Test Protocol': 'Protocolo de prueba de oclusión del lado de la fuente (fluid-side)',
+  'Replace Fluid-Side Pressure Sensor': 'Reemplazar el sensor de presión del lado de la fuente (fluid-side)',
+  'Clean Air-In-Line Sensor Channel First': 'Limpiar primero el canal del sensor de aire en línea (AIL)',
+  'Replace Air-In-Line Sensor Assembly': 'Reemplazar el ensamble del sensor de aire en línea (AIL)',
   'Inspect Bezel, Door & Hinge Alignment': 'Inspeccionar la alineación de bisel, puerta y bisagra',
   'Replace Door Ajar / Flo-Stop Sensor': 'Reemplazar el sensor de puerta abierta / Flo-Stop',
   'Inspect Left & Right IUI Connectors': 'Inspeccionar los conectores IUI izquierdo y derecho',
@@ -471,7 +471,7 @@ export const ES: Record<string, string> = {
   'Functional Checks & Diagnostic Interrogation': 'Pruebas funcionales e interrogación de diagnóstico',
   'Rate Accuracy Verification (Gravimetric)': 'Verificación de precisión de flujo (gravimétrica)',
   'Load a new dedicated Alaris administration set with all clamps open and run at nominal rate. If no alarm occurs, problem is likely use-related (closed stopcock, kinked tubing, non-dedicated set). Document "no fault found - set / use related".':
-    'Cargue un equipo de administración Alaris dedicado nuevo con todas las pinzas abiertas y funcione a la velocidad nominal. Si no ocurre alarma, el problema probablemente está relacionado con el uso (llave de paso cerrada, tubo doblado, equipo no dedicado). Documente "no se encontró falla - relacionado con el equipo o el uso".',
+    'Cargue un equipo de administración Alaris dedicado nuevo con todas las pinzas abiertas y funcione a la velocidad nominal. Si no ocurre alarma, el problema probablemente está relacionado con el uso (llave de paso cerrada, tubo doblado, equipo de administración no dedicado). Documente "no se encontró falla - relacionado con el equipo de administración o el uso".',
   'Inspect the front bezel, door assembly, and module latch. Verify physical integrity, hinge alignment, and positive latch engagement. Damage or hairline cracking prevents the administration set from properly seating against the pressure transducers (SYN-P-1001, SYN-P-1002).':
     'Inspeccione el bisel frontal, el ensamble de la puerta y el pestillo del módulo. Verifique la integridad física, la alineación de la bisagra y el enganche firme del pestillo. Un daño o una grieta fina impide que el equipo de administración asiente bien contra los transductores de presión (SYN-P-1001, SYN-P-1002).',
   'Run patient-side occlusion pressure verification with calibrated digital gauge (nominal limit: 9.0 ± 1.5 psi). If within limits, no hardware fault exists. If out of limits, perform pressure calibration and re-verify.':
@@ -481,11 +481,11 @@ export const ES: Record<string, string> = {
   'Check for closed roller clamp, empty IV fluid container, or kinked line above the module (use error).':
     'Revise si hay una pinza de rodillo cerrada, un envase de líquido IV vacío o una línea doblada encima del módulo (error de uso).',
   'Run the fluid-side occlusion test per procedure. Clamp fluid-side line and verify alarm triggers. Fails → perform pressure calibration.':
-    'Haga la prueba de oclusión del lado del líquido según el procedimiento. Pince la línea del lado del líquido y verifique que se active la alarma. Si falla → haga la calibración de presión.',
+    'Haga la prueba de oclusión del lado de la fuente según el procedimiento. Pince la línea del lado de la fuente y verifique que se active la alarma. Si falla → haga la calibración de presión.',
   'If fluid-side occlusion test still fails after pressure calibration, replace fluid-side pressure sensor (SYN-P-1031).':
-    'Si la prueba de oclusión del lado del líquido sigue fallando después de la calibración de presión, reemplace el sensor de presión del lado del líquido (SYN-P-1031).',
+    'Si la prueba de oclusión del lado de la fuente sigue fallando después de la calibración de presión, reemplace el sensor de presión del lado de la fuente (SYN-P-1031).',
   'Clean the air-in-line sensor channel thoroughly with approved hospital cleaner and lint-free swab. Dried medication residue is the primary cause of false AIL alarms. Retest with primed set.':
-    'Limpie a fondo el canal del sensor de aire en línea con un limpiador hospitalario aprobado y un hisopo sin pelusa. Los residuos secos de medicamento son la causa principal de las falsas alarmas AIL. Vuelva a probar con un equipo purgado.',
+    'Limpie a fondo el canal del sensor de aire en línea con un limpiador hospitalario aprobado y un hisopo sin pelusa. Los residuos secos de medicamento son la causa principal de las falsas alarmas AIL. Vuelva a probar con un equipo de administración purgado.',
   'If false air-in-line alarms persist with clean primed administration tubing, replace air-in-line sensor assembly (SYN-P-1020).':
     'Si las falsas alarmas de aire en línea persisten con el tubo de administración limpio y purgado, reemplace el ensamble del sensor de aire en línea (SYN-P-1020).',
   'Inspect the front bezel, door, and hinge pin. If cracked or broken, replace ASSY BEZEL (SYN-P-1001) or DOOR ASSY (SYN-P-1002).':
@@ -499,7 +499,7 @@ export const ES: Record<string, string> = {
   'Check module firmware release. Firmware 9.12.1-sim accounts for 16 of 30 fleet-wide EV-140 channel errors. Evaluate firmware upgrade per engineering bulletin.':
     'Revise la versión de firmware del módulo. El firmware 9.12.1-sim causa 16 de los 30 errores de canal EV-140 de toda la flota. Evalúe la actualización de firmware según el boletín de ingeniería.',
   'Perform complete external inspection of bezel, door latch, keypad, and IUI connectors. Confirm dedicated set was loaded correctly.':
-    'Haga una inspección externa completa del bisel, el pestillo de la puerta, el teclado y los conectores IUI. Confirme que el equipo dedicado se cargó correctamente.',
+    'Haga una inspección externa completa del bisel, el pestillo de la puerta, el teclado y los conectores IUI. Confirme que el equipo de administración dedicado se cargó correctamente.',
   'Attach module to PC Unit and interrogate maintenance log for stored fault codes.': 'Conecte el módulo a la PC Unit y consulte el registro de mantenimiento en busca de códigos de falla guardados.',
   'Run gravimetric flow rate verification (10.0 g ± 5%). If out of limits, execute rate calibration. If still failing, replace pumping mechanism (SYN-P-1040).':
     'Haga la verificación gravimétrica de flujo (10.0 g ± 5%). Si está fuera de límites, haga la calibración de flujo. Si sigue fallando, reemplace el mecanismo de bombeo (SYN-P-1040).',
@@ -543,7 +543,7 @@ export const ES: Record<string, string> = {
   'Visual Inspection (Bezel, Door, Latch, IUI Connectors, Fluid Residue)': 'Inspección visual (bisel, puerta, pestillo, conectores IUI, residuos de líquido)',
   'Attach to PC Unit & Channel Status Verification': 'Conectar a la PC Unit y verificar el estado del canal',
   'Event Log Review': 'Revisión del registro de eventos',
-  'Reproduce with a New Dedicated Set': 'Reproducir con un equipo dedicado nuevo',
+  'Reproduce with a New Dedicated Set': 'Reproducir con un equipo de administración dedicado nuevo',
   'Quick Functional Checks': 'Pruebas funcionales rápidas',
   '2 min': '2 min',
   'Inspect the front bezel, door assembly, and module latch for cracks, fractures, or latch receiver wear. Inspect both left and right IUI connectors for bent or corroded pins. Check casing and pumping channel for dried fluid residue.':
@@ -551,7 +551,7 @@ export const ES: Record<string, string> = {
   'Attach the module to an Alaris 8015 PC Unit and power on. Observe the channel indicator LED and note any prompt messages, communication errors, or channel enumeration failure.':
     'Conecte el módulo a una PC Unit Alaris 8015 y enciéndala. Observe el LED indicador del canal y anote cualquier mensaje, error de comunicación o falla de enumeración del canal.',
   'Access the module diagnostic maintenance menu on the PC Unit. Review stored event log history to identify any timestamped alarms or fault codes leading to the pump being pulled from the floor.':
-    'Entre al menú de mantenimiento y diagnóstico del módulo en la PC Unit. Revise el historial del registro de eventos para identificar alarmas o códigos de falla con fecha y hora que llevaron a retirar la bomba del área.',
+    'Entre al menú de mantenimiento y diagnóstico del módulo en la PC Unit. Revise el historial del registro de eventos para identificar alarmas o códigos de falla con fecha y hora que llevaron a retirar la bomba de la unidad clínica.',
   'Load a new dedicated administration set into the module. Close and latch the door securely; verify the Flo-Stop mechanism prevents free flow and the tubing seats properly against sensors.':
     'Cargue un equipo de administración dedicado nuevo en el módulo. Cierre y asegure bien la puerta; verifique que el mecanismo Flo-Stop impida el flujo libre y que el tubo asiente bien contra los sensores.',
   'Verify tactile response of all keypad buttons, confirm channel enumeration (A/B/C/D), and initiate a brief test infusion at 125 mL/hr to verify smooth delivery without nuisance alarms.':
@@ -562,12 +562,12 @@ export const ES: Record<string, string> = {
   'Press all keypad buttons during power-on self-test to verify tactile response, button registration, and audible beep.':
     'Presione todos los botones del teclado durante la autoprueba de encendido para verificar la respuesta táctil, el registro de cada botón y el pitido audible.',
   'Inspect administration set installation; verify proper set loading and Flo-Stop engagement with a new dedicated set.':
-    'Inspeccione la instalación del equipo de administración; verifique la carga correcta y el enganche del Flo-Stop con un equipo dedicado nuevo.',
+    'Inspeccione la instalación del equipo de administración; verifique la carga correcta y el enganche del Flo-Stop con un equipo de administración dedicado nuevo.',
   'Actuate module release latch; confirm smooth spring return and positive mechanical lock onto PC Unit rail.':
     'Accione el pestillo de liberación del módulo; confirme que el resorte regrese suavemente y que trabe firme en el riel de la PC Unit.',
   'Attach to PC Unit and power on; inspect LED display for missing segments, dimming, or unreadable digits.':
     'Conecte a la PC Unit y encienda; inspeccione la pantalla LED en busca de segmentos faltantes, poco brillo o dígitos ilegibles.',
-  'Bench functional verification with a new dedicated set on a PC Unit.': 'Verificación funcional en banco con un equipo dedicado nuevo en una PC Unit.',
+  'Bench functional verification with a new dedicated set on a PC Unit.': 'Verificación funcional en banco con un equipo de administración dedicado nuevo en una PC Unit.',
   'Which channel (A, B, C, or D) was the module assigned to when the issue occurred?': '¿A qué canal (A, B, C o D) estaba asignado el módulo cuando ocurrió el problema?',
   'Did the issue occur immediately upon attaching/powering on, or during an active drug infusion?': '¿El problema ocurrió en cuanto se conectó o encendió, o durante una infusión activa de medicamento?',
   'Was any fluid spill, medication residue, or physical drop observed prior to removing the pump?': '¿Se observó algún derrame de líquido, residuo de medicamento o caída antes de retirar la bomba?',
@@ -595,7 +595,7 @@ export const ES_PATTERNS: Array<[RegExp, (...m: string[]) => string]> = [
   [
     /^DO NOT PROCEED WITH ROUTINE RECALIBRATION OR COMPONENT REPLACEMENT: Escalation triggered \((\d+) in last 12 months \((\d+) lifetime\) on (.+)\)\.$/,
     (_, n, life, sub) =>
-      `NO CONTINÚE CON LA RECALIBRACIÓN DE RUTINA NI CON EL REEMPLAZO DE COMPONENTES: se activó la escalación (${n} en los últimos 12 meses (${life} en total) en ${subsystemEs(sub)}).`,
+      `NO CONTINÚE CON LA RECALIBRACIÓN DE RUTINA NI CON EL REEMPLAZO DE COMPONENTES: se requiere revisión del supervisor (${n} en los últimos 12 meses (${life} en total) en ${subsystemEs(sub)}).`,
   ],
   [
     /^Package module with complete work order repair history \((.+)\) for root-cause review by Biomedical Engineering leadership\.$/,
@@ -606,6 +606,6 @@ export const ES_PATTERNS: Array<[RegExp, (...m: string[]) => string]> = [
     (_, n, life, wos) =>
       `Subida por ${n} reparaciones repetidas de Presión/Oclusión en 12 meses (${life} en total: ${wos}). Varias calibraciones del sensor de presión y reparaciones del bisel en el mismo módulo indican fatiga estructural del chasis y no una deriva aislada de un componente.`,
   ],
-  [/^Repeated (.+) subsystem failure \(escalation\)$/, (_, sub) => `Falla repetida del subsistema ${subsystemEs(sub)} (escalación)`],
-  [/^Escalation triggered by (\d+) repairs in 12 months on (.+)\.$/, (_, n, sub) => `Escalación activada por ${n} reparaciones en 12 meses en ${subsystemEs(sub)}.`],
+  [/^Repeated (.+) subsystem failure \(escalation\)$/, (_, sub) => `Falla repetida del subsistema ${subsystemEs(sub)} (revisión del supervisor)`],
+  [/^Escalation triggered by (\d+) repairs in 12 months on (.+)\.$/, (_, n, sub) => `Se requiere revisión del supervisor: ${n} reparaciones en 12 meses en ${subsystemEs(sub)}.`],
 ];
