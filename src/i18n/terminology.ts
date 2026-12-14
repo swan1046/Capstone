@@ -9,7 +9,7 @@
 // often learned these terms in English and still document them in English (CMMS, OEM manuals).
 
 export interface Term {
-  /** The term as it appears in the English app and in Alaris service documentation. */
+  /** The term as it appears in the English app and in OEM service documentation. */
   en: string;
   /** The approved Spanish term. Headings show it as "es (en)". */
   es: string;
@@ -18,8 +18,8 @@ export interface Term {
 }
 
 export const TERMINOLOGY: Term[] = [
-  { en: 'patient-side occlusion', es: 'oclusión del lado del paciente', note: 'Alaris alarm wording; also called downstream occlusion' },
-  { en: 'fluid-side occlusion', es: 'oclusión del lado de la fuente', note: 'Alaris alarm wording; also called upstream occlusion. Never "lado del líquido"' },
+  { en: 'patient-side occlusion', es: 'oclusión del lado del paciente', note: 'OEM alarm wording; also called downstream occlusion' },
+  { en: 'fluid-side occlusion', es: 'oclusión del lado de la fuente', note: 'OEM alarm wording; also called upstream occlusion. Never "lado del líquido"' },
   { en: 'Air-in-Line (AIL) sensor', es: 'sensor de aire en línea' },
   { en: 'administration set', es: 'equipo de administración', note: 'use "equipo" only for the administration set, never for the pump or test equipment' },
   { en: 'Check IV set', es: 'revisar equipo IV', note: 'alarm name' },
