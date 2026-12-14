@@ -13,7 +13,7 @@
 | **Built with** | Google AI Studio (vibe-coded), React 19, TypeScript, Express, Gemini, Firebase Auth + Firestore, Capacitor (iPhone/iPad), Google Stitch for UI mockups |
 | **Scope** | One device (a large-volume infusion pump module, Alaris 8100 format), 160 synthetic modules, 189 work orders, 679 test sessions |
 | **Timeline** | Seven modules, Sept–Dec 2026 |
-| **Live demo** | [fault-finder-bmet-diagnostic-assistant.ai.studio](https://fault-finder-bmet-diagnostic-assistant.ai.studio) (synthetic data; sign in with Google to save cases) |
+| **Live demo** | [fault-finder-bmet-diagnostic-assistant.ai.studio](https://fault-finder-bmet-diagnostic-assistant.ai.studio) (synthetic data, not for clinical use) |
 
 <p align="center">
   <img src="docs/images/step3-diagnose.png" width="260" alt="Diagnose step: ranked likely causes with evidence">
