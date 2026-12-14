@@ -4,7 +4,7 @@ import { Asset } from '../types/index.ts';
 // ---------------------------------------------------------------------------
 // USB-C pump link (SIMULATED)
 //
-// In the real product, the technician plugs the Alaris 8100 module into an
+// In the real product, the technician plugs the pump module into an
 // iPhone or iPad with a USB-C cable and the app reads the module's identity
 // and event log directly. iOS Safari has no WebUSB / Web Serial support, so a
 // shipping version would run inside a native wrapper (e.g. Capacitor or a

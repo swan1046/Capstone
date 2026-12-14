@@ -16,7 +16,7 @@ In modern hospital systems, infusion pumps represent the largest volume of high-
 5. **Chronic Asset Risk**: "Lemon" pumps with repeated subsystem failures remain in clinical rotation without executive visibility, increasing hospital liability and regulatory non-compliance.
 
 ### For Whom
-**Fault Finder** is built for **Biomedical Equipment Technicians (BMETs)**, **Clinical Engineering Shop Leads**, and **Hospital Healthcare Technology Management (HTM) Leadership** servicing modular infusion pump fleets (specifically designed around Alaris-style modular systems: Large-Volume Infusion Pumps and Syringe Infusion Modules).
+**Fault Finder** is built for **Biomedical Equipment Technicians (BMETs)**, **Clinical Engineering Shop Leads**, and **Hospital Healthcare Technology Management (HTM) Leadership** servicing modular infusion pump fleets (specifically designed around modular large-volume infusion pump systems: Large-Volume Infusion Pumps and Syringe Infusion Modules).
 
 ---
 

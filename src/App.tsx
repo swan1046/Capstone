@@ -78,7 +78,7 @@ function Shell() {
       <aside className="hidden md:flex md:flex-col w-60 shrink-0 border-r border-slate-200 bg-white/70 pt-[env(safe-area-inset-top)] sticky top-0 h-dvh">
         <div className="px-5 py-5">
           <p className="text-[20px] font-bold">Fault Finder</p>
-          <p className="text-[13px] text-slate-500">{t('Alaris Pump Module 8100')}</p>
+          <p className="text-[13px] text-slate-500">{t('Pump Module 8100')}</p>
         </div>
         <nav className="px-3 space-y-1 flex-1" aria-label="Main">
           {TABS.map((t) => (
@@ -99,7 +99,7 @@ function Shell() {
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="md:hidden sticky top-0 z-10 bg-[#f2f2f7]/90 backdrop-blur pt-[env(safe-area-inset-top)]">
           <div className="relative px-4 pt-3 pb-2">
-            <p className="text-[12px] text-slate-500">{t('Fault Finder · Alaris 8100 · synthetic data')}</p>
+            <p className="text-[12px] text-slate-500">{t('Fault Finder · Pump Module 8100 · synthetic data')}</p>
             <h1 className="text-[30px] font-bold leading-tight pr-24">{t(current.title)}</h1>
             <LanguageSwitch className="absolute right-4 bottom-2" />
           </div>

@@ -405,7 +405,7 @@ export function runTriage(input: DiagnosticCaseInput): TriageReport {
       title: 'Attach to PC Unit & Channel Status Verification',
       timeEstimate: '2 min',
       instruction:
-        'Attach the module to an Alaris 8015 PC Unit and power on. Observe the channel indicator LED and note any prompt messages, communication errors, or channel enumeration failure.',
+        'Attach the module to a compatible PC Unit (model 8015) and power on. Observe the channel indicator LED and note any prompt messages, communication errors, or channel enumeration failure.',
       checkType: 'Interface & Power-On',
     },
     {
@@ -442,7 +442,7 @@ export function runTriage(input: DiagnosticCaseInput): TriageReport {
   }));
 
   const banner = 'Not enough information to diagnose — complete intake first.';
-  const caseRestatement = `Asset: ${assetId} · Model: Alaris Pump Module (${model}) · Firmware: ${firmware} · Error Code: NONE · Symptom: "${input.reportedProblem || 'Not provided'}"`;
+  const caseRestatement = `Asset: ${assetId} · Model: Pump Module (${model}) · Firmware: ${firmware} · Error Code: NONE · Symptom: "${input.reportedProblem || 'Not provided'}"`;
 
   return {
     isTriageMode: true,
@@ -553,7 +553,7 @@ export function buildFaultTreeSequence(
       type: 'reproduce',
       title: 'Reproduce with New Dedicated Set',
       instruction:
-        'Load a new dedicated Alaris administration set with all clamps open and run at nominal rate. If no alarm occurs, problem is likely use-related (closed stopcock, kinked tubing, non-dedicated set). Document "no fault found - set / use related".',
+        'Load a new dedicated administration set with all clamps open and run at nominal rate. If no alarm occurs, problem is likely use-related (closed stopcock, kinked tubing, non-dedicated set). Document "no fault found - set / use related".',
       cost_tier: 'free',
       invasive_tier: 'non-invasive',
     });
@@ -1107,7 +1107,7 @@ export function runDiagnosis(input: DiagnosticCaseInput): DiagnosticReport | Tri
       'Dismount module housing and inspect left/right IUI connector flex cables.',
       'Disconnect corroded connector assembly and install new IUI CONNECTOR KIT (SYN-P-1050).',
       'Inspect module firmware release. If on 9.12.1-sim, evaluate firmware update.',
-      'Connect to Alaris 8015 PC Unit and verify immediate channel bus communication.',
+      'Connect to PC Unit (model 8015) and verify immediate channel bus communication.',
     ];
     calibs = [];
     postTests = [

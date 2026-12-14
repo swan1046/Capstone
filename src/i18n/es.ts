@@ -17,9 +17,9 @@ export const ES: Record<string, string> = {
   Guide: 'Guía',
   'Service Guide': 'Guía de servicio',
   Language: 'Idioma',
-  'Alaris Pump Module 8100': 'Módulo de bomba Alaris 8100',
+  'Pump Module 8100': 'Módulo de bomba 8100',
   'Concept prototype · synthetic data · not for clinical use': 'Prototipo conceptual · datos sintéticos · no apto para uso clínico',
-  'Fault Finder · Alaris 8100 · synthetic data': 'Fault Finder · Alaris 8100 · datos sintéticos',
+  'Fault Finder · Pump Module 8100 · synthetic data': 'Fault Finder · Pump Module 8100 · datos sintéticos',
   'Job saved': 'Trabajo guardado',
   'It is in your History. Tap Resume job to keep going.': 'Está en su Historial. Toque Reanudar trabajo para continuar.',
   'Saved on this device. Tap Resume job to pick up at {step}.': 'Guardado en este dispositivo. Toque Reanudar trabajo para seguir en {step}.',
@@ -470,8 +470,8 @@ export const ES: Record<string, string> = {
   'Visual & Mechanical Inspection': 'Inspección visual y mecánica',
   'Functional Checks & Diagnostic Interrogation': 'Pruebas funcionales e interrogación de diagnóstico',
   'Rate Accuracy Verification (Gravimetric)': 'Verificación de precisión de flujo (gravimétrica)',
-  'Load a new dedicated Alaris administration set with all clamps open and run at nominal rate. If no alarm occurs, problem is likely use-related (closed stopcock, kinked tubing, non-dedicated set). Document "no fault found - set / use related".':
-    'Cargue un equipo de administración Alaris dedicado nuevo con todas las pinzas abiertas y funcione a la velocidad nominal. Si no ocurre alarma, el problema probablemente está relacionado con el uso (llave de paso cerrada, tubo doblado, equipo de administración no dedicado). Documente "no se encontró falla - relacionado con el equipo de administración o el uso".',
+  'Load a new dedicated administration set with all clamps open and run at nominal rate. If no alarm occurs, problem is likely use-related (closed stopcock, kinked tubing, non-dedicated set). Document "no fault found - set / use related".':
+    'Cargue un equipo de administración dedicado nuevo con todas las pinzas abiertas y funcione a la velocidad nominal. Si no ocurre alarma, el problema probablemente está relacionado con el uso (llave de paso cerrada, tubo doblado, equipo de administración no dedicado). Documente "no se encontró falla - relacionado con el equipo de administración o el uso".',
   'Inspect the front bezel, door assembly, and module latch. Verify physical integrity, hinge alignment, and positive latch engagement. Damage or hairline cracking prevents the administration set from properly seating against the pressure transducers (SYN-P-1001, SYN-P-1002).':
     'Inspeccione el bisel frontal, el ensamble de la puerta y el pestillo del módulo. Verifique la integridad física, la alineación de la bisagra y el enganche firme del pestillo. Un daño o una grieta fina impide que el equipo de administración asiente bien contra los transductores de presión (SYN-P-1001, SYN-P-1002).',
   'Run patient-side occlusion pressure verification with calibrated digital gauge (nominal limit: 9.0 ± 1.5 psi). If within limits, no hardware fault exists. If out of limits, perform pressure calibration and re-verify.':
@@ -548,8 +548,8 @@ export const ES: Record<string, string> = {
   '2 min': '2 min',
   'Inspect the front bezel, door assembly, and module latch for cracks, fractures, or latch receiver wear. Inspect both left and right IUI connectors for bent or corroded pins. Check casing and pumping channel for dried fluid residue.':
     'Inspeccione el bisel frontal, el ensamble de la puerta y el pestillo del módulo en busca de grietas, fracturas o desgaste del receptor del pestillo. Inspeccione los conectores IUI izquierdo y derecho en busca de pines doblados o corroídos. Revise la carcasa y el canal de bombeo en busca de residuos secos de líquido.',
-  'Attach the module to an Alaris 8015 PC Unit and power on. Observe the channel indicator LED and note any prompt messages, communication errors, or channel enumeration failure.':
-    'Conecte el módulo a una PC Unit Alaris 8015 y enciéndala. Observe el LED indicador del canal y anote cualquier mensaje, error de comunicación o falla de enumeración del canal.',
+  'Attach the module to a compatible PC Unit (model 8015) and power on. Observe the channel indicator LED and note any prompt messages, communication errors, or channel enumeration failure.':
+    'Conecte el módulo a una PC Unit compatible (modelo 8015) y enciéndala. Observe el LED indicador del canal y anote cualquier mensaje, error de comunicación o falla de enumeración del canal.',
   'Access the module diagnostic maintenance menu on the PC Unit. Review stored event log history to identify any timestamped alarms or fault codes leading to the pump being pulled from the floor.':
     'Entre al menú de mantenimiento y diagnóstico del módulo en la PC Unit. Revise el historial del registro de eventos para identificar alarmas o códigos de falla con fecha y hora que llevaron a retirar la bomba de la unidad clínica.',
   'Load a new dedicated administration set into the module. Close and latch the door securely; verify the Flo-Stop mechanism prevents free flow and the tubing seats properly against sensors.':

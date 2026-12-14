@@ -1,10 +1,10 @@
-# Fault Finder Synthetic Service Guide: Alaris Pump Module (model 8100)
+# Fault Finder Synthetic Service Guide: large-volume infusion pump module (model 8100)
 
-> **SYNTHETIC — CONCEPT PROTOTYPE.** This guide stands in for the OEM Alaris technical service
+> **SYNTHETIC — CONCEPT PROTOTYPE.** This guide stands in for the OEM technical service
 > manual (TSM). Every limit, code, part number, and procedure below is invented for an academic
-> prototype and is NOT taken from BD documentation. Do not use it to service real equipment.
+> prototype and is NOT taken from any manufacturer's documentation. Do not use it to service real equipment.
 > Where a real deployment would read a value from the OEM TSM, this guide marks it
-> `[OEM TSM value — synthetic placeholder]`. Not affiliated with or endorsed by BD.
+> `[OEM TSM value — synthetic placeholder]`. Not affiliated with or endorsed by any manufacturer.
 
 ## 1. Device
 

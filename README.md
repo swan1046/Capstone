@@ -11,7 +11,7 @@
 |---|---|
 | **My role** | Product owner and builder: problem framing, requirements, UX, AI design, data model, governance, bias audit and business case |
 | **Built with** | Google AI Studio (vibe-coded), React 19, TypeScript, Express, Gemini, Firebase Auth + Firestore, Capacitor (iPhone/iPad), Google Stitch for UI mockups |
-| **Scope** | One device (a large-volume infusion pump module, Alaris 8100 format), 160 synthetic modules, 189 work orders, 679 test sessions |
+| **Scope** | One device (a large-volume infusion pump module, 8100-series format), 160 synthetic modules, 189 work orders, 679 test sessions |
 | **Timeline** | Seven modules, Sept–Dec 2026 |
 | **Live demo** | [fault-finder-bmet-diagnostic-assistant.ai.studio](https://fault-finder-bmet-diagnostic-assistant.ai.studio) (synthetic data, not for clinical use) |
 

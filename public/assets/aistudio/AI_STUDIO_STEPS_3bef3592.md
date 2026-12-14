@@ -15,7 +15,7 @@ The Gemini instructions are in `Biomed AI Tool/ai-studio/SYSTEM_INSTRUCTIONS.md`
 Attach all six files, then send:
 
 > Replace the app's data with the attached synthetic files. This prototype now covers ONE device:
-> the Alaris Pump Module, model "8100". Keep the existing diagnostic engine logic (rankings,
+> a large-volume infusion pump module, model "8100". Keep the existing diagnostic engine logic (rankings,
 > misdiagnosis traps, 12-month escalation, triage mode) working on the new data.
 >
 > - Rebuild src/data/assets.json, repairs.json, parts.json, and errorCodes.json from
@@ -63,9 +63,9 @@ Parts shows 11 `SYN-P-` parts. Preset 1 shows an escalation alert; preset 3 show
 
 ## Step 4 — Concept and IP labels
 
-> - Replace "BD Alaris Compatible Architecture" with "Concept for the Alaris Pump Module".
+> - Replace "[OEM] Compatible Architecture" with "Concept for a large-volume infusion pump module".
 > - Add a small header label: "Concept prototype · synthetic data · not for clinical use".
-> - Add a footer: "Synthetic data. Not affiliated with or endorsed by BD."
+> - Add a footer: "Synthetic data. Not affiliated with or endorsed by any manufacturer."
 > - Next to any limit, code, or part number, show a small chip "TSM ref (synthetic)" that
 >   shows the guide section on hover.
 
