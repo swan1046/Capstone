@@ -160,4 +160,4 @@ iPhone/iPad build: see [`docs/IPHONE.md`](docs/IPHONE.md). Full requirements: [`
 
 ## About me
 
-**Britta Swanson** · Medtech senior manager, M.S. in AI in Business (ASU, Dec 2026). I build AI products where safety, quality and governance are designed in from the start.
+**[Britta Swanson](https://www.linkedin.com/in/britta-swanson-0ba95062/)** · Medtech senior manager, M.S. in AI in Business (ASU, Dec 2026). I build AI products where safety, quality and governance are designed in from the start.
