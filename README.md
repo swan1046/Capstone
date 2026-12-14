@@ -3,6 +3,8 @@
 **An AI-assisted diagnostic tool for the technicians who repair hospital infusion pumps.**
 *Code decides. AI explains. People sign off.*
 
+**[▶ Try the live demo](https://fault-finder-bmet-diagnostic-assistant.ai.studio)** · [2-page case study (PDF)](https://swan1046.github.io/Fault-Finder-Case-Study-Britta-Swanson.pdf) · [Portfolio](https://swan1046.github.io)
+
 > **Concept prototype · synthetic data · not for clinical use.** Built as my capstone for the M.S. in AI in Business at Arizona State University's W. P. Carey School of Business (Fall 2026). Every record, part number and service-manual value in this repo is synthetic. This is an independent student project. It is not affiliated with, or endorsed by, any device manufacturer.
 
 | | |
@@ -11,6 +13,7 @@
 | **Built with** | Google AI Studio (vibe-coded), React 19, TypeScript, Express, Gemini, Firebase Auth + Firestore, Capacitor (iPhone/iPad), Google Stitch for UI mockups |
 | **Scope** | One device (a large-volume infusion pump module, Alaris 8100 format), 160 synthetic modules, 189 work orders, 679 test sessions |
 | **Timeline** | Seven modules, Sept–Dec 2026 |
+| **Live demo** | [fault-finder-bmet-diagnostic-assistant.ai.studio](https://fault-finder-bmet-diagnostic-assistant.ai.studio) (synthetic data; sign in with Google to save cases) |
 
 <p align="center">
   <img src="docs/images/step3-diagnose.png" width="260" alt="Diagnose step: ranked likely causes with evidence">
