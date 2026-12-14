@@ -16,7 +16,7 @@ In modern hospital systems, infusion pumps represent the largest volume of high-
 5. **Chronic Asset Risk**: "Lemon" pumps with repeated subsystem failures remain in clinical rotation without executive visibility, increasing hospital liability and regulatory non-compliance.
 
 ### For Whom
-**Fault Finder** is built for **Biomedical Equipment Technicians (BMETs)**, **Clinical Engineering Shop Leads**, and **Hospital Healthcare Technology Management (HTM) Leadership** servicing modular infusion pump fleets (specifically architected for BD Alaris-style systems: Large-Volume Infusion Pumps and Syringe Infusion Modules).
+**Fault Finder** is built for **Biomedical Equipment Technicians (BMETs)**, **Clinical Engineering Shop Leads**, and **Hospital Healthcare Technology Management (HTM) Leadership** servicing modular infusion pump fleets (specifically designed around Alaris-style modular systems: Large-Volume Infusion Pumps and Syringe Infusion Modules).
 
 ---
 
@@ -34,7 +34,7 @@ In modern hospital systems, infusion pumps represent the largest volume of high-
 
 ## 4. Core Functionality (What the AI Actually Does)
 
-Fault Finder is a deterministic, evidence-grounded clinical intelligence engine. It strictly operates without generative hallucination by binding every recommendation to three verified data streams: (1) 641 historical fleet work orders, (2) deterministic clinical fault trees, and (3) the 236-page synthetic BD Alaris-compliant OEM Technical Service Manual (`OEM-SM-ALX-REV-D`).
+Fault Finder is a deterministic, evidence-grounded clinical intelligence engine. It strictly operates without generative hallucination by binding every recommendation to three verified data streams: (1) 641 historical fleet work orders, (2) deterministic clinical fault trees, and (3) a 236-page synthetic OEM-style Technical Service Manual (`OEM-SM-ALX-REV-D`).
 
 ### 4.1. Intelligent Intake Processing & Conflict Detection
 * **Searchable Autocomplete Across 210 Assets**: Ingests the full asset registry (140 `LVP-X1` pumps and 70 `SYR-X1` syringe pumps). Real-time keystroke filtering auto-fills the known firmware version and facility location (e.g., `LV-1010` auto-fills `3.2` and `Facility-North`). Unknown asset IDs trigger an inline `"Asset not found"` alert.
